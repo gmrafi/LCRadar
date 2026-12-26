@@ -1,0 +1,27 @@
+# AWS Agent Toolkit Usage Log
+
+This file records the exact, honest record of installing and using the **AWS Agent Toolkit** skills for **CorridorCash** (Amplify Your Ideas Competition — `#commercial-potential`).
+
+## Environment & Installation (2026-12-26)
+
+* **AWS CLI:** `aws-cli/2.44.8 Python/3.14.10 Windows/11 exe/AMD64` (installed via `winget install --id Amazon.AWSCLI --exact`).
+* **Skills Installed via `aws agent-toolkit add-skill --region us-east-1`:**
+  * `aws-amplify` (**v3**) -> `C:\Users\Lenovo\.agents\skills\aws-amplify\SKILL.md` (also `.claude/skills` and `.cursor/skills`).
+  * `amazon-bedrock` (**v11**) -> `C:\Users\Lenovo\.agents\skills\amazon-bedrock\SKILL.md` (also `.claude/skills` and `.cursor/skills`).
+
+## Architectural Decisions Guided by `aws-amplify` (v3) `SKILL.md`
+
+Reading the installed `aws-amplify` v3 skill directly shaped the following decisions before writing backend code:
+
+1. **Selected Amplify Gen 3 (`amplify.jsonc`, `aws amplifygen3`) over Gen 2:** The skill explicitly recommends Gen 3 as the default for new web apps on the **Basic Free Plan ($0/mo)**, and warns never to mix Gen 2 (`npx ampx`) and Gen 3 (`aws amplifygen3`) CLIs.
+2. **Server-Side-Only Integrations:** The skill requires integrations (including Amazon Bedrock) to remain strictly server-side with scoped IAM access rather than exposing keys in `NEXT_PUBLIC_*`.
+3. **Database & RLS Discipline (Planned for Phase 2):** When adding shared scenario persistence via Amplify Gen 3 managed PostgreSQL, all tables will live in `public`, be created via new files in `migrations/`, and include explicit grants, Row Level Security (RLS), and policies.
+4. **Local-First Before Cloud Deploy:** Core deterministic finance engine and UI are developed and verified locally before cloud account activation and `preview` -> `production` deployment.
+
+## Pending Milestones (To Be Recorded Honestly as Completed)
+
+* [ ] Initialize `amplify.jsonc` and local/cloud `preview` environment via `aws amplifygen3`.
+* [ ] Add PostgreSQL migration for `country_baselines` and `saved_scenarios` with RLS.
+* [ ] Attach Amazon Bedrock integration server-side (no hardcoded credentials).
+* [ ] Verify live `production` URL in an incognito browser (check env vars & branch name).
+* [ ] Capture exact `aws amplifygen3 deploy` output and live `*.amplifyapp.com` URL here.
