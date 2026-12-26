@@ -5,14 +5,17 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   Database,
   Eye,
   EyeOff,
   Loader2,
   Lock,
+  Mail,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -21,7 +24,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatFxRate, formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
-import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
+import { useLanguage } from './LanguageProvider';
+import { SiteFooter, SiteHeader } from './SiteChrome';
 
 interface DealRoomApiPayload {
   mode: 'LIVE_POSTGRES_RLS' | 'SEEDED_PREVIEW';
@@ -90,8 +94,11 @@ interface VerifyResponse {
 }
 
 export function DealRoomInspector({ token }: { token: string }) {
-  const [lang, setLang] = useState<UiLang>('en');
+  const { lang, setLang } = useLanguage();
   const [data, setData] = useState<DealRoomApiPayload | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showEmailDraft, setShowEmailDraft] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [roleView, setRoleView] = useState<'banker' | 'importer'>('banker');
@@ -156,6 +163,53 @@ export function DealRoomInspector({ token }: { token: string }) {
 
   const p = data?.bankerView.payload;
 
+  const dealRoomUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/deal-room/${token}`
+      : `https://lcradar.amplify.app/deal-room/${token}`;
+
+  const bankerEmailSubject = p
+    ? `LC Covenant Review Request: ${p.lc_reference} (${p.corridor_code})`
+    : `LC Covenant Review Deal Room (${token})`;
+
+  const bankerEmailBody = p
+    ? [
+        `Dear ${data?.bankLabel ?? 'Trade Finance Credit Desk'},`,
+        '',
+        `Please review our redacted LCRadar verification packet for ${p.lc_reference} (${p.corridor_code} / ${p.currency_code}).`,
+        `Post-Shock DSCR: ${(p.post_shock_dscr_bps / 10000).toFixed(2)}x (${p.covenant_status})`,
+        `Breakeven FX: ${formatFxRate(BigInt(p.breakeven_fx_scaled), 2)} ${p.currency_code}/USD`,
+        `Proposed UPAS Tenor Extension: +${p.recommended_tenor_ext_days} days`,
+        `SHA-256 Seal: ${p.ledger_sha256_hash.slice(0, 16).toUpperCase()}...`,
+        '',
+        `Secure Read-Only Deal Room (private margins redacted by Postgres 17 RLS):`,
+        dealRoomUrl,
+        '',
+        'Regards,',
+        'Importer Treasury Team',
+      ].join('\n')
+    : dealRoomUrl;
+
+  async function handleCopyDealLink() {
+    try {
+      await navigator.clipboard.writeText(dealRoomUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${bankerEmailSubject}\n\n${bankerEmailBody}`);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      setCopiedEmail(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <SiteHeader lang={lang} onChangeLang={setLang} />
@@ -164,7 +218,7 @@ export function DealRoomInspector({ token }: { token: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
-              href="/"
+              href="/simulator"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f766e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -183,6 +237,20 @@ export function DealRoomInspector({ token }: { token: string }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={handleCopyDealLink}>
+              {copiedLink ? <Check className="h-3.5 w-3.5 text-[#0f766e]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedLink ? 'Link Copied' : 'Copy Link'}
+            </Button>
+            {p && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowEmailDraft((prev) => !prev)}
+              >
+                <Mail className="h-3.5 w-3.5 text-[#0f766e]" />
+                Banker Email
+              </Button>
+            )}
             <Link
               href="/deal-room/demo-dhaka-textile-upas"
               className={`rounded-md border px-3 py-1.5 text-xs font-bold ${
@@ -205,6 +273,32 @@ export function DealRoomInspector({ token }: { token: string }) {
             </Link>
           </div>
         </div>
+
+        {showEmailDraft && p && (
+          <Card className="border-emerald-200 bg-emerald-50/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                <Mail className="h-4 w-4 text-[#0f766e]" />
+                Ready-to-Send Banker Request Email
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" size="sm" onClick={handleCopyEmail}>
+                  {copiedEmail ? <Check className="h-3.5 w-3.5 text-[#0f766e]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedEmail ? 'Copied Email' : 'Copy Email'}
+                </Button>
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(bankerEmailSubject)}&body=${encodeURIComponent(bankerEmailBody)}`}
+                  className="inline-flex h-8 items-center rounded-md bg-[#0f766e] px-3 text-xs font-semibold text-white hover:bg-[#0d625c]"
+                >
+                  Open Mail App
+                </a>
+              </div>
+            </div>
+            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-800">
+              {`Subject: ${bankerEmailSubject}\n\n${bankerEmailBody}`}
+            </pre>
+          </Card>
+        )}
 
         {loading && (
           <Card className="flex items-center justify-center gap-2 border-slate-200 p-10 text-sm text-slate-600">
@@ -292,7 +386,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                   size="sm"
                   disabled={verifying || !p}
                   onClick={() => handleVerifySeal(true)}
-                  className="min-h-[38px] border-amber-200 text-amber-800 hover:border-amber-500"
+                  className="min-h-[38px] border-blue-200 text-[#1d4ed8] hover:border-[#1d4ed8]"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Test 1¢ Tamper
@@ -440,8 +534,8 @@ export function DealRoomInspector({ token }: { token: string }) {
                   </div>
 
                   {p.auto_escalate_on_breach && p.covenant_status === 'BREACH' && (
-                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-blue-300 bg-blue-50 p-3 text-xs text-slate-900">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#1d4ed8]" />
                       <span>
                         <strong>RLS Auto-Escalation Active:</strong> Policy automatically keeps this redacted covenant record reachable for the linked credit desk while status remains <code>BREACH</code>.
                       </span>

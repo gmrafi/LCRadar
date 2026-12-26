@@ -4,8 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
+  Flame,
   Layers,
   Plus,
+  Printer,
   Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +25,8 @@ import {
   type PortfolioLcItem,
 } from '@/lib/portfolio-engine';
 import type { CountryCode } from '@/lib/types';
-import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
+import { useLanguage } from './LanguageProvider';
+import { SiteFooter, SiteHeader } from './SiteChrome';
 
 interface SerializedPortfolioItem {
   id: string;
@@ -48,7 +52,7 @@ function deserializeItem(s: SerializedPortfolioItem): PortfolioLcItem {
 }
 
 export function PortfolioCollisionWorkbench() {
-  const [lang, setLang] = useState<UiLang>('en');
+  const { lang, setLang } = useLanguage();
   const [displayCorridor, setDisplayCorridor] = useState<CountryCode>('BD');
   const [items, setItems] = useState<PortfolioLcItem[]>(DEFAULT_PORTFOLIO_ITEMS);
   const [persisted, setPersisted] = useState(false);
@@ -191,6 +195,51 @@ export function PortfolioCollisionWorkbench() {
     displayCorridor
   );
 
+  function handleLoadCrisisPreset() {
+    setFxBps(1500);
+    setFreightBps(4500);
+    setDelayDays(24);
+  }
+
+  function handleExportCsv() {
+    const header = [
+      'LC Reference',
+      'Corridor',
+      'Supplier',
+      'Currency',
+      'Original Day',
+      'Recommended Ext Days',
+      'Extra Rollover Interest USD',
+      'Amount USD',
+      'Tolerance Pct',
+    ];
+    const rows = items.map((item) => {
+      const rec = analysis.triageAllocations.find((r) => r.lcId === item.id);
+      const amtUsd = (Number(item.lcAmountUsdCents) / 100).toFixed(2);
+      const extraUsd = rec ? (Number(rec.extraInterestUsdCents) / 100).toFixed(2) : '0.00';
+      const tolPct = (item.toleranceBps / 100).toFixed(1);
+      return [
+        item.lcReference,
+        item.corridorCode,
+        `"${item.supplierLabel.replace(/"/g, '""')}"`,
+        item.currencyCode,
+        String(item.maturityDay),
+        String(rec?.extensionDays ?? 0),
+        extraUsd,
+        amtUsd,
+        tolPct,
+      ].join(',');
+    });
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lcradar-portfolio-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const settlementMarkers = analysis.curve.filter((pt) => pt.settlingRefs.length > 0);
 
   return (
@@ -225,14 +274,43 @@ export function PortfolioCollisionWorkbench() {
                 : 'Simulate overlapping shipments colliding under port congestion delays and compute the minimum-cost UPAS rollover plan in BigInt.'}
             </p>
           </div>
-          <Button
-            size="sm"
-            onClick={() => setShowAdd((prev) => !prev)}
-            className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {lang === 'bn' ? 'নতুন LC যোগ করুন' : 'Add LC to Portfolio'}
-          </Button>
+          <div className="no-print flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleLoadCrisisPreset}
+              className="min-h-[38px] border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+            >
+              <Flame className="h-3.5 w-3.5" />
+              Red Sea +24d
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportCsv}
+              className="min-h-[38px]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#0f766e]" />
+              CSV
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => window.print()}
+              className="min-h-[38px]"
+            >
+              <Printer className="h-3.5 w-3.5 text-[#0f766e]" />
+              Print
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setShowAdd((prev) => !prev)}
+              className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {lang === 'bn' ? 'নতুন LC যোগ করুন' : 'Add LC to Portfolio'}
+            </Button>
+          </div>
         </div>
 
         {/* Summary KPI Strip */}
@@ -438,7 +516,7 @@ export function PortfolioCollisionWorkbench() {
                 <span className="font-semibold text-slate-800">
                   Port / Maritime Delay
                 </span>
-                <span className="font-mono font-bold text-amber-700 tabular-nums">
+                <span className="font-mono font-bold text-[#1d4ed8] tabular-nums">
                   +{delayDays} days
                 </span>
               </div>
@@ -680,7 +758,7 @@ export function PortfolioCollisionWorkbench() {
                       <td className="px-4 py-3 text-right font-mono tabular-nums">
                         {formatMoneyMinor(item.lcAmountUsdCents, '$', false)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-amber-700 tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-[#1d4ed8] tabular-nums">
                         +{(item.toleranceBps / 100).toFixed(0)}%
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums">

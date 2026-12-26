@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, Copy, Printer, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from './LanguageProvider';
 import { LCRadarLogo } from './LCRadarLogo';
 import {
   formatFxRate,
@@ -14,6 +15,7 @@ import type {
   CfoPlaybook,
   CountryBaseline,
   CovenantStatus,
+  GlobalIntelPayload,
   RecoveryLevers,
   SimulationResult,
   SmePreset,
@@ -36,6 +38,7 @@ interface BankerMemoModalProps {
   levers: RecoveryLevers;
   playbook: CfoPlaybook;
   mt707Draft?: string;
+  globalIntel?: GlobalIntelPayload | null;
 }
 
 export function BankerMemoModal({
@@ -47,7 +50,9 @@ export function BankerMemoModal({
   levers,
   playbook,
   mt707Draft,
+  globalIntel,
 }: BankerMemoModalProps) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   if (!open) return null;
@@ -84,25 +89,25 @@ export function BankerMemoModal({
         {/* Modal Toolbar */}
         <div className="no-print flex items-center justify-between border-b border-[#d3d9de] bg-[#f9fafb] px-5 py-3.5">
           <div className="text-sm font-bold text-[#151f28]">
-            Executive Covenant Brief Report
+            {t('memoModalTitle')}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handleCopy}>
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-[#0f766e]" />
-                  Copied
+                  {t('btnCopied')}
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  Copy Summary
+                  {t('memoCopySummary')}
                 </>
               )}
             </Button>
             <Button size="sm" onClick={() => window.print()}>
               <Printer className="h-3.5 w-3.5" />
-              Print / Save PDF
+              {t('memoPrintPdf')}
             </Button>
             <Button
               variant="ghost"
@@ -344,6 +349,40 @@ export function BankerMemoModal({
               </pre>
             </div>
           )}
+
+          {/* Live Macro Market Context Snapshot */}
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:grid-cols-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase text-slate-500">Live FX Spot</p>
+              <p className="mt-0.5 font-mono font-bold text-slate-900">
+                {globalIntel?.fxRates[country.code]
+                  ? `${globalIntel.fxRates[country.code]!.rate.toFixed(2)} ${country.currencyCode}`
+                  : `${formatFxRate(country.baseFxScaled, 2)} ${country.currencyCode}`}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase text-slate-500">WB CPI Inflation</p>
+              <p className="mt-0.5 font-mono font-bold text-slate-900">
+                {globalIntel?.worldBankCpi[country.code]
+                  ? `${globalIntel.worldBankCpi[country.code]!.value}% (${globalIntel.worldBankCpi[country.code]!.year})`
+                  : 'Baseline'}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase text-slate-500">WB Tariff Rate</p>
+              <p className="mt-0.5 font-mono font-bold text-slate-900">
+                {globalIntel?.worldBankTariff[country.code]
+                  ? `${globalIntel.worldBankTariff[country.code]!.value}%`
+                  : `${formatScaled(country.customsDutyBps, 2)}%`}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase text-slate-500">FX Model Bench</p>
+              <p className="mt-0.5 font-mono font-bold text-[#0f766e]">
+                {formatFxRate(country.baseFxScaled, 2)} {country.currencyCode}
+              </p>
+            </div>
+          </div>
 
           {/* Report Footer */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d3d9de] pt-4 text-[11px] text-[#5c6773]">

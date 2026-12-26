@@ -179,7 +179,7 @@ export function Mt700ScannerDrawer({
                   <span className="block text-xs font-bold text-slate-900">
                     {lang === 'bn' ? fx.bnLabel : fx.label}
                   </span>
-                  <span className="mt-1 inline-block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800">
+                  <span className="mt-1 inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1d4ed8]">
                     {fx.tag}
                   </span>
                 </button>
@@ -284,7 +284,7 @@ export function Mt700ScannerDrawer({
                 </div>
                 <div className="rounded-md border border-slate-200 bg-white p-2">
                   <p className="text-[10px] font-bold uppercase text-slate-500">39A Tolerance</p>
-                  <p className="font-mono font-bold text-amber-700 tabular-nums">
+                  <p className="font-mono font-bold text-[#1d4ed8] tabular-nums">
                     +{(response.extracted.toleranceBps / 100).toFixed(0)}%
                   </p>
                 </div>
@@ -317,7 +317,7 @@ export function Mt700ScannerDrawer({
                           {c.severity === 'HIGH' ? (
                             <ShieldAlert className="h-3.5 w-3.5 text-red-600" />
                           ) : (
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                            <AlertTriangle className="h-3.5 w-3.5 text-[#1d4ed8]" />
                           )}
                           {c.label}
                         </span>
