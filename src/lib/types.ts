@@ -1,24 +1,41 @@
-export type CountryCode =
-  | 'BD'
-  | 'IN'
-  | 'SG'
-  | 'VN'
-  | 'TH'
-  | 'KR'
-  | 'AE'
-  | 'JP'
-  | 'DE';
+export const CORRIDOR_CODES = [
+  'BD',
+  'IN',
+  'LK',
+  'PK',
+  'SG',
+  'VN',
+  'TH',
+  'KR',
+  'JP',
+  'AE',
+  'EG',
+  'KE',
+  'NG',
+  'ZA',
+  'DE',
+  'TR',
+  'BR',
+  'MX',
+] as const;
+
+export type CountryCode = (typeof CORRIDOR_CODES)[number];
 
 export type CovenantStatus = 'SAFE' | 'WATCHLIST' | 'BREACH';
 
 export type LcTenorDays = 60 | 90 | 120 | 180;
 
+export type ChokepointId = 'normal' | 'red-sea' | 'panama' | 'malacca';
+
 export interface CountryBaseline {
   code: CountryCode;
+  iso3: string;
+  isoNumeric: string;
+  region: 'South Asia' | 'Asia-Pacific' | 'MENA & Africa' | 'Europe' | 'Americas';
   name: string;
   currencyCode: string;
   currencySymbol: string;
-  /** Exchange rate scaled by 10_000 (e.g., 120.0000 BDT/USD = 1_200_000n) */
+  /** Exchange rate scaled by 10_000 (e.g., 124.9400 BDT/USD = 1_249_400n) */
   baseFxScaled: bigint;
   /** Annual local working-capital borrowing rate in bps (e.g., 1350 = 13.50%) */
   baseBorrowingRateBps: bigint;
@@ -28,10 +45,33 @@ export interface CountryBaseline {
   fxVolatilityBand: string;
   /** Primary maritime import corridor */
   primaryCorridor: string;
+  /** Destination port coordinates [lon, lat] */
+  portCoords: [number, number];
+  /** Primary supplier origin coordinates [lon, lat] */
+  originCoords: [number, number];
+  originPortName: string;
+  /** Base maritime transit days */
+  baseTransitDays: number;
   /** Short institutional context note */
   macroNote: string;
   /** Data snapshot label */
   baselineDate: string;
+}
+
+export interface GlobalIntelPayload {
+  updatedAt: string;
+  sources: {
+    openErLive: boolean;
+    openErAsOf: string | null;
+    ecbLive: boolean;
+    ecbAsOf: string | null;
+    worldBankCpiLive: boolean;
+    worldBankTariffLive: boolean;
+  };
+  fxRates: Record<string, { rate: number; source: 'open-er-live' | 'ecb-live' | 'baseline' }>;
+  realizedVol30dPct: Record<string, number>;
+  worldBankCpi: Record<string, { value: number; year: string }>;
+  worldBankTariff: Record<string, { value: number; year: string }>;
 }
 
 export interface SmePreset {
@@ -40,53 +80,32 @@ export interface SmePreset {
   subtitle: string;
   countryCode: CountryCode;
   sector: string;
-  /** Invoice FOB value in USD cents */
   fobUsdCents: bigint;
-  /** Baseline ocean/air freight in USD cents */
   baseFreightUsdCents: bigint;
-  /** Marine insurance rate on (FOB + freight) in bps */
   insuranceBps: bigint;
-  /** Fixed local port clearing & handling in local minor units */
   portHandlingLocalMinor: bigint;
-  /** Expected domestic sales revenue for this import batch in local minor units */
   baseRevenueLocalMinor: bigint;
-  /** Fixed operating expenses allocated to the LC cycle in local minor units */
   fixedOperatingExpenseLocalMinor: bigint;
-  /** Existing scheduled debt service for the period in local minor units */
   baseDebtServiceLocalMinor: bigint;
-  /** Starting liquid cash reserve in local minor units */
   startingCashLocalMinor: bigint;
-  /** Default LC tenor in days */
   defaultTenorDays: LcTenorDays;
-  /** Bank DSCR covenant threshold scaled x100 (e.g., 125n = 1.25x) */
   covenantThresholdX100: bigint;
 }
 
 export interface ShockParameters {
-  /** Local currency depreciation vs USD in bps (positive = weaker local FX, e.g. 1200 = +12% USD cost) */
   fxDepreciationBps: number;
-  /** Maritime freight increase in bps (e.g. 3000 = +30%) */
   freightSurgeBps: number;
-  /** Shift in local borrowing rate in bps (e.g. 150 = +1.50%) */
   localRateShiftBps: number;
-  /** Active LC tenor in days */
   lcTenorDays: LcTenorDays;
-  /** Optional SWIFT MT700 Field :39A: upside credit tolerance in bps (e.g. 1000 = +10%) */
   toleranceBps?: number;
-  /** Optional hidden :47A: / :71D: clause fees (discrepancy + demurrage reserve) in USD cents */
   clauseFeeUsdCents?: number;
-  /** Optional override LC FOB value in USD cents (populated from scanned MT700 / Invoice) */
   customFobUsdCents?: string;
-  /** Optional LC reference label (populated from scanned MT700 / Invoice) */
   lcReference?: string;
 }
 
 export interface RecoveryLevers {
-  /** Domestic selling price pass-through in bps (e.g. 600 = +6%) */
   pricePassThroughBps: number;
-  /** Additional working-capital cash buffer injected in local minor units */
   cashBufferInjectionLocalMinor: bigint;
-  /** Extended UPAS / LC financing days negotiated with bank (0, 30, or 60) */
   tenorExtensionDays: 0 | 30 | 60;
 }
 
@@ -122,12 +141,9 @@ export interface ScenarioMetrics {
   grossMarginLocalMinor: bigint;
   availableDebtServiceLocalMinor: bigint;
   debtServiceDueLocalMinor: bigint;
-  /** DSCR scaled x100 (e.g., 125n = 1.25x). Negative means operating deficit. */
   dscrX100: bigint;
   covenantStatus: CovenantStatus;
-  /** Exact FX rate (scaled x10_000) where gross margin equals 0 */
   breakevenFxScaled: bigint;
-  /** Working capital runway in days (capped at 365) */
   cashRunwayDays: number;
   waterfall: WaterfallMilestone[];
   proofLedger: LedgerEntry[];
@@ -144,7 +160,6 @@ export interface SimulationResult {
   mitigatedCostDeltaLocalMinor: bigint;
   dscrDeltaX100: bigint;
   covenantRecovered: boolean;
-  /** Optional safe frontier grid across FX depreciation x freight surge */
   safeFrontier: FrontierCell[][];
 }
 

@@ -122,13 +122,22 @@ Latest Shipment Window: 2027-02-15`,
 const PORT_TO_CORRIDOR: Array<{ keywords: string[]; code: CountryCode }> = [
   { keywords: ['CHATTOGRAM', 'CHITTAGONG', 'BANGLADESH', 'MONGLA', 'DHAKA'], code: 'BD' },
   { keywords: ['NHAVA SHEVA', 'MUNDRA', 'JNPT', 'MUMBAI', 'CHENNAI', 'INDIA'], code: 'IN' },
+  { keywords: ['COLOMBO', 'SRI LANKA'], code: 'LK' },
+  { keywords: ['KARACHI', 'QASIM', 'PAKISTAN'], code: 'PK' },
   { keywords: ['SINGAPORE', 'PSA'], code: 'SG' },
   { keywords: ['CAT LAI', 'HO CHI MINH', 'HCMC', 'HAIPHONG', 'VIETNAM'], code: 'VN' },
   { keywords: ['LAEM CHABANG', 'BANGKOK', 'THAILAND'], code: 'TH' },
   { keywords: ['BUSAN', 'INCHEON', 'SOUTH KOREA', 'KOREA'], code: 'KR' },
-  { keywords: ['JEBEL ALI', 'DUBAI', 'ABU DHABI', 'UAE'], code: 'AE' },
   { keywords: ['YOKOHAMA', 'TOKYO', 'OSAKA', 'KOBE', 'JAPAN'], code: 'JP' },
+  { keywords: ['JEBEL ALI', 'DUBAI', 'ABU DHABI', 'UAE'], code: 'AE' },
+  { keywords: ['ALEXANDRIA', 'SUEZ', 'PORT SAID', 'EGYPT', 'CAIRO'], code: 'EG' },
+  { keywords: ['MOMBASA', 'NAIROBI', 'KENYA'], code: 'KE' },
+  { keywords: ['LAGOS', 'APAPA', 'TIN CAN', 'NIGERIA'], code: 'NG' },
+  { keywords: ['DURBAN', 'CAPE TOWN', 'SOUTH AFRICA'], code: 'ZA' },
   { keywords: ['HAMBURG', 'BREMERHAVEN', 'GERMANY'], code: 'DE' },
+  { keywords: ['ISTANBUL', 'AMBARLI', 'MERSIN', 'TURKIYE', 'TURKEY'], code: 'TR' },
+  { keywords: ['SANTOS', 'PARANAGUA', 'BRAZIL'], code: 'BR' },
+  { keywords: ['MANZANILLO', 'VERACRUZ', 'LAZARO CARDENAS', 'MEXICO'], code: 'MX' },
 ];
 
 export function detectCorridorFromPort(

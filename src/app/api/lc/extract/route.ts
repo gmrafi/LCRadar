@@ -11,6 +11,8 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { computeAiCacheKey } from '@/lib/seal';
 import { attachSessionCookie, getClientIp, getOrCreateSessionId } from '@/lib/session';
 
+import { CORRIDOR_CODES } from '@/lib/types';
+
 const ExtractedClauseSchema = z.object({
   field: z.string().min(1).max(24),
   riskType: z.enum([
@@ -30,9 +32,7 @@ const ExtractedClauseSchema = z.object({
 
 const BedrockExtractionSchema = z.object({
   lcReference: z.string().min(1).max(60).optional(),
-  corridorCode: z
-    .enum(['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE'])
-    .optional(),
+  corridorCode: z.enum(CORRIDOR_CODES).optional(),
   faceAmountUsd: z.union([z.string(), z.number()]).optional(),
   tolerancePct: z.number().min(0).max(25).optional(),
   tenorDays: z.number().int().min(15).max(180).optional(),

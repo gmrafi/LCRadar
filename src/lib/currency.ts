@@ -1,12 +1,6 @@
 import type { CountryCode } from './types';
 
-/**
- * Minor-unit precision map for multi-currency display & rounding verification.
- * Note: internally the BigInt engine stores every local amount at scale 100n
- * so cross-corridor ratios stay commensurable; display layers format 0-decimal
- * currencies cleanly without fractional sub-units.
- */
-export const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND']);
+export const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'NGN']);
 
 export function getDisplayDecimals(currencyCode: string): 0 | 2 {
   return ZERO_DECIMAL_CURRENCIES.has(currencyCode.toUpperCase()) ? 0 : 2;
@@ -35,11 +29,20 @@ export function formatCorridorCompact(
 export const CORRIDOR_ISO_LABEL: Record<CountryCode, string> = {
   BD: 'Bangladesh',
   IN: 'India',
+  LK: 'Sri Lanka',
+  PK: 'Pakistan',
   SG: 'Singapore',
   VN: 'Vietnam',
   TH: 'Thailand',
   KR: 'South Korea',
-  AE: 'UAE',
   JP: 'Japan',
+  AE: 'UAE',
+  EG: 'Egypt',
+  KE: 'Kenya',
+  NG: 'Nigeria',
+  ZA: 'South Africa',
   DE: 'Germany',
+  TR: 'Turkiye',
+  BR: 'Brazil',
+  MX: 'Mexico',
 };

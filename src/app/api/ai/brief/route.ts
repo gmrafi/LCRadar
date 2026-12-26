@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
-import { SME_PRESETS } from '@/data/sme-presets';
+import { resolvePresetForCountry } from '@/data/sme-presets';
 import { getTextBedrockConfig, invokeBedrockText } from '@/lib/bedrock';
 import { getAdminPool, isDirectDbConfigured } from '@/lib/db';
 import {
@@ -18,10 +18,10 @@ import {
 import { checkRateLimit } from '@/lib/rate-limit';
 import { computeAiCacheKey } from '@/lib/seal';
 import { attachSessionCookie, getClientIp, getOrCreateSessionId } from '@/lib/session';
-import type { CountryCode, LcTenorDays, RecoveryLevers, ShockParameters } from '@/lib/types';
+import { CORRIDOR_CODES, type CountryCode, type LcTenorDays, type RecoveryLevers, type ShockParameters } from '@/lib/types';
 
 const RequestSchema = z.object({
-  countryCode: z.enum(['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE']),
+  countryCode: z.enum(CORRIDOR_CODES),
   presetId: z.string().min(1).max(60),
   shock: z.object({
     fxDepreciationBps: z.number().min(0).max(2500),
@@ -38,7 +38,7 @@ const RequestSchema = z.object({
     cashBufferInjectionLocalMinor: z.string().regex(/^\d+$/),
     tenorExtensionDays: z.union([z.literal(0), z.literal(30), z.literal(60)]),
   }),
-  lang: z.enum(['en', 'bn']).default('en'),
+  lang: z.enum(['en', 'bn', 'hi']).default('en'),
   sealShortHash: z.string().max(32).optional(),
 });
 
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
 
   const input = parsed.data;
   const country = COUNTRY_BASELINES[input.countryCode as CountryCode];
-  const preset = SME_PRESETS.find((p) => p.id === input.presetId) ?? SME_PRESETS[0]!;
+  const preset = resolvePresetForCountry(input.countryCode as CountryCode, input.presetId);
   const shock: ShockParameters = {
     fxDepreciationBps: input.shock.fxDepreciationBps,
     freightSurgeBps: input.shock.freightSurgeBps,

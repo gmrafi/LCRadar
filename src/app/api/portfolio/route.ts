@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { getAdminPool, isDirectDbConfigured } from '@/lib/db';
 import { DEFAULT_PORTFOLIO_ITEMS, type PortfolioLcItem } from '@/lib/portfolio-engine';
+import { CORRIDOR_CODES } from '@/lib/types';
 import { attachSessionCookie, getOrCreateSessionId } from '@/lib/session';
 
 const AddPortfolioSchema = z.object({
-  corridorCode: z.enum(['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE']),
+  corridorCode: z.enum(CORRIDOR_CODES),
   lcReference: z.string().min(2).max(40),
   supplierLabel: z.string().min(2).max(80),
   currencyCode: z.string().min(3).max(3),

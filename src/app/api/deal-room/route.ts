@@ -1,16 +1,16 @@
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
-import { SME_PRESETS } from '@/data/sme-presets';
+import { resolvePresetForCountry } from '@/data/sme-presets';
 import { getAdminPool, isDirectDbConfigured } from '@/lib/db';
 import { runLcSimulation } from '@/lib/finance-engine';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { computeLedgerSeal } from '@/lib/seal';
 import { attachSessionCookie, getClientIp, getOrCreateSessionId } from '@/lib/session';
-import type { CountryCode, LcTenorDays, RecoveryLevers, ShockParameters } from '@/lib/types';
+import { CORRIDOR_CODES, type CountryCode, type LcTenorDays, type RecoveryLevers, type ShockParameters } from '@/lib/types';
 
 const CreateDealRoomSchema = z.object({
-  countryCode: z.enum(['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE']),
+  countryCode: z.enum(CORRIDOR_CODES),
   presetId: z.string().min(1).max(60),
   bankLabel: z.string().min(2).max(100).default('Trade Finance Credit Desk'),
   lcReference: z.string().min(2).max(60).optional(),
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
   const d = parsed.data;
   const country = COUNTRY_BASELINES[d.countryCode as CountryCode];
-  const preset = SME_PRESETS.find((p) => p.id === d.presetId) ?? SME_PRESETS[0]!;
+  const preset = resolvePresetForCountry(d.countryCode as CountryCode, d.presetId);
   const lcReference = d.lcReference ?? `LC-${country.code}-${Date.now().toString().slice(-5)}`;
 
   const shock: ShockParameters = {

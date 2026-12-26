@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
-import { SME_PRESETS } from '@/data/sme-presets';
+import { resolvePresetForCountry } from '@/data/sme-presets';
 import { formatScaled, runLcSimulation } from '@/lib/finance-engine';
 import { buildDeterministicPlaybook } from '@/lib/playbook-fallback';
 import type { CountryCode, LcTenorDays } from '@/lib/types';
@@ -19,11 +19,9 @@ export async function POST(req: Request) {
       tenorExtensionDays?: 0 | 30 | 60;
     };
 
-    const preset =
-      SME_PRESETS.find((p) => p.id === body.presetId) ?? SME_PRESETS[0]!;
-    const country =
-      COUNTRY_BASELINES[body.countryCode ?? preset.countryCode] ??
-      COUNTRY_BASELINES[preset.countryCode];
+    const targetCode = (body.countryCode ?? 'BD') as CountryCode;
+    const preset = resolvePresetForCountry(targetCode, body.presetId);
+    const country = COUNTRY_BASELINES[targetCode] ?? COUNTRY_BASELINES[preset.countryCode];
 
     const shock = {
       fxDepreciationBps: Number(body.fxDepreciationBps ?? 1200),

@@ -1,5 +1,5 @@
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
-import { SME_PRESETS } from '@/data/sme-presets';
+import { resolvePresetForCountry } from '@/data/sme-presets';
 import { getAdminPool, isDirectDbConfigured } from '@/lib/db';
 import {
   buildDealRoomRecordFromSeed,
@@ -74,9 +74,10 @@ export async function POST(
       // Re-run BigInt simulation strictly from canonical stored inputs when present
       if (row.canonical_inputs_json?.presetId && row.canonical_inputs_json?.shock) {
         const country = COUNTRY_BASELINES[(row.canonical_inputs_json.countryCode ?? row.corridor_code) as CountryCode];
-        const preset =
-          SME_PRESETS.find((p) => p.id === row.canonical_inputs_json.presetId) ??
-          SME_PRESETS[0]!;
+        const preset = resolvePresetForCountry(
+          (row.canonical_inputs_json.countryCode ?? row.corridor_code) as CountryCode,
+          row.canonical_inputs_json.presetId
+        );
         const shock: ShockParameters = {
           ...row.canonical_inputs_json.shock,
           lcTenorDays: (row.canonical_inputs_json.shock.lcTenorDays ?? row.tenor_days) as LcTenorDays,
