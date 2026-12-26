@@ -1,45 +1,158 @@
-# LCRadar
+<p align="center">
+  <img src="./public/logo.svg" alt="LCRadar Logo" width="64" height="64" />
+</p>
 
-> Deterministic LC & FX Shock Simulator for Regional Trade Corridors
+<h1 align="center">LCRadar</h1>
+
+<p align="center">
+  <strong>Deterministic Letter of Credit, FX, and Freight Risk Simulator for Regional Trade Corridors</strong>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f7a5c.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-151f28.svg" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5-2273c3.svg" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/tests-11%20passed-1f7a5c.svg" alt="Vitest 11 passed" />
+  <img src="https://img.shields.io/badge/FX%20Feed-ECB%20Live-2273c3.svg" alt="ECB Live FX" />
+  <img src="https://img.shields.io/badge/target-AWS%20Amplify%20Gen%203-1f7a5c.svg" alt="AWS Amplify Gen 3" />
+</p>
+
+---
+
+## Overview
+
+**LCRadar** helps mid-market importers, finance managers, and trade-finance teams stress-test **60- to 180-day USD Letters of Credit (LCs)** against exchange-rate swings, ocean freight surges, and local borrowing-rate shifts before maturity.
+
+Every financial figure is computed in **pure TypeScript `BigInt` integer minor units** (zero floating-point drift). Natural-language recommendations remain strictly decoupled from arithmetic: verified numbers come first, and narrative guidance explains those verified numbers.
 
 Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`).
 
-## The Problem
+---
 
-Mid-market importers across **9 diverse trade hubs** (**Bangladesh, India, Singapore, Vietnam, Thailand, South Korea, UAE, Japan, Germany**) routinely open 90- to 120-day USD Letters of Credit (LCs) without enterprise FX hedging desks. When exchange rates, maritime freight, or local borrowing rates shift before LC maturity, customs duties compound on shocked CIF values, working capital tightens, and **Debt Service Coverage Ratios (DSCR)** breach bank covenant limits.
+## Key Features
 
-## Key Capabilities
+* **3-Step Guided Workspace (`/`):**
+  1. **Corridor & Shocks:** Interactive **D3-geo + TopoJSON** map (Natural Earth 110m, offline), 1-click shipment presets, live FX/freight/rate sliders, and a real-time **DSCR Health Meter**.
+  2. **Cash Flow & Frontier:** Milestone cash-balance waterfall (`Open -> Shipment -> Customs -> Maturity`) and a **5×5 FX × Freight Safe Operating Frontier** DSCR matrix.
+  3. **Recovery & Brief:** Interactive **Recovery Solver** (price pass-through, cash buffer reserve, UPAS/LC tenor extension) paired with a structured action plan and printable **Covenant Brief Report**.
+* **Live Market Rates Ticker:** Cached European Central Bank reference rates via the free [Frankfurter API](https://www.frankfurter.app/) (`/api/fx-rates`, 1-hour revalidation) with deterministic fallback for non-ECB currencies.
+* **Multi-Page Institutional Layout:** Dedicated [`/corridors`](./src/app/corridors/page.tsx) comparison matrix and [`/methodology`](./src/app/methodology/page.tsx) formula reference.
+* **Bilingual UI (`EN | বাংলা`):** Instant language toggle in the sticky header alongside a quick country/currency switcher.
+* **Calculation Audit Ledger:** Expandable 8-step `BigInt` proof drawer showing exact integer formulas and rounded outputs.
+* **Shareable Scenario URLs & Printable Report:** URL query parameters hydrate exact corridor, shock, and recovery state across sessions, and the executive **Covenant Brief** prints cleanly to PDF.
 
-* **Deterministic `BigInt` Financial Engine:** Exact integer minor-unit arithmetic (`zero floating-point drift`) computes Landed Cost Delta, Breakeven FX Rate, Post-Shock DSCR, Cash Runway (Days), and Covenant Status (`SAFE` / `WATCHLIST` / `BREACH`).
-* **LC Lifecycle Waterfall & 2D Safe Frontier:** Exposes exact milestone cash-flow timing (`Open -> Shipment -> Customs -> Maturity`) and a 5×5 FX × Freight covenant boundary matrix.
-* **Interactive Recovery Solver:** Toggle domestic price pass-through, working-capital cash buffer, and UPAS tenor extension levers to watch a breached LC recover in real time.
-* **Inspectable Math Proof Ledger:** Auditable step-by-step integer calculation trail—no LLM arithmetic.
-* **AI CFO Action Playbook + Deterministic Fallback:** Amazon Bedrock interprets verified numbers into concise recommendations, backed by a rule-based fallback so the app remains reliable even if Bedrock is unavailable.
+---
 
-## Architecture (Planned Full Stack)
+## Trade Corridors Covered (9 Hubs)
 
-* **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS, D3-geo + TopoJSON
-* **Hosting & Backend:** AWS Amplify Gen 3 (`amplify.jsonc`, `aws amplifygen3`, **Basic Free Plan**)
-* **Database:** Amplify Gen 3 Managed PostgreSQL with SQL migrations & Row Level Security (RLS)
-* **AI Layer:** Amazon Bedrock (server-side only via scoped IAM integration) + deterministic fallback
-* **Verification:** Vitest unit test suite covering float-drift immunity, rounding, and accounting invariants
+| Hub | Currency | Primary Port | Volatility Band | LC Rate | Duty & VAT |
+| --- | --- | --- | --- | ---: | ---: |
+| **Bangladesh (`BD`)** | `BDT` | Chattogram Port | Medium-High (8% to 14%) | 13.50% | 25.00% |
+| **India (`IN`)** | `INR` | Nhava Sheva / Mundra | Low-Medium (3% to 6%) | 9.80% | 18.00% |
+| **Singapore (`SG`)** | `SGD` | Port of Singapore | Low (2% to 4%) | 4.60% | 9.00% |
+| **Vietnam (`VN`)** | `VND` | Cat Lai (HCMC) | Low-Medium (3% to 6%) | 8.20% | 10.00% |
+| **Thailand (`TH`)** | `THB` | Laem Chabang | Medium (4% to 8%) | 6.50% | 12.00% |
+| **South Korea (`KR`)** | `KRW` | Busan Port | Medium (5% to 9%) | 5.10% | 10.00% |
+| **UAE (`AE`)** | `AED` | Jebel Ali Port | Pegged (<0.5%) | 6.20% | 10.00% |
+| **Japan (`JP`)** | `JPY` | Yokohama / Tokyo | Medium (6% to 10%) | 1.80% | 10.00% |
+| **Germany (`DE`)** | `EUR` | Port of Hamburg | Low-Medium (4% to 7%) | 4.20% | 19.00% |
 
-## Local Development (Phase 1 — Core Engine)
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User / Finance Manager] --> UI[Next.js 16 App Router + shadcn/ui]
+    UI --> ENG[Deterministic BigInt Engine]
+    UI --> FX["/api/fx-rates (ECB Frankfurter + Fallback)"]
+    UI --> SIM["/api/simulate"]
+    SIM --> ENG
+    ENG --> FB[Rule-Based CFO Playbook Fallback]
+    SIM -.-> BR[Amazon Bedrock Integration - Planned]
+    UI -.-> PG[Amplify Gen 3 Managed Postgres + RLS - Planned]
+```
+
+* **Frontend:** Next.js 16 (App Router, Turbopack), React, TypeScript, Tailwind CSS v4, Radix UI (`shadcn/ui` primitives), D3-geo + TopoJSON (`world-atlas`), Lucide icons.
+* **Math Core:** Pure TypeScript `BigInt` fixed-point arithmetic (`src/lib/finance-engine.ts`) with half-away-from-zero rounding and automated Vitest invariants.
+* **Cloud Target:** AWS Amplify Gen 3 (`amplify.jsonc`, `aws amplifygen3`, Basic Free Plan `$0.00/mo`) with server-side Amazon Bedrock playbook integration and PostgreSQL Row Level Security.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── api/
+│   │   ├── fx-rates/route.ts       # Cached ECB FX rates + deterministic fallback
+│   │   └── simulate/route.ts       # Server-side deterministic simulation API
+│   ├── corridors/page.tsx          # 9-hub comparative table & risk archetypes
+│   ├── methodology/page.tsx        # Formulas, pipeline & system architecture
+│   ├── globals.css                 # Flat 4-color palette & ticker keyframes
+│   ├── layout.tsx                  # Fonts & metadata
+│   └── page.tsx                    # Simulator entry route
+├── components/
+│   ├── ui/                         # shadcn/ui primitives (Button, Card, Badge, Slider)
+│   ├── BankerMemoModal.tsx         # Printable executive Covenant Brief report
+│   ├── CorridorCashWorkbench.tsx   # Main 3-step tabbed simulator workbench
+│   ├── CountryRiskAtlas.tsx        # Interactive D3-geo corridor map
+│   ├── LCRadarLogo.tsx             # Custom geometric radar SVG logo
+│   ├── MetricsPanel.tsx            # Compact 6-card KPI terminal strip
+│   ├── ProofLedgerDrawer.tsx       # Auditable 8-step BigInt proof drawer
+│   ├── SiteChrome.tsx              # Sticky underline navbar, live ticker & footer
+│   └── WaterfallAndFrontier.tsx    # Cash waterfall & 5x5 DSCR frontier matrix
+├── data/
+│   ├── country-baselines.ts        # 9 fixed-point trade corridor benchmarks
+│   └── sme-presets.ts              # 4 mid-market import shipment presets
+└── lib/
+    ├── finance-engine.ts           # Deterministic BigInt LC/FX/DSCR/Runway engine
+    ├── playbook-fallback.ts        # Grounded rule-based CFO playbook generator
+    ├── types.ts                    # Shared domain contracts
+    └── utils.ts                    # Classname helper
+tests/
+└── finance-engine.test.ts          # 11 Vitest accounting & rounding invariants
+docs/
+└── agent-toolkit.md                # AWS Agent Toolkit installation & usage log
+```
+
+---
+
+## Local Setup & Verification
 
 ```bash
+git clone https://github.com/gmrafi/LCRadar.git
+cd LCRadar
 npm install
 npm run typecheck
 npm test
+npm run build
+npm run dev
 ```
 
-## AWS Agent Toolkit Usage
+Open `http://localhost:3000` in your browser.
 
-See [docs/agent-toolkit.md](./docs/agent-toolkit.md) for the exact log of installed AWS Agent Toolkit skills (`aws-amplify` v3 and `amazon-bedrock` v11) and architectural decisions.
+---
+
+## AWS Agent Toolkit Log
+
+See [docs/agent-toolkit.md](./docs/agent-toolkit.md) for the exact log of installed AWS Agent Toolkit skills (`aws-amplify` v3, `amazon-bedrock` v11, AWS CLI `v2.44.8`) and architectural decisions.
+
+---
 
 ## Estimated Running Cost
 
-* **Target:** `$0.00/mo` on the **AWS Amplify Gen 3 Basic Free Plan** (hosting + managed Postgres within free tier allowances; Amazon Bedrock usage only on explicit playbook generation with deterministic fallback).
+* **Target Hosting:** `$0.00/month` on the **AWS Amplify Gen 3 Basic Free Plan** (including global CDN hosting and managed PostgreSQL allowances).
+* **FX Data:** `$0.00/month` via the public unauthenticated Frankfurter ECB API.
+* **AI Playbook (Planned):** Pay-per-request Amazon Bedrock usage only on explicit playbook calls, with a deterministic zero-cost fallback.
+
+---
+
+## Author
+
+**Md Golam Mubasshir Rafi**
+* GitHub: [@gmrafi](https://github.com/gmrafi)
 
 ## License
 
-[MIT](./LICENSE)
+Released under the [MIT License](./LICENSE).
