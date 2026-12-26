@@ -9,12 +9,16 @@
 </p>
 
 <p align="center">
+  <a href="https://lcradar.amplify.app"><strong>Live App: https://lcradar.amplify.app</strong></a>
+</p>
+
+<p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f7a5c.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-151f28.svg" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/TypeScript-5-2273c3.svg" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/tests-11%20passed-1f7a5c.svg" alt="Vitest 11 passed" />
+  <img src="https://img.shields.io/badge/tests-12%20passed-1f7a5c.svg" alt="Vitest 12 passed" />
   <img src="https://img.shields.io/badge/FX%20Feed-ECB%20Live-2273c3.svg" alt="ECB Live FX" />
-  <img src="https://img.shields.io/badge/target-AWS%20Amplify%20Gen%203-1f7a5c.svg" alt="AWS Amplify Gen 3" />
+  <img src="https://img.shields.io/badge/hosted%20on-AWS%20Amplify%20Gen%203-1f7a5c.svg" alt="AWS Amplify Gen 3" />
 </p>
 
 ---

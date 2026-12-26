@@ -33,10 +33,18 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
   * **Live Preview URL:** `https://preview-7zyn--lcradar.amplify.app`
   * **Monitor:** `https://us-east-1.console.aws.amazon.com/amplifygen3/apps/lcradar/deployments/preview/xyf71rkz3a`
 
+* Production deployment (`aws amplifygen3 deploy -e production --region us-east-1`):
+  * **Deployment ID:** `o45e7v2k89`
+  * **Build Status:** `SUCCEEDED` (`18s`)
+  * **Deploy Status:** `SUCCEEDED` (`9.5s`)
+  * **Live Production URL:** `https://lcradar.amplify.app` (`HTTP 200`, verified live in browser with zero console errors and zero login wall)
+  * **Monitor:** `https://us-east-1.console.aws.amazon.com/amplifygen3/apps/lcradar/deployments/production/o45e7v2k89`
+
 ## Pending Milestones (To Be Recorded Honestly as Completed)
 
 * [x] Initialize `amplify.jsonc` and cloud app `lcradar` via `aws amplifygen3 create`.
 * [x] Complete and verify first `preview` deployment URL via `aws amplifygen3 deploy`.
+* [x] Complete and verify live `production` URL (`https://lcradar.amplify.app`) after explicit user approval.
+* [ ] Connect GitHub repository (`gmrafi/LCRadar`) after one-time AWS Amplify GitHub App authorization.
 * [ ] Add PostgreSQL migration for `saved_scenarios` with explicit grants and RLS.
 * [ ] Attach Amazon Bedrock integration server-side (no hardcoded credentials).
-* [ ] Verify live `production` URL in an incognito browser after explicit confirmation.
