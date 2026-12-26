@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
 import { SME_PRESETS } from '@/data/sme-presets';
-import { formatScaled, runLcSimulation } from '@/lib/finance-engine';
+import { formatMoneyMinor, runLcSimulation } from '@/lib/finance-engine';
 import { buildDeterministicPlaybook } from '@/lib/playbook-fallback';
 import type {
   CountryCode,
@@ -474,8 +474,8 @@ export function CorridorCashWorkbench() {
                 }`}
               >
                 {levers.cashBufferInjectionLocalMinor > 0n
-                  ? `Active: +${country.currencySymbol}${formatScaled(bufferStepLocalMinor, 0)}`
-                  : `Add +${country.currencySymbol}${formatScaled(bufferStepLocalMinor, 0)} Buffer`}
+                  ? `Active: +${formatMoneyMinor(bufferStepLocalMinor, country.currencySymbol, false)}`
+                  : `Add +${formatMoneyMinor(bufferStepLocalMinor, country.currencySymbol, false)} Buffer`}
               </button>
               <p className="mt-1.5 text-[11px] text-slate-500">
                 Extends cash runway before customs duty triggers.

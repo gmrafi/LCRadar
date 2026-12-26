@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
@@ -8,7 +8,7 @@ import type { FeatureCollection, Geometry } from 'geojson';
 import worldAtlas from 'world-atlas/countries-110m.json';
 import { Globe2, Anchor, TrendingUp } from 'lucide-react';
 import { COUNTRY_BASELINES, COUNTRY_LIST } from '@/data/country-baselines';
-import { formatScaled } from '@/lib/finance-engine';
+import { formatFxRate, formatScaled } from '@/lib/finance-engine';
 import type { CountryCode } from '@/lib/types';
 
 const ISO_TO_CORRIDOR: Record<string, CountryCode> = {
@@ -45,6 +45,11 @@ export function CountryRiskAtlas({
   onSelectCountry,
 }: CountryRiskAtlasProps) {
   const active = COUNTRY_BASELINES[selectedCountry];
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { features, pathGenerator, projection } = useMemo(() => {
     const topo = worldAtlas as unknown as Topology<{
@@ -78,85 +83,89 @@ export function CountryRiskAtlas({
       </div>
 
       <div className="relative overflow-hidden bg-slate-50/70 px-2 pt-2">
-        <svg
-          viewBox="0 0 640 315"
-          className="h-auto w-full select-none"
-          role="img"
-          aria-label="Interactive emerging-market trade corridor map"
-        >
-          <rect width="640" height="315" fill="#f8fafc" />
-          <g>
-            {features.map((feat, idx) => {
-              const id = String(feat.id ?? idx).padStart(3, '0');
-              const corridorCode = ISO_TO_CORRIDOR[id];
-              const isSelected = corridorCode === selectedCountry;
-              const d = pathGenerator(feat) ?? '';
+        {mounted ? (
+          <svg
+            viewBox="0 0 640 315"
+            className="h-auto w-full select-none"
+            role="img"
+            aria-label="Interactive emerging-market trade corridor map"
+          >
+            <rect width="640" height="315" fill="#f8fafc" />
+            <g>
+              {features.map((feat, idx) => {
+                const id = String(feat.id ?? idx).padStart(3, '0');
+                const corridorCode = ISO_TO_CORRIDOR[id];
+                const isSelected = corridorCode === selectedCountry;
+                const d = pathGenerator(feat) ?? '';
 
-              if (corridorCode) {
+                if (corridorCode) {
+                  return (
+                    <path
+                      key={id}
+                      d={d}
+                      onClick={() => onSelectCountry(corridorCode)}
+                      className="cursor-pointer transition-colors duration-150"
+                      fill={isSelected ? '#0f4c5c' : '#94b8be'}
+                      stroke="#ffffff"
+                      strokeWidth={isSelected ? 1.4 : 0.8}
+                    >
+                      <title>
+                        {COUNTRY_BASELINES[corridorCode].name} (
+                        {COUNTRY_BASELINES[corridorCode].currencyCode})
+                      </title>
+                    </path>
+                  );
+                }
+
                 return (
                   <path
-                    key={id}
+                    key={`${id}-${idx}`}
                     d={d}
-                    onClick={() => onSelectCountry(corridorCode)}
-                    className="cursor-pointer transition-colors duration-150"
-                    fill={isSelected ? '#0f4c5c' : '#94b8be'}
-                    stroke="#ffffff"
-                    strokeWidth={isSelected ? 1.4 : 0.8}
-                  >
-                    <title>
-                      {COUNTRY_BASELINES[corridorCode].name} (
-                      {COUNTRY_BASELINES[corridorCode].currencyCode})
-                    </title>
-                  </path>
-                );
-              }
-
-              return (
-                <path
-                  key={`${id}-${idx}`}
-                  d={d}
-                  fill="#e2e8f0"
-                  stroke="#f8fafc"
-                  strokeWidth={0.5}
-                />
-              );
-            })}
-          </g>
-
-          <g>
-            {COUNTRY_LIST.map((country) => {
-              const projected = projection(CORRIDOR_COORDS[country.code]);
-              if (!projected) return null;
-              const [cx, cy] = projected;
-              const isSelected = country.code === selectedCountry;
-              return (
-                <g
-                  key={country.code}
-                  onClick={() => onSelectCountry(country.code)}
-                  className="cursor-pointer"
-                >
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={isSelected ? 6 : 4}
-                    fill={isSelected ? '#ffffff' : '#0f4c5c'}
-                    stroke="#0f4c5c"
-                    strokeWidth={isSelected ? 2.2 : 1.2}
+                    fill="#e2e8f0"
+                    stroke="#f8fafc"
+                    strokeWidth={0.5}
                   />
-                  <text
-                    x={cx + 8}
-                    y={cy + 3.5}
-                    className={`text-[10px] font-semibold ${
-                      isSelected ? 'fill-slate-950' : 'fill-slate-700'
-                    }`}
+                );
+              })}
+            </g>
+
+            <g>
+              {COUNTRY_LIST.map((country) => {
+                const projected = projection(CORRIDOR_COORDS[country.code]);
+                if (!projected) return null;
+                const [cx, cy] = projected;
+                const isSelected = country.code === selectedCountry;
+                return (
+                  <g
+                    key={country.code}
+                    onClick={() => onSelectCountry(country.code)}
+                    className="cursor-pointer"
                   >
-                    {country.code}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        </svg>
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={isSelected ? 6 : 4}
+                      fill={isSelected ? '#ffffff' : '#0f4c5c'}
+                      stroke="#0f4c5c"
+                      strokeWidth={isSelected ? 2.2 : 1.2}
+                    />
+                    <text
+                      x={cx + 8}
+                      y={cy + 3.5}
+                      className={`text-[10px] font-semibold ${
+                        isSelected ? 'fill-slate-950' : 'fill-slate-700'
+                      }`}
+                    >
+                      {country.code}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+        ) : (
+          <div className="aspect-[640/315] w-full rounded-lg bg-slate-100/70" />
+        )}
 
         <div className="mb-3 mt-1 flex flex-wrap gap-1.5 px-2">
           {COUNTRY_LIST.map((c) => {
@@ -185,7 +194,7 @@ export function CountryRiskAtlas({
             Base FX
           </p>
           <p className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
-            {formatScaled(active.baseFxScaled, 2)} {active.currencyCode}
+            {formatFxRate(active.baseFxScaled, 2)} {active.currencyCode}
           </p>
         </div>
         <div>

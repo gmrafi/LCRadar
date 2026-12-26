@@ -68,6 +68,46 @@ export function formatScaled(value: bigint, decimals: number): string {
   return `${negative ? '-' : ''}${whole.toString()}.${frac}`;
 }
 
+function addThousandsSeparators(integerStr: string): string {
+  return integerStr.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/**
+ * Formats an FX rate stored at FX_SCALE (10_000n = 4 decimal places)
+ * cleanly for display (default 2 or 4 decimals, with thousands separators).
+ */
+export function formatFxRate(
+  fxScaled: bigint,
+  decimals: 2 | 4 = 2
+): string {
+  const scaled = decimals === 2 ? divRoundHalfUp(fxScaled, 100n) : fxScaled;
+  const negative = scaled < 0n;
+  const abs = negative ? -scaled : scaled;
+  const scale = 10n ** BigInt(decimals);
+  const whole = addThousandsSeparators((abs / scale).toString());
+  const frac = (abs % scale).toString().padStart(decimals, '0');
+  return `${negative ? '-' : ''}${whole}.${frac}`;
+}
+
+/**
+ * Formats an integer minor-unit monetary value (scale 100n) with thousands separators.
+ */
+export function formatMoneyMinor(
+  minorUnits: bigint,
+  symbol: string,
+  showDecimals = true
+): string {
+  const rounded = showDecimals ? minorUnits : divRoundHalfUp(minorUnits, 100n);
+  const negative = rounded < 0n;
+  const abs = negative ? -rounded : rounded;
+  if (!showDecimals) {
+    return `${negative ? '-' : ''}${symbol}${addThousandsSeparators(abs.toString())}`;
+  }
+  const whole = addThousandsSeparators((abs / 100n).toString());
+  const frac = (abs % 100n).toString().padStart(2, '0');
+  return `${negative ? '-' : ''}${symbol}${whole}.${frac}`;
+}
+
 export function computeScenarioMetrics(
   country: CountryBaseline,
   preset: SmePreset,

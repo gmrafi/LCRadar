@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { formatScaled } from '@/lib/finance-engine';
+import { formatFxRate, formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
 import type {
   CountryBaseline,
   CovenantStatus,
@@ -80,8 +80,9 @@ export function MetricsPanel({
           )}
         </p>
         <p className="mt-1 font-mono text-xs text-slate-600 tabular-nums">
-          {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}$
-          {formatScaled(result.landedCostDeltaUsdCents, 2)} USD eq.
+          Freight &amp; rate (USD):{' '}
+          {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}
+          {formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)}
         </p>
       </div>
 
@@ -90,7 +91,7 @@ export function MetricsPanel({
           Breakeven FX Rate
         </p>
         <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-          {formatScaled(activeMetrics.breakevenFxScaled, 2)}{' '}
+          {formatFxRate(activeMetrics.breakevenFxScaled, 2)}{' '}
           <span className="text-sm font-medium text-slate-500">
             {country.currencyCode}
           </span>
@@ -98,9 +99,9 @@ export function MetricsPanel({
         <p className="mt-1 text-xs text-slate-600 tabular-nums">
           Active FX:{' '}
           <span className="font-mono font-semibold text-slate-800">
-            {formatScaled(activeMetrics.effectiveFxScaled, 2)}
+            {formatFxRate(activeMetrics.effectiveFxScaled, 2)}
           </span>{' '}
-          (base {formatScaled(baseline.effectiveFxScaled, 2)})
+          (base {formatFxRate(baseline.effectiveFxScaled, 2)})
         </p>
       </div>
 

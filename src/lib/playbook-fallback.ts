@@ -1,4 +1,4 @@
-import { formatScaled } from './finance-engine';
+import { formatFxRate, formatMoneyMinor, formatScaled } from './finance-engine';
 import type { CfoPlaybook, CountryBaseline, RecoveryLevers, SimulationResult, SmePreset } from './types';
 
 /**
@@ -16,8 +16,8 @@ export function buildDeterministicPlaybook(
   const mitigated = result.mitigated;
   const ccy = country.currencySymbol;
 
-  const landedDeltaStr = `${ccy}${formatScaled(result.landedCostDeltaLocalMinor, 2)}`;
-  const breakevenStr = `${formatScaled(shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`;
+  const landedDeltaStr = formatMoneyMinor(result.landedCostDeltaLocalMinor, ccy, true);
+  const breakevenStr = `${formatFxRate(shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`;
   const shockedDscrStr = `${formatScaled(shocked.dscrX100, 2)}x`;
   const mitigatedDscrStr = `${formatScaled(mitigated.dscrX100, 2)}x`;
   const thresholdStr = `${formatScaled(preset.covenantThresholdX100, 2)}x`;
@@ -46,7 +46,7 @@ export function buildDeterministicPlaybook(
   const bankerMemoSummary = [
     `Subject: Proactive LC Covenant Review — ${preset.title} (${country.currencyCode})`,
     `Baseline DSCR: ${formatScaled(result.baseline.dscrX100, 2)}x | Post-Shock DSCR: ${shockedDscrStr} (${shocked.covenantStatus}) | Mitigated DSCR: ${mitigatedDscrStr} (${mitigated.covenantStatus}).`,
-    `Verified Landed Cost Delta: ${landedDeltaStr} ($${formatScaled(result.landedCostDeltaUsdCents, 2)}). Breakeven FX: ${breakevenStr}.`,
+    `Verified Landed Cost Delta: ${landedDeltaStr} (${formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)} freight & rate delta USD). Breakeven FX: ${breakevenStr}.`,
     `Requested Review: ${levers.tenorExtensionDays > 0 ? `+${levers.tenorExtensionDays}-day tenor extension` : 'Contingent 30-day UPAS liquidity line'} backed by deterministic cash-flow waterfall.`,
   ].join(' ');
 

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Copy, FileText, Printer, X } from 'lucide-react';
-import { formatScaled } from '@/lib/finance-engine';
+import { formatFxRate, formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
 import type {
   CfoPlaybook,
   CountryBaseline,
@@ -37,19 +37,19 @@ export function BankerMemoModal({
   const memoText = [
     'LCRADAR — PROACTIVE COVENANT PRE-EMPTION MEMO',
     `Corridor: ${country.name} (${country.currencyCode}) · ${preset.title}`,
-    `LC Benchmark: $${formatScaled(preset.fobUsdCents + preset.baseFreightUsdCents, 2)} USD · Tenor ${result.mitigated.financingDays} days`,
+    `LC Benchmark: ${formatMoneyMinor(preset.fobUsdCents + preset.baseFreightUsdCents, '$', true)} USD · Tenor ${result.mitigated.financingDays} days`,
     '',
     '1. VERIFIED DETERMINISTIC METRICS (BigInt Minor-Unit Engine)',
     `   - Baseline DSCR: ${formatScaled(result.baseline.dscrX100, 2)}x (${result.baseline.covenantStatus})`,
     `   - Post-Shock DSCR: ${formatScaled(result.shocked.dscrX100, 2)}x (${result.shocked.covenantStatus})`,
     `   - Mitigated DSCR: ${formatScaled(result.mitigated.dscrX100, 2)}x (${result.mitigated.covenantStatus})`,
-    `   - Landed Cost Delta: ${country.currencySymbol}${formatScaled(result.landedCostDeltaLocalMinor, 2)} ($${formatScaled(result.landedCostDeltaUsdCents, 2)} USD eq.)`,
-    `   - Breakeven FX Rate: ${formatScaled(result.shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`,
+    `   - Landed Cost Delta: ${formatMoneyMinor(result.landedCostDeltaLocalMinor, country.currencySymbol, true)} (${formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)} freight & rate USD)`,
+    `   - Breakeven FX Rate: ${formatFxRate(result.shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`,
     `   - Cash Runway: ${result.mitigated.cashRunwayDays} days`,
     '',
     '2. ACTIVE BORROWER MITIGATION LEVERS',
     `   - Domestic Price Pass-Through: ${formatScaled(BigInt(levers.pricePassThroughBps), 2)}%`,
-    `   - Cash Buffer Injection: ${country.currencySymbol}${formatScaled(levers.cashBufferInjectionLocalMinor, 2)}`,
+    `   - Cash Buffer Injection: ${formatMoneyMinor(levers.cashBufferInjectionLocalMinor, country.currencySymbol, false)}`,
     `   - Requested UPAS / LC Tenor Extension: +${levers.tenorExtensionDays} days`,
     '',
     '3. SUMMARY BRIEF',
