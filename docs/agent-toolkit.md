@@ -69,6 +69,14 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
 * **Honest Account Finding (Amazon Bedrock):**
   * Both live runtime calls and direct AWS CLI `aws bedrock-runtime converse` tests for `us.amazon.nova-micro-v1:0` and `us.amazon.nova-lite-v1:0` returned `ValidationException: Error 002: Access to Bedrock models is not allowed for this account`.
   * Deterministic Tier 1 SWIFT MT700 parser and SWIFT MT707 fallback handled the restriction gracefully with zero HTTP 500 errors. Next action: request AWS Support account unlock for Bedrock model access on account `004792417351`.
+* **Verified Live Production Checks (`https://lcradar.amplify.app`, Deployment `iaub8ql177`):**
+  * Migrations applied automatically on `production`: `20261226180000_create_lcradar_rls`, `20261226180100_seed_demo_deal_rooms`.
+  * All 6 routes HTTP `200`.
+  * Deal Room mode: `LIVE_POSTGRES_RLS` (`allowed: true`, `probe: 401/42501`, `leaks: 0`).
+  * SHA-256 Proof Seal verification: `verified: true` (`POSTGRES_RECOMPUTED`).
+  * Portfolio persistence: `persisted: true` (`4` seeded items).
+  * FX feed: `ecb-live` (`2026-12-24`).
+  * Numeric guardrail fix (`9cf4abe`): strips SWIFT `:30:YYMMDD` dates and `SHA256-...` prefixes before extraction (`67/67` Vitest tests passing).
 * **Local Environment Note:** Docker and `psql` are not installed on the local workstation, so `aws amplifygen3 db lint --env preview` was deferred until run in AWS CloudShell or a workstation with `psql 16+`.
 
 ## Pending Milestones (To Be Recorded Honestly as Completed)
@@ -77,9 +85,8 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
 * [x] Complete and verify first `preview` deployment URL via `aws amplifygen3 deploy`.
 * [x] Complete and verify live `production` URL (`https://lcradar.amplify.app`) after explicit user approval.
 * [x] Connect GitHub repository (`gmrafi/LCRadar`) for automatic branch deployments on push.
-* [x] Add PostgreSQL 17 migrations with explicit grants, RLS, `private` SECURITY DEFINER RPC, and SHA-256 demo seals (`preview` live & verified).
-* [x] Attach two least-privilege pinned Amazon Bedrock integrations (`bedrock_text`, `bedrock_vision`) server-side to `preview`.
+* [x] Add PostgreSQL 17 migrations with explicit grants, RLS, `private` SECURITY DEFINER RPC, and SHA-256 demo seals (`preview` and `production` live & verified).
+* [x] Attach two least-privilege pinned Amazon Bedrock integrations (`bedrock_text`, `bedrock_vision`) server-side to both `preview` and `production`.
 * [ ] Unlock account-level Bedrock model access (`Error 002`) via AWS Support / Console and verify live `BEDROCK_LIVE` + `BEDROCK_CACHED` calls.
-* [ ] Connect `bedrock_text` + `bedrock_vision` to `production` and deploy verified Postgres 17 backend to `production` (`https://lcradar.amplify.app`).
 * [ ] Run `aws amplifygen3 db lint --env preview` (from CloudShell or psql 16+).
-* [ ] Update `README.md` screenshots and finalize AWS Builder Center article + demo video.
+* [ ] Flip `gmrafi/LCRadar` to `PUBLIC` and publish AWS Builder Center article + demo video (upon user confirmation).
