@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build / Next.js
+.next/
+.amplify/
+out/
+dist/
+build/
+
+# Secrets & Environment (never commit)
+.secrets/
+.env
+.env.*
+!.env.example
+
+# Testing / Coverage
+coverage/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
