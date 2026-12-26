@@ -21,6 +21,14 @@
   <img src="https://img.shields.io/badge/hosted%20on-AWS%20Amplify%20Gen%203-1f7a5c.svg" alt="AWS Amplify Gen 3" />
 </p>
 
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#demo-video">Demo Video</a> ·
+  <a href="#live-environments--cicd">Live & CI/CD</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#local-setup--verification">Local Setup</a>
+</p>
+
 ---
 
 ## Overview
@@ -33,10 +41,52 @@ Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`).
 
 ---
 
+## Screenshots
+
+### Step 3: Recovery Solver & Action Plan
+Interactive levers (price pass-through, cash buffer reserve, LC tenor extension) recalculate DSCR, landed cost, and cash runway live in `BigInt` minor units.
+
+![LCRadar Recovery Solver and Action Plan](./docs/screenshots/recovery-and-brief.png)
+
+### Printable Executive Covenant Brief Report
+Side-by-side `Baseline`, `Post-Shock`, and `Mitigated` comparison ready for bank credit committees (`Copy Summary` and `Print / Save PDF`).
+
+![LCRadar Executive Covenant Brief Report](./docs/screenshots/covenant-brief-report.png)
+
+*(Additional Step 1 Corridor Atlas and Step 2 Cash Flow & Frontier screenshots can be added after the next live capture pass.)*
+
+---
+
+## Demo Video
+
+* **Status:** Recording pending (will be published on YouTube before submission, under 3 minutes).
+* **Planned Walkthrough:**
+  1. Live FX ticker, 9-hub Trade Corridor Atlas, and 1-click **Crisis Replay** (`Red Sea Shock`).
+  2. Deterministic `BigInt` cash waterfall, 5x5 DSCR Safe Operating Frontier, and auditable 8-step Proof Ledger.
+  3. Live **Recovery Solver**, printable **Executive Covenant Brief**, and AWS Amplify Gen 3 GitHub CI/CD.
+
+---
+
+## Live Environments & CI/CD
+
+`LCRadar` is connected directly to AWS Amplify Gen 3 (`us-east-1`) with automatic Git deployments on every push to `gmrafi/LCRadar`:
+
+| Environment | Tracked Branch | Live URL | Firewall |
+| --- | --- | --- | --- |
+| **Production** | `main` | https://lcradar.amplify.app | Secured by default |
+| **Preview** | `*, !main` | https://preview-7zyn--lcradar.amplify.app | Secured by default |
+
+* **Install Command:** `npm ci`
+* **Build Command:** `npx @aws-amplifygen3/adapter-nextjs`
+* **Output Directory:** `.amplify`
+* **Access:** Public URL with zero login wall for judges and reviewers.
+
+---
+
 ## Key Features
 
 * **3-Step Guided Workspace (`/`):**
-  1. **Corridor & Shocks:** Interactive **D3-geo + TopoJSON** map (Natural Earth 110m, offline), 1-click shipment presets, live FX/freight/rate sliders, and a real-time **DSCR Health Meter**.
+  1. **Corridor & Shocks:** Interactive **D3-geo + TopoJSON** map (Natural Earth 110m, offline), 1-click shipment presets, 1-click **Crisis Replay** scenarios (`Baseline`, `Mild Stress`, `Red Sea Shock`, `USD Squeeze`), live FX/freight/rate sliders, and a real-time **DSCR Health Meter**.
   2. **Cash Flow & Frontier:** Milestone cash-balance waterfall (`Open -> Shipment -> Customs -> Maturity`) and a **5×5 FX × Freight Safe Operating Frontier** DSCR matrix.
   3. **Recovery & Brief:** Interactive **Recovery Solver** (price pass-through, cash buffer reserve, UPAS/LC tenor extension) paired with a structured action plan and printable **Covenant Brief Report**.
 * **Live Market Rates Ticker:** Cached European Central Bank reference rates via the free [Frankfurter API](https://www.frankfurter.app/) (`/api/fx-rates`, 1-hour revalidation) with deterministic fallback for non-ECB currencies.
@@ -108,6 +158,7 @@ src/
 │   └── WaterfallAndFrontier.tsx    # Cash waterfall & 5x5 DSCR frontier matrix
 ├── data/
 │   ├── country-baselines.ts        # 9 fixed-point trade corridor benchmarks
+│   ├── crisis-scenarios.ts         # 4 one-click Crisis Replay shock presets
 │   └── sme-presets.ts              # 4 mid-market import shipment presets
 └── lib/
     ├── finance-engine.ts           # Deterministic BigInt LC/FX/DSCR/Runway engine
@@ -115,9 +166,11 @@ src/
     ├── types.ts                    # Shared domain contracts
     └── utils.ts                    # Classname helper
 tests/
-└── finance-engine.test.ts          # 11 Vitest accounting & rounding invariants
+└── finance-engine.test.ts          # 12 Vitest accounting & rounding invariants
 docs/
-└── agent-toolkit.md                # AWS Agent Toolkit installation & usage log
+├── agent-toolkit.md                # AWS Agent Toolkit installation & usage log
+└── screenshots/                    # Verified live UI captures for README
+amplify.jsonc                       # AWS Amplify Gen 3 configuration
 ```
 
 ---
@@ -146,7 +199,7 @@ See [docs/agent-toolkit.md](./docs/agent-toolkit.md) for the exact log of instal
 
 ## Estimated Running Cost
 
-* **Target Hosting:** `$0.00/month` on the **AWS Amplify Gen 3 Basic Free Plan** (including global CDN hosting and managed PostgreSQL allowances).
+* **Hosting & CI/CD:** `$0.00/month` currently deployed on the **AWS Amplify Gen 3 Basic Free Plan** (including global CDN hosting and automatic GitHub branch deployments).
 * **FX Data:** `$0.00/month` via the public unauthenticated Frankfurter ECB API.
 * **AI Playbook (Planned):** Pay-per-request Amazon Bedrock usage only on explicit playbook calls, with a deterministic zero-cost fallback.
 
