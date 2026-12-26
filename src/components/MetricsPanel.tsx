@@ -165,7 +165,7 @@ export function MetricsPanel({
         </p>
         <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
           {formatScaled(activeMetrics.effectiveRateBps, 2)}% ·{' '}
-          {formatScaled(country.customsDutyBps, 1)}% duty
+          {formatScaled(country.customsDutyBps, 2)}% duty
         </p>
       </Card>
     </section>
