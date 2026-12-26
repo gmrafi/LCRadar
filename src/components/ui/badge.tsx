@@ -10,7 +10,7 @@ const badgeVariants = cva(
         default: 'border-emerald-200 bg-emerald-50 text-[#0f766e]',
         secondary: 'border-slate-200 bg-slate-100 text-slate-800',
         safe: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        watchlist: 'border-amber-300 bg-amber-50 text-amber-800',
+        watchlist: 'border-blue-300 bg-blue-50 text-[#1d4ed8]',
         breach: 'border-red-200 bg-red-50 text-red-700',
       },
     },

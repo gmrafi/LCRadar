@@ -1,17 +1,38 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import {
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Noto_Sans_Bengali,
+  Noto_Sans_Devanagari,
+} from 'next/font/google';
 import { LanguageProvider } from '@/components/LanguageProvider';
 import './globals.css';
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  weight: ['500', '600', '700'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ['bengali'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-bengali',
+  display: 'swap',
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-devanagari',
   display: 'swap',
 });
 
@@ -27,8 +48,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen font-sans antialiased">
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} ${notoBengali.variable} ${notoDevanagari.variable}`}
+    >
+      <body className="min-h-screen font-sans font-medium text-slate-900">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

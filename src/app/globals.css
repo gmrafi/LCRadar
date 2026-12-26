@@ -15,8 +15,8 @@
   --color-muted-foreground: #475569;
   --color-border: #e2e8f0;
   --color-input: #cbd5e1;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-jakarta), var(--font-bengali), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
@@ -27,8 +27,8 @@ html,
 body {
   background-color: #f8fafc;
   color: #0f172a;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
+  font-weight: 500;
+  text-rendering: optimizeLegibility;
 }
 
 .tabular-nums {
@@ -72,9 +72,16 @@ body {
   }
 }
 
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
 @media print {
   body {
     background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;
