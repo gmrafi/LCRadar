@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   BarChart3,
   Binary,
@@ -57,9 +58,11 @@ import { cn } from '@/lib/utils';
 import { BankerMemoModal } from './BankerMemoModal';
 import { ChokepointComparison } from './ChokepointComparison';
 import { CountryRiskAtlas } from './CountryRiskAtlas';
+import { CustomLcDrawer, type CustomLcOverrides } from './CustomLcDrawer';
 import { MetricsPanel } from './MetricsPanel';
 import { Mt700ScannerDrawer } from './Mt700ScannerDrawer';
 import { ProofLedgerDrawer } from './ProofLedgerDrawer';
+import { ScenarioCompareModal } from './ScenarioCompareModal';
 import {
   CompoundShockAnatomyBar,
   SignatureProofTiles,
@@ -67,6 +70,10 @@ import {
 import { useLanguage } from './LanguageProvider';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { WaterfallAndFrontier } from './WaterfallAndFrontier';
+import {
+  WelcomeOnboardingModal,
+  type CommercialRole,
+} from './WelcomeOnboardingModal';
 
 const TENOR_OPTIONS: LcTenorDays[] = [60, 90, 120, 180];
 const EXTENSION_OPTIONS: Array<0 | 30 | 60> = [0, 30, 60];
@@ -131,6 +138,9 @@ export function CorridorCashWorkbench() {
   });
   const [scannedBadge, setScannedBadge] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [customDrawerOpen, setCustomDrawerOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [customOverrides, setCustomOverrides] = useState<CustomLcOverrides | null>(null);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [memoOpen, setMemoOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -140,6 +150,8 @@ export function CorridorCashWorkbench() {
   const [chokepoint, setChokepoint] = useState<ChokepointId>('normal');
   const [autoSolveNote, setAutoSolveNote] = useState<string | null>(null);
   const [globalIntel, setGlobalIntel] = useState<GlobalIntelPayload | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [role, setRole] = useState<CommercialRole>('importer');
 
   const [aiBrief, setAiBrief] = useState<AiBriefResponse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -165,6 +177,24 @@ export function CorridorCashWorkbench() {
     }
     if (ccParam && ccParam in COUNTRY_BASELINES) {
       setSelectedCountry(ccParam);
+    } else {
+      try {
+        const savedHub = window.localStorage.getItem('lcradar_hub') as CountryCode | null;
+        if (savedHub && savedHub in COUNTRY_BASELINES) {
+          setSelectedCountry(savedHub);
+          setSelectedPresetId(resolvePresetForCountry(savedHub).id);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    try {
+      const savedRole = window.localStorage.getItem('lcradar_role') as CommercialRole | null;
+      if (savedRole === 'importer' || savedRole === 'banker' || savedRole === 'advisor') {
+        setRole(savedRole);
+      }
+    } catch {
+      // Ignore storage errors
     }
     if (fxParam || frtParam || rateParam || tenorParam) {
       setShock((prev) => {
@@ -222,8 +252,33 @@ export function CorridorCashWorkbench() {
     };
   }, []);
 
-  const preset = resolvePresetForCountry(selectedCountry, selectedPresetId);
-  const country = COUNTRY_BASELINES[selectedCountry];
+  const basePreset = resolvePresetForCountry(selectedCountry, selectedPresetId);
+  const baseCountry = COUNTRY_BASELINES[selectedCountry];
+
+  const country = useMemo(
+    () =>
+      customOverrides
+        ? { ...baseCountry, customsDutyBps: customOverrides.customsDutyBps }
+        : baseCountry,
+    [baseCountry, customOverrides]
+  );
+
+  const preset = useMemo(
+    () =>
+      customOverrides
+        ? {
+            ...basePreset,
+            fobUsdCents: customOverrides.fobUsdCents,
+            baseFreightUsdCents: customOverrides.baseFreightUsdCents,
+            baseRevenueLocalMinor: customOverrides.baseRevenueLocalMinor,
+            startingCashLocalMinor: customOverrides.startingCashLocalMinor,
+            fixedOperatingExpenseLocalMinor: customOverrides.fixedOperatingExpenseLocalMinor,
+            baseDebtServiceLocalMinor: customOverrides.baseDebtServiceLocalMinor,
+            covenantThresholdX100: customOverrides.covenantThresholdX100,
+          }
+        : basePreset,
+    [basePreset, customOverrides]
+  );
 
   const hasLevers =
     levers.pricePassThroughBps > 0 ||
@@ -297,8 +352,14 @@ export function CorridorCashWorkbench() {
     if (!found) return;
     setSelectedPresetId(found.id);
     setSelectedCountry(found.countryCode);
+    setCustomOverrides(null);
     setScannedBadge(null);
     setAiBrief(null);
+    try {
+      window.localStorage.setItem('lcradar_hub', found.countryCode);
+    } catch {
+      // Ignore storage errors
+    }
     setShock({
       fxDepreciationBps: shock.fxDepreciationBps,
       freightSurgeBps: shock.freightSurgeBps,
@@ -314,8 +375,14 @@ export function CorridorCashWorkbench() {
 
   function handleSelectCountry(code: CountryCode) {
     setSelectedCountry(code);
+    setCustomOverrides(null);
     setScannedBadge(null);
     setAiBrief(null);
+    try {
+      window.localStorage.setItem('lcradar_hub', code);
+    } catch {
+      // Ignore storage errors
+    }
     const matchingPreset = resolvePresetForCountry(code);
     setSelectedPresetId(matchingPreset.id);
     setShock((prev) => ({
@@ -468,11 +535,44 @@ export function CorridorCashWorkbench() {
     Math.min(98, Math.round((Number(activeMetrics.dscrX100) / 220) * 100))
   );
 
+  function markOnboarded(nextRole?: CommercialRole) {
+    try {
+      window.localStorage.setItem('lcradar_onboarded', '1');
+      if (nextRole) window.localStorage.setItem('lcradar_role', nextRole);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function handleChangeRole(nextRole: CommercialRole) {
+    setRole(nextRole);
+    try {
+      window.localStorage.setItem('lcradar_role', nextRole);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function handleStartSampleFromGuide(chosenRole: CommercialRole) {
+    markOnboarded(chosenRole);
+    setGuideOpen(false);
+    if (chosenRole === 'banker') {
+      router.push('/deal-room/demo-dhaka-textile-upas');
+      return;
+    }
+    if (chosenRole === 'advisor') {
+      router.push('/corridors');
+      return;
+    }
+    setActiveTab('simulate');
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-100">
       <SiteHeader
         selectedCountry={selectedCountry}
         onSelectCountry={handleSelectCountry}
+        onOpenGuide={() => setGuideOpen(true)}
         lang={lang}
         onChangeLang={(next) => {
           setLang(next);
@@ -550,126 +650,39 @@ export function CorridorCashWorkbench() {
         }
       />
 
-      {/* Slim Sticky 4-KPI Telemetry Bar */}
+      {/* Slim Non-Sticky 4-KPI Bar (Reclaims full screen height while scrolling) */}
       <MetricsPanel
         country={country}
         preset={preset}
         result={result}
         hasLevers={hasLevers}
+        chokepoint={chokepoint}
         lang={lang}
       />
 
-      <main className="no-print mx-auto max-w-7xl space-y-4 px-4 pt-4 sm:px-6 lg:px-8">
-        {/* Compact Plain-English Purpose Banner (Instant Clarity for Finance Users) */}
-        <section className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50/40 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-slate-800">
-            <strong className="font-bold text-[#0f766e]">
-              {t('whatDoesLabel')}
-            </strong>{' '}
-            {t('whatDoesBody')}
-          </p>
-          <span className="shrink-0 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
-            {t('hubsFeedsBadge')}
-          </span>
-        </section>
-
-        {/* Compact Top Guided Wow Moments Bar */}
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-900 px-3.5 py-2 text-white">
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="font-mono font-bold uppercase tracking-wider text-emerald-300">
-              {t('tryLive')}
-            </span>
-            <button
-              type="button"
-              onClick={() => setScannerOpen(true)}
-              className="cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-emerald-400 hover:text-emerald-300"
-            >
-              {t('tryScan')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('simulate');
-                handleSelectChokepoint('red-sea');
-              }}
-              className="cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-red-400 hover:text-red-300"
-            >
-              {t('tryRedSea')}
-            </button>
-            <button
-              type="button"
-              onClick={handleAutoSolve}
-              className="cursor-pointer rounded-md border border-emerald-500/60 bg-[#0f766e] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[#0d625c]"
-            >
-              {t('tryAutoFix')}
-            </button>
-            <Link
-              href="/deal-room/demo-dhaka-textile-upas"
-              className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-emerald-400 hover:text-emerald-300"
-            >
-              {t('tryVault')}
-            </Link>
-          </div>
-          <span className="hidden font-mono text-[10px] text-emerald-300 xl:inline">
-            18 Hubs · OpenER + ECB + World Bank
-          </span>
-        </section>
-
-        {/* Compact Top Preset + MT700 Scanner Bar */}
-        <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-              {t('simulatorHeading')}
+      <main
+        id="simulator-workspace"
+        className="no-print mx-auto max-w-7xl space-y-5 px-4 pt-6 pb-4 sm:px-6 lg:px-8"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              {t('workspaceSectionTitle')}
             </h1>
-            {!SME_PRESETS.some((p) => p.id === preset.id) && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
-                {t('activeHubBadge')}: {preset.title} ({preset.subtitle})
-              </span>
-            )}
-            {scannedBadge && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
-                <FileScan className="h-3 w-3" />
-                {scannedBadge}
-              </span>
-            )}
+            <p className="mt-0.5 text-sm text-slate-600">
+              {t('workspaceSectionSub')}
+            </p>
           </div>
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-[#0f766e]">
+            18 Hubs · BigInt Exact
+          </span>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {SME_PRESETS.map((p) => {
-              const isSelected = p.id === preset.id && !scannedBadge;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleSelectPreset(p.id)}
-                  className={cn(
-                    'min-h-[34px] cursor-pointer rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
-                    isSelected
-                      ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-[#0f766e] hover:text-[#0f766e]'
-                  )}
-                >
-                  {p.title.replace(' Importer', '')}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setScannerOpen(true)}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[#0f766e] bg-emerald-50 px-3 py-1 text-xs font-bold text-[#0f766e] transition-colors hover:bg-[#0f766e] hover:text-white"
-            >
-              <FileScan className="h-3.5 w-3.5" />
-              {t('scanMt700')}
-            </button>
-          </div>
-        </section>
-
-        {/* Unified Emerald 3-Step Workflow Stepper */}
+        {/* Clean Refined 3-Step Workflow Stepper */}
         <div
           role="tablist"
           aria-label="Simulator workflow steps"
-          className="flex flex-col items-stretch gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 md:flex-row md:items-center"
+          className="flex flex-col items-stretch gap-1.5 rounded-xl border border-slate-400 bg-white p-1.5 shadow-sm md:flex-row md:items-center"
         >
           <button
             role="tab"
@@ -677,32 +690,27 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'simulate'}
             onClick={() => setActiveTab('simulate')}
             className={cn(
-              'flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
+              'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'simulate'
-                ? 'bg-emerald-50 text-slate-900 ring-1 ring-[#0f766e]/35'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                ? 'bg-[#0f766e] text-white'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
             <span
               className={cn(
-                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'simulate'
-                  ? 'bg-[#0f766e] text-white'
-                  : 'bg-slate-200 text-slate-600'
+                  ? 'bg-white text-[#0f766e]'
+                  : 'bg-slate-900 text-white'
               )}
             >
               1
             </span>
-            <Globe2 className="h-4 w-4 text-[#0f766e]" />
+            <Globe2 className="h-4 w-4" />
             {t('step1Title')}
           </button>
 
-          <span
-            className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#0f766e] md:flex"
-            aria-hidden="true"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </span>
+          <ChevronRight className="hidden h-5 w-5 shrink-0 text-slate-400 md:block" aria-hidden="true" />
 
           <button
             role="tab"
@@ -710,32 +718,27 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'cash'}
             onClick={() => setActiveTab('cash')}
             className={cn(
-              'flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
+              'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'cash'
-                ? 'bg-emerald-50 text-slate-900 ring-1 ring-[#0f766e]/35'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                ? 'bg-[#0f766e] text-white'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
             <span
               className={cn(
-                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'cash'
-                  ? 'bg-[#0f766e] text-white'
-                  : 'bg-slate-200 text-slate-600'
+                  ? 'bg-white text-[#0f766e]'
+                  : 'bg-slate-900 text-white'
               )}
             >
               2
             </span>
-            <BarChart3 className="h-4 w-4 text-[#0f766e]" />
+            <BarChart3 className="h-4 w-4" />
             {t('step2Title')}
           </button>
 
-          <span
-            className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#0f766e] md:flex"
-            aria-hidden="true"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </span>
+          <ChevronRight className="hidden h-5 w-5 shrink-0 text-slate-400 md:block" aria-hidden="true" />
 
           <button
             role="tab"
@@ -743,23 +746,23 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'recovery'}
             onClick={() => setActiveTab('recovery')}
             className={cn(
-              'flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
+              'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'recovery'
-                ? 'bg-emerald-50 text-slate-900 ring-1 ring-[#0f766e]/35'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                ? 'bg-[#0f766e] text-white'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
             <span
               className={cn(
-                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'recovery'
-                  ? 'bg-[#0f766e] text-white'
-                  : 'bg-slate-200 text-slate-600'
+                  ? 'bg-white text-[#0f766e]'
+                  : 'bg-slate-900 text-white'
               )}
             >
               3
             </span>
-            <Wrench className="h-4 w-4 text-[#0f766e]" />
+            <Wrench className="h-4 w-4" />
             {t('step3Title')}
           </button>
         </div>
@@ -778,35 +781,77 @@ export function CorridorCashWorkbench() {
               />
             </div>
 
-            <Card className="order-1 flex flex-col justify-between border-slate-200 p-5 lg:order-2 lg:col-span-5">
-              <div>
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4 text-[#0f766e]" />
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                      Market Shock Controls
-                    </h2>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!matchedCrisis && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
-                        Custom Shock
+            <Card className="order-1 flex flex-col justify-between overflow-hidden border border-slate-400 p-0 shadow-sm lg:order-2 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-300 bg-slate-100 px-5 py-3.5">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-[#0f766e]" />
+                  <h2 className="text-sm font-bold text-slate-900">
+                    {t('simulatorHeading')}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiBrief(null);
+                    setShock({
+                      fxDepreciationBps: 0,
+                      freightSurgeBps: 0,
+                      localRateShiftBps: 0,
+                      lcTenorDays: preset.defaultTenorDays,
+                    });
+                  }}
+                  className="cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-[#0f766e] hover:text-[#0f766e]"
+                >
+                  Reset
+                </button>
+              </div>
+
+              <div className="flex-1 p-5">
+                {/* Clean Shipment Selector + 2 Primary Actions */}
+                <div className="space-y-2.5 rounded-xl border border-slate-300 bg-slate-50 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
+                      Shipment / Hub
+                    </span>
+                    {customOverrides && (
+                      <span className="rounded bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold text-white">
+                        {t('customLcBadge')}
                       </span>
                     )}
+                    {scannedBadge && !customOverrides && (
+                      <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8]">
+                        MT700 Loaded
+                      </span>
+                    )}
+                  </div>
+                  <select
+                    aria-label="Choose LC shipment hub"
+                    value={preset.countryCode}
+                    onChange={(e) => handleSelectCountry(e.target.value as CountryCode)}
+                    className="h-9 w-full cursor-pointer rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                  >
+                    {ALL_HUB_PRESETS.map((p) => (
+                      <option key={p.id} value={p.countryCode}>
+                        {p.title} ({p.subtitle})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setAiBrief(null);
-                        setShock({
-                          fxDepreciationBps: 0,
-                          freightSurgeBps: 0,
-                          localRateShiftBps: 0,
-                          lcTenorDays: preset.defaultTenorDays,
-                        });
-                      }}
-                      className="cursor-pointer text-xs font-semibold text-[#0f766e] hover:underline"
+                      onClick={() => setCustomDrawerOpen(true)}
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1d4ed8] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#1e40af]"
                     >
-                      Reset
+                      <SlidersHorizontal className="h-3.5 w-3.5" />
+                      {t('btnEditMyLc')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setScannerOpen(true)}
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0f766e] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#0d625c]"
+                    >
+                      <FileScan className="h-3.5 w-3.5" />
+                      {t('scanMt700')}
                     </button>
                   </div>
                 </div>
@@ -836,8 +881,8 @@ export function CorridorCashWorkbench() {
                           className={cn(
                             'min-h-[44px] cursor-pointer rounded-md border px-2.5 py-1.5 text-left transition-colors',
                             active
-                              ? 'border-[#0f766e] bg-emerald-50 text-[#0f766e] ring-1 ring-[#0f766e]/25'
-                              : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-[#0f766e]'
+                              ? 'border-[#0f766e] bg-emerald-50 text-[#0f766e] ring-1 ring-[#0f766e]/35'
+                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#0f766e]'
                           )}
                         >
                           <span className="block text-[11px] font-bold">
@@ -947,7 +992,7 @@ export function CorridorCashWorkbench() {
                             'min-h-[44px] cursor-pointer rounded-lg border font-mono text-xs font-bold transition-colors',
                             shock.lcTenorDays === t
                               ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                              : 'border-slate-200 bg-white text-slate-900 hover:border-[#0f766e] hover:text-[#0f766e]'
+                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#0f766e] hover:text-[#0f766e]'
                           )}
                         >
                           {t}d
@@ -959,7 +1004,7 @@ export function CorridorCashWorkbench() {
               </div>
 
               {/* DSCR Covenant Health Gauge + 1-Click Auto-Solver */}
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="mx-5 mt-4 rounded-xl border border-slate-300 bg-slate-50 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold uppercase tracking-wide text-slate-800">
                     Live DSCR Health Meter
@@ -984,7 +1029,7 @@ export function CorridorCashWorkbench() {
                 </div>
                 <div className="relative mt-2 flex h-2.5 w-full overflow-hidden rounded-full">
                   <div className="w-[45%] bg-red-600/80" />
-                  <div className="w-[12%] bg-amber-500/85" />
+                  <div className="w-[12%] bg-[#1d4ed8]" />
                   <div className="flex-1 bg-[#0f766e]" />
                   <div
                     className="absolute top-[-3px] h-[16px] w-1.5 -translate-x-1/2 rounded-full border border-white bg-slate-900 transition-all duration-200"
@@ -1003,16 +1048,21 @@ export function CorridorCashWorkbench() {
                 )}
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">
-                  Step 1 of 3
-                </span>
+              <div className="mt-4 flex items-center justify-between gap-2 px-5 pb-5">
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen(true)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3.5 text-xs font-bold text-slate-900 hover:border-slate-600 hover:bg-slate-50"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  {t('btnCompareScenarios')}
+                </button>
                 <Button
                   size="sm"
-                  className="min-h-[40px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                  className="h-10 bg-[#0f766e] px-4 text-xs font-extrabold text-white hover:bg-[#0d625c]"
                   onClick={() => setActiveTab('cash')}
                 >
-                  Next: Cash Flow &amp; Frontier
+                  Next: {t('step2Title')}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -1457,6 +1507,35 @@ export function CorridorCashWorkbench() {
         onApplyExtracted={handleApplyExtracted}
       />
 
+      <CustomLcDrawer
+        open={customDrawerOpen}
+        onClose={() => setCustomDrawerOpen(false)}
+        country={baseCountry}
+        basePreset={basePreset}
+        currentOverrides={customOverrides}
+        onApply={(ov) => {
+          setCustomOverrides(ov);
+          setAiBrief(null);
+          setAutoSolveNote(null);
+        }}
+        onReset={() => {
+          setCustomOverrides(null);
+          setAiBrief(null);
+          setAutoSolveNote(null);
+        }}
+      />
+
+      <ScenarioCompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        countryA={country}
+        presetA={preset}
+        shockA={shock}
+        leversA={levers}
+        resultA={result}
+        chokepointA={chokepoint}
+      />
+
       <ProofLedgerDrawer
         open={ledgerOpen}
         onClose={() => setLedgerOpen(false)}
@@ -1481,6 +1560,30 @@ export function CorridorCashWorkbench() {
             : fallbackPlaybook
         }
         mt707Draft={activeBundle.mt707Draft}
+        globalIntel={globalIntel}
+      />
+
+      <WelcomeOnboardingModal
+        open={guideOpen}
+        role={role}
+        onChangeRole={handleChangeRole}
+        selectedCountry={selectedCountry}
+        onSelectCountry={handleSelectCountry}
+        onClose={() => {
+          markOnboarded(role);
+          setGuideOpen(false);
+        }}
+        onStartCustom={() => {
+          markOnboarded(role);
+          setGuideOpen(false);
+          setCustomDrawerOpen(true);
+        }}
+        onStartScan={() => {
+          markOnboarded(role);
+          setGuideOpen(false);
+          setScannerOpen(true);
+        }}
+        onStartSample={handleStartSampleFromGuide}
       />
     </div>
   );

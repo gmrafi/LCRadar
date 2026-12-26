@@ -68,7 +68,7 @@ export function CorridorsClient() {
     <div className="min-h-screen bg-slate-50">
       <SiteHeader
         rightSlot={
-          <Link href="/">
+          <Link href="/simulator">
             <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
               {t('btnOpenSimulator')}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -170,7 +170,7 @@ export function CorridorsClient() {
                           tier === 'HIGH'
                             ? 'bg-red-100 text-red-800'
                             : tier === 'MEDIUM'
-                              ? 'bg-amber-100 text-amber-800'
+                              ? 'bg-blue-100 text-[#1d4ed8]'
                               : 'bg-emerald-100 text-emerald-800'
                         }`}
                       >
@@ -199,7 +199,7 @@ export function CorridorsClient() {
                       {c.baseTransitDays}d
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/?cc=${c.code}`}>
+                      <Link href={`/simulator?cc=${c.code}`}>
                         <Button variant="subtle" size="sm">
                           {t('openHubBtn')}
                         </Button>

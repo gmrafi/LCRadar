@@ -1,0 +1,85 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight, Binary, Globe2, Layers } from 'lucide-react';
+import { SiteFooter, SiteHeader } from './SiteChrome';
+import { StoryHeroSection } from './StoryHeroSection';
+import { useLanguage } from './LanguageProvider';
+
+export function LandingHomeClient() {
+  const { t } = useLanguage();
+
+  const modules = [
+    {
+      href: '/corridors',
+      icon: <Globe2 className="h-5 w-5 text-[#1d4ed8]" />,
+      title: t('navCorridors'),
+      desc: '18 global trade hubs ranked by live OpenER FX, ECB 30-day volatility, and World Bank CPI & tariff.',
+    },
+    {
+      href: '/portfolio',
+      icon: <Layers className="h-5 w-5 text-[#0f766e]" />,
+      title: t('navPortfolio'),
+      desc: 'Spot overlapping 180-day LC maturities under port delays and export a CSV UPAS rollover plan.',
+    },
+    {
+      href: '/methodology',
+      icon: <Binary className="h-5 w-5 text-slate-800" />,
+      title: t('navMethodology'),
+      desc: 'Pure BigInt formulas, live cloud health checks, SHA-256 verification, and transparent $0 hosting cost.',
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white">
+      <SiteHeader
+        rightSlot={
+          <Link
+            href="/simulator"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0f766e] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0d625c]"
+          >
+            {t('btnOpenSimulator')}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        }
+      />
+
+      <main>
+        <StoryHeroSection />
+
+        {/* Calm 3-Column Platform Exploration Band */}
+        <section className="border-b border-slate-200 bg-slate-50">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {modules.map((m) => (
+                <Link
+                  key={m.href}
+                  href={m.href}
+                  className="group flex flex-col justify-between rounded-xl border border-slate-400 bg-white p-6 shadow-xs transition-all hover:border-[#0f766e] hover:shadow-sm"
+                >
+                  <div>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100">
+                      {m.icon}
+                    </div>
+                    <h2 className="mt-4 text-base font-bold text-slate-900">
+                      {m.title}
+                    </h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                      {m.desc}
+                    </p>
+                  </div>
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#0f766e] group-hover:translate-x-0.5 transition-transform">
+                    Explore
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}

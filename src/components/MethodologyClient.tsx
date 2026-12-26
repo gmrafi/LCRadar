@@ -12,23 +12,23 @@ import { SiteFooter, SiteHeader } from './SiteChrome';
 const PIPELINE_STEPS = [
   {
     step: '01',
-    title: 'AI Reads Real LC Drafts',
-    desc: 'Deterministic SWIFT MT700 parser + Amazon Bedrock Nova Lite extracts :39A: tolerance traps, :47A: clauses, and verbatim citations from text, PDF, or images across all 18 trade hubs.',
+    title: 'Ingest (LC Draft or Sample)',
+    desc: 'Enter real shipment numbers or scan SWIFT MT700 PDFs via deterministic parser + Bedrock Nova Lite. Built for Importers/CFOs, Bankers, and Trade Advisors with zero login wall.',
   },
   {
     step: '02',
-    title: 'Pure BigInt Cost & Auto-Solver',
-    desc: 'All arithmetic runs strictly in integer minor units (USD cents and local currency units) with half-away-from-zero rounding, FX-calibrated regional presets, and a minimum-cost covenant solver.',
+    title: 'Stress (18 Hubs & BigInt)',
+    desc: 'Run exact minor-unit FX, ocean freight, duty, and maritime chokepoint stress across 18 global trade hubs powered by live OpenER, ECB 30d Volatility, and World Bank feeds.',
   },
   {
     step: '03',
-    title: 'SHA-256 Proof & Guardrail',
-    desc: 'Results are sealed into a canonical SHA-256 digest. Bedrock Nova Micro writes SWIFT MT707 drafts checked by our post-generation numeric guardrail before reaching any user.',
+    title: 'Solve (Auto-Fix & Collision)',
+    desc: 'Compute minimum-cost UPAS rollover allocations across overlapping LCs and auto-solve covenant recovery before cash dips negative.',
   },
   {
     step: '04',
-    title: 'Zero-Trust Postgres 17 RLS',
-    desc: 'Amplify Gen 3 Managed PostgreSQL 17 physically omits importer margin, cash reserve, and supplier costs from banker Deal Room views via SECURITY DEFINER RPC redaction.',
+    title: 'Verify & Send (RLS & SHA-256)',
+    desc: 'Seal outputs into a SHA-256 digest, draft SWIFT MT707 / A4 Credit Memos, and share redacted Deal Rooms enforced by PostgreSQL 17 Row-Level Security.',
   },
 ];
 
@@ -68,7 +68,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
     <div className="min-h-screen bg-slate-50">
       <SiteHeader
         rightSlot={
-          <Link href="/">
+          <Link href="/simulator">
             <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
               {t('btnOpenSimulator')}
               <ArrowRight className="h-3.5 w-3.5" />

@@ -255,7 +255,7 @@ export function CountryRiskAtlas({
       const vol = globalIntel?.realizedVol30dPct[code] ?? 6;
       const score = Math.round(ratePct * 2.2 + dutyPct * 1.1 + cpi * 1.8 + vol * 1.2);
       if (score >= 62) return { tier: 'HIGH', score, fill: '#b91c1c' };
-      if (score >= 38) return { tier: 'MEDIUM', score, fill: '#b45309' };
+      if (score >= 38) return { tier: 'MEDIUM', score, fill: '#1d4ed8' };
       return { tier: 'LOW', score, fill: '#0f766e' };
     },
     [globalIntel]
@@ -307,7 +307,7 @@ export function CountryRiskAtlas({
           <p className="font-bold text-slate-900">{t('fullscreenLegendTitle')}</p>
           <div className="mt-1.5 flex items-center gap-3 font-mono text-[10px]">
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />{t('riskLow')}</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#b45309]" />{t('riskMed')}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]" />{t('riskMed')}</span>
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#b91c1c]" />{t('riskHigh')}</span>
           </div>
           <p className="mt-1.5 text-[10px] leading-snug text-slate-500">
@@ -535,7 +535,7 @@ export function CountryRiskAtlas({
                 >
                   <polygon
                     points={`${p[0]},${p[1] - sz} ${p[0] + sz},${p[1]} ${p[0]},${p[1] + sz} ${p[0] - sz},${p[1]}`}
-                    fill={isAct ? '#dc2626' : '#d97706'}
+                    fill={isAct ? '#dc2626' : '#1d4ed8'}
                     stroke="#ffffff"
                     strokeWidth={0.9 / zoom}
                   >
@@ -546,7 +546,7 @@ export function CountryRiskAtlas({
                     y={p[1] - sz - 2.5 / zoom}
                     textAnchor="middle"
                     className={`font-mono font-bold ${
-                      isAct ? 'fill-red-700' : 'fill-amber-800'
+                      isAct ? 'fill-red-700' : 'fill-[#1d4ed8]'
                     }`}
                     style={{ fontSize: `${6.2 / Math.sqrt(zoom)}px` }}
                   >
@@ -562,13 +562,13 @@ export function CountryRiskAtlas({
               if (!orig) return null;
               return (
                 <g>
-                  <circle cx={orig[0]} cy={orig[1]} r={3.4 / zoom} fill="#d97706" stroke="#ffffff" strokeWidth={0.8 / zoom} />
+                  <circle cx={orig[0]} cy={orig[1]} r={3.4 / zoom} fill="#1d4ed8" stroke="#ffffff" strokeWidth={0.8 / zoom} />
                   <circle
                     cx={orig[0]}
                     cy={orig[1]}
                     r={6.8 / zoom}
                     fill="none"
-                    stroke="#d97706"
+                    stroke="#1d4ed8"
                     strokeOpacity={0.5}
                     strokeWidth={1 / zoom}
                   />
@@ -635,66 +635,62 @@ export function CountryRiskAtlas({
         <div className="aspect-[640/330] w-full bg-[#eef4f8]" />
       )}
 
-      {/* Compact Regional Filter + Clickable 18-Hub Scroll Strip (Light) */}
-      <div className="flex flex-wrap items-center gap-1 border-t border-slate-200 bg-white px-2.5 py-2">
-        {REGIONS.map((reg) => (
-          <button
-            key={reg.id}
-            type="button"
-            onClick={() => setRegionFilter(reg.id)}
-            className={`cursor-pointer rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
-              regionFilter === reg.id
-                ? 'bg-[#0f766e] text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+      {/* Clean Single-Row Hub Picker */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 bg-slate-100 px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter hubs by region"
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value as RegionId)}
+            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
           >
-            {t(reg.key)}
-          </button>
-        ))}
-        <div className="mt-1 flex w-full gap-1 overflow-x-auto pb-1">
-          {visibleCorridors.map((c) => {
-            const isSelected = c.code === selectedCountry;
-            return (
-              <button
-                key={c.code}
-                type="button"
-                onClick={() => onSelectCountry(c.code)}
-                className={`shrink-0 cursor-pointer rounded border px-2 py-0.5 font-mono text-[10px] font-bold transition-colors ${
-                  isSelected
-                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0f766e]'
-                }`}
-              >
-                {c.code}·{c.currencyCode}
-              </button>
-            );
-          })}
+            {REGIONS.map((reg) => (
+              <option key={reg.id} value={reg.id}>
+                {t(reg.key)}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Select global trade hub"
+            value={selectedCountry}
+            onChange={(e) => onSelectCountry(e.target.value as CountryCode)}
+            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+          >
+            {visibleCorridors.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name} ({c.code} · {c.currencyCode})
+              </option>
+            ))}
+          </select>
         </div>
+        <span className="font-mono text-[11px] font-bold text-slate-600">
+          {active.originPortName} → {active.primaryCorridor}
+        </span>
       </div>
     </div>
   );
 
   const headerBar = (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f172a] px-4 py-3 text-white">
       <div className="flex items-center gap-2">
-        <Globe2 className="h-4 w-4 text-[#0f766e]" />
-        <h2 className="text-sm font-bold tracking-tight text-slate-900">
+        <Globe2 className="h-4 w-4 text-emerald-400" />
+        <h2 className="text-sm font-extrabold tracking-tight text-white">
           {t('atlasTitle')}
         </h2>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-700">
+        <span className="rounded bg-[#0f766e] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
           {t('atlasSubtitle')}
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1">
-        <div className="mr-1 inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-bold">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <div className="mr-1 inline-flex rounded-md border border-slate-600 bg-slate-800 p-0.5 text-[10px] font-bold">
           <button
             type="button"
             onClick={() => setMapMode('route')}
-            className={`cursor-pointer rounded px-2 py-0.5 transition-colors ${
+            className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               mapMode === 'route'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#1d4ed8] text-white'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             {t('modeRoute')}
@@ -702,10 +698,10 @@ export function CountryRiskAtlas({
           <button
             type="button"
             onClick={() => setMapMode('heat')}
-            className={`cursor-pointer rounded px-2 py-0.5 transition-colors ${
+            className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               mapMode === 'heat'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#1d4ed8] text-white'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             {t('modeHeat')}
@@ -719,12 +715,12 @@ export function CountryRiskAtlas({
               type="button"
               title={cp.summary}
               onClick={() => onSelectChokepoint(cp.id)}
-              className={`cursor-pointer rounded-md border px-2 py-1 text-[10px] font-bold transition-colors ${
+              className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-bold transition-colors ${
                 isSelected
                   ? cp.id === 'normal'
                     ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                    : 'border-red-600 bg-red-600 text-white'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0f766e]'
+                    : 'border-red-500 bg-red-600 text-white'
+                  : 'border-slate-600 bg-slate-800 text-slate-200 hover:border-emerald-400 hover:text-white'
               }`}
             >
               {t(CHOKEPOINT_LABEL_KEY[cp.id])}
@@ -737,17 +733,17 @@ export function CountryRiskAtlas({
 
   const macroFooter = (
     <>
-      <div className="grid grid-cols-2 gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 border-t border-slate-300 bg-white px-4 py-3.5 sm:grid-cols-5">
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             {t('liveFxLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-xs font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
             {displayFx} {active.currencyCode}
           </p>
           {fxDeltaPct > 0.5 && (
             <p
-              className="mt-0.5 font-mono text-[9px] text-slate-500"
+              className="mt-0.5 font-mono text-[11px] font-semibold text-slate-500"
               title={t('benchNoteSuffix')}
             >
               {t('benchNotePrefix')} {formatFxRate(active.baseFxScaled, 2)}
@@ -755,37 +751,37 @@ export function CountryRiskAtlas({
           )}
         </div>
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             {t('lcRateLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-xs font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
             {formatScaled(active.baseBorrowingRateBps, 2)}%
           </p>
         </div>
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             {t('wbCpiLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-xs font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
             {wbCpi ? `${wbCpi.value}% (${wbCpi.year})` : active.baselineDate}
           </p>
         </div>
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             {t('wbTariffLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-xs font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
             {wbTariff
               ? `${wbTariff.value}% (${wbTariff.year})`
               : `${formatScaled(active.customsDutyBps, 2)}%`}
           </p>
         </div>
         <div>
-          <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            <TrendingUp className="h-3 w-3 text-[#0f766e]" />
+          <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <TrendingUp className="h-3.5 w-3.5 text-[#0f766e]" />
             {vol30d !== undefined ? t('ecbVolLabel') : t('volBandLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-xs font-extrabold text-[#0f766e] tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-[#0f766e] tabular-nums">
             {vol30d !== undefined
               ? `${vol30d}% ann.`
               : active.fxVolatilityBand.split(' ')[0]}
@@ -793,17 +789,17 @@ export function CountryRiskAtlas({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[10px] text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 bg-slate-100 px-4 py-2.5 text-xs text-slate-800">
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <Anchor className="h-3 w-3 text-[#0f766e]" />
-          <strong className="text-slate-900">{active.primaryCorridor}:</strong>{' '}
+          <Anchor className="h-3.5 w-3.5 text-[#0f766e]" />
+          <strong className="font-extrabold text-slate-900">{active.primaryCorridor}:</strong>{' '}
           {active.macroNote}
           <span
-            className={`ml-1 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+            className={`ml-1 rounded px-2 py-0.5 font-mono text-[11px] font-extrabold ${
               activeRisk.tier === 'HIGH'
                 ? 'bg-red-100 text-red-800'
                 : activeRisk.tier === 'MEDIUM'
-                  ? 'bg-amber-100 text-amber-800'
+                  ? 'bg-blue-100 text-[#1d4ed8]'
                   : 'bg-emerald-100 text-emerald-800'
             }`}
           >
@@ -812,10 +808,10 @@ export function CountryRiskAtlas({
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
           {mapMode === 'heat' && (
-            <span className="mr-1 inline-flex items-center gap-2 font-mono text-[9px] font-bold text-slate-600">
-              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#0f766e]" />{t('riskLow')}</span>
-              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#b45309]" />{t('riskMed')}</span>
-              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#b91c1c]" />{t('riskHigh')}</span>
+            <span className="mr-1 inline-flex items-center gap-2 font-mono text-xs font-bold text-slate-700">
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />{t('riskLow')}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]" />{t('riskMed')}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#b91c1c]" />{t('riskHigh')}</span>
             </span>
           )}
           <Badge
@@ -857,7 +853,7 @@ export function CountryRiskAtlas({
   }
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden border-slate-200">
+    <Card className="flex h-full flex-col overflow-hidden border border-slate-400 shadow-sm">
       {headerBar}
       {mapCanvas}
       {macroFooter}
