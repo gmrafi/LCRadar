@@ -30,12 +30,12 @@ export function ProofLedgerDrawer({
       <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
-            <Binary className="h-4 w-4 text-blue-700" />
+            <Binary className="h-4 w-4 text-[#1f7a5c]" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-[#151f28]">
                 Calculation Audit Ledger
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c6773]">
                 {title} | Exact integer minor-unit math
               </p>
             </div>
@@ -67,7 +67,7 @@ export function ProofLedgerDrawer({
               <p className="mt-1.5 font-mono text-[11px] text-slate-500">
                 {entry.formula}
               </p>
-              <p className="mt-1 font-mono text-xs font-bold text-blue-800 tabular-nums">
+              <p className="mt-1 font-mono text-xs font-bold text-[#1f7a5c] tabular-nums">
                 = {entry.rawValue}
               </p>
             </div>

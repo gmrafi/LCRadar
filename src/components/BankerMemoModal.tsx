@@ -78,12 +78,12 @@ export function BankerMemoModal({
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-xl">
         <div className="no-print flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-blue-700" />
+            <FileText className="h-4 w-4 text-[#1f7a5c]" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-[#151f28]">
                 Banker Covenant Brief
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c6773]">
                 Ready to share with your relationship manager
               </p>
             </div>

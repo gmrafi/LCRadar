@@ -218,18 +218,22 @@ export function CorridorCashWorkbench() {
   const activeLiveRate = liveFx?.rates[selectedCountry];
 
   return (
-    <div className="min-h-screen bg-[#f4f6fa] pb-14">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+    <div className="min-h-screen bg-[#f9fafb] pb-14">
+      <div className="bg-[#1f7a5c] px-4 py-1.5 text-center text-xs font-medium text-white">
+        LCRadar covers 9 regional trade corridors with deterministic integer math and live ECB FX rates.
+      </div>
+
+      <header className="sticky top-0 z-30 border-b border-[#d3d9de] bg-white">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1f7a5c] text-white">
               <Radar className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-extrabold leading-tight tracking-tight text-slate-950">
+              <h1 className="text-lg font-extrabold leading-tight tracking-tight text-[#1f7a5c]">
                 LCRadar
               </h1>
-              <p className="text-xs font-medium text-slate-600">
+              <p className="text-xs font-medium text-[#5c6773]">
                 Letter of Credit &amp; Currency Risk Planner
               </p>
             </div>
@@ -242,11 +246,11 @@ export function CorridorCashWorkbench() {
               </Badge>
             )}
             <Button
-              variant="secondary"
+              variant="subtle"
               size="sm"
               onClick={() => setLedgerOpen(true)}
             >
-              <Binary className="h-3.5 w-3.5 text-blue-700" />
+              <Binary className="h-3.5 w-3.5" />
               Audit Ledger
             </Button>
             <Button size="sm" onClick={handleCopyShareLink}>
@@ -268,46 +272,48 @@ export function CorridorCashWorkbench() {
 
       <main className="mx-auto max-w-[1280px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Clear Hero + 3-Step Guide */}
-        <section className="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-[#d3d9de] bg-white p-5 sm:p-6">
           <div className="max-w-3xl">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-              Know if your import Letter of Credit can survive a market shock.
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#151f28] sm:text-3xl">
+              Know if your import{' '}
+              <span className="text-[#1f7a5c]">Letter of Credit</span> can survive a{' '}
+              <span className="text-[#2273c3]">market shock</span>.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-[#43505c] sm:text-base">
               When USD exchange rates, ocean freight, or local interest rates jump before maturity, import costs rise fast. Follow the three steps below to measure the impact and build a recovery plan.
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <div className="flex items-start gap-3 rounded-xl border border-[#d3d9de] bg-[#ebf4f0] p-3.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1f7a5c] text-xs font-bold text-white">
                 1
               </span>
               <div>
-                <p className="text-sm font-bold text-slate-950">Pick a shipment</p>
-                <p className="mt-0.5 text-xs leading-snug text-slate-700">
+                <p className="text-sm font-bold text-[#151f28]">Pick a shipment</p>
+                <p className="mt-0.5 text-xs leading-snug text-[#43505c]">
                   Choose a sample import order or click a country on the map.
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <div className="flex items-start gap-3 rounded-xl border border-[#d3d9de] bg-[#ecf3fa] p-3.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2273c3] text-xs font-bold text-white">
                 2
               </span>
               <div>
-                <p className="text-sm font-bold text-slate-950">Test a market shock</p>
-                <p className="mt-0.5 text-xs leading-snug text-slate-700">
+                <p className="text-sm font-bold text-[#151f28]">Test a market shock</p>
+                <p className="mt-0.5 text-xs leading-snug text-[#43505c]">
                   Move FX, freight, and rate sliders to check DSCR and cash runway.
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <div className="flex items-start gap-3 rounded-xl border border-[#d3d9de] bg-[#ebf4f0] p-3.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1f7a5c] text-xs font-bold text-white">
                 3
               </span>
               <div>
-                <p className="text-sm font-bold text-slate-950">Build your fix</p>
-                <p className="mt-0.5 text-xs leading-snug text-slate-700">
+                <p className="text-sm font-bold text-[#151f28]">Build your fix</p>
+                <p className="mt-0.5 text-xs leading-snug text-[#43505c]">
                   Apply recovery levers and export a clean brief for your bank.
                 </p>
               </div>
@@ -318,10 +324,10 @@ export function CorridorCashWorkbench() {
         {/* Step 1: Quick Load Scenarios */}
         <Card className="p-5">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1f7a5c] text-xs font-bold text-white">
               1
             </span>
-            <h3 className="text-base font-bold text-slate-950">
+            <h3 className="text-base font-bold text-[#151f28]">
               Select a Sample Import Shipment
             </h3>
           </div>
@@ -333,19 +339,19 @@ export function CorridorCashWorkbench() {
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectPreset(p.id)}
-                  className={`flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition-all ${
+                  className={`flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-blue-50/80 ring-2 ring-blue-700/20'
-                      : 'border-slate-200 bg-white hover:border-blue-400 hover:bg-slate-50'
+                      ? 'border-[#1f7a5c] bg-[#ebf4f0] ring-1 ring-[#1f7a5c]'
+                      : 'border-[#d3d9de] bg-white hover:border-[#2273c3] hover:bg-[#ecf3fa]'
                   }`}
                 >
-                  <span className="text-sm font-bold text-slate-950">
+                  <span className="text-sm font-bold text-[#151f28]">
                     {p.title}
                   </span>
-                  <span className="mt-1 font-mono text-xs font-bold text-blue-800">
+                  <span className="mt-1 font-mono text-xs font-bold text-[#1f7a5c]">
                     {p.subtitle}
                   </span>
-                  <span className="mt-1 text-xs font-medium text-slate-600">
+                  <span className="mt-1 text-xs font-medium text-[#5c6773]">
                     {p.sector}
                   </span>
                 </button>
@@ -366,13 +372,13 @@ export function CorridorCashWorkbench() {
 
           <Card className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
             <div>
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#d3d9de] pb-3.5">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#2273c3] text-xs font-bold text-white">
                     2
                   </span>
-                  <SlidersHorizontal className="h-4 w-4 text-blue-700" />
-                  <h2 className="text-base font-bold text-slate-950">
+                  <SlidersHorizontal className="h-4 w-4 text-[#2273c3]" />
+                  <h2 className="text-base font-bold text-[#151f28]">
                     Adjust Shock Inputs
                   </h2>
                 </div>
@@ -395,14 +401,14 @@ export function CorridorCashWorkbench() {
               <div className="mt-5 space-y-6">
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-[#151f28]">
                       USD Exchange Rate Jump
                     </span>
-                    <span className="font-mono font-bold text-blue-800 tabular-nums">
+                    <span className="font-mono font-bold text-[#2273c3] tabular-nums">
                       +{(shock.fxDepreciationBps / 100).toFixed(1)}%
                     </span>
                   </div>
-                  <p className="mb-2.5 text-xs text-slate-600">
+                  <p className="mb-2.5 text-xs text-[#5c6773]">
                     How much weaker {country.currencyCode} gets against USD.
                   </p>
                   <Slider
@@ -422,14 +428,14 @@ export function CorridorCashWorkbench() {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-[#151f28]">
                       Ocean Freight Surge
                     </span>
-                    <span className="font-mono font-bold text-blue-800 tabular-nums">
+                    <span className="font-mono font-bold text-[#2273c3] tabular-nums">
                       +{(shock.freightSurgeBps / 100).toFixed(0)}%
                     </span>
                   </div>
-                  <p className="mb-2.5 text-xs text-slate-600">
+                  <p className="mb-2.5 text-xs text-[#5c6773]">
                     Extra shipping surcharge due to route disruptions.
                   </p>
                   <Slider
@@ -449,14 +455,14 @@ export function CorridorCashWorkbench() {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-[#151f28]">
                       Local Borrowing Rate Increase
                     </span>
-                    <span className="font-mono font-bold text-blue-800 tabular-nums">
+                    <span className="font-mono font-bold text-[#2273c3] tabular-nums">
                       +{shock.localRateShiftBps} bps
                     </span>
                   </div>
-                  <p className="mb-2.5 text-xs text-slate-600">
+                  <p className="mb-2.5 text-xs text-[#5c6773]">
                     100 bps equals +1.00% annual interest rate.
                   </p>
                   <Slider
@@ -475,7 +481,7 @@ export function CorridorCashWorkbench() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-slate-900">
+                  <p className="mb-2 text-sm font-semibold text-[#151f28]">
                     LC Payment Term (Tenor)
                   </p>
                   <div className="grid grid-cols-4 gap-2">
@@ -486,10 +492,10 @@ export function CorridorCashWorkbench() {
                         onClick={() =>
                           setShock((prev) => ({ ...prev, lcTenorDays: t }))
                         }
-                        className={`cursor-pointer rounded-lg border py-2 font-mono text-xs font-bold transition-all ${
+                        className={`cursor-pointer rounded-lg border py-2 font-mono text-xs font-bold transition-colors ${
                           shock.lcTenorDays === t
-                            ? 'border-blue-700 bg-blue-700 text-white shadow-xs'
-                            : 'border-slate-300 bg-white text-slate-800 hover:border-blue-400 hover:bg-blue-50'
+                            ? 'border-[#2273c3] bg-[#2273c3] text-white'
+                            : 'border-[#d3d9de] bg-white text-[#151f28] hover:border-[#2273c3] hover:bg-[#ecf3fa]'
                         }`}
                       >
                         {t}d
@@ -500,8 +506,8 @@ export function CorridorCashWorkbench() {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
-              <span className="font-semibold text-slate-800">
+            <div className="mt-6 flex items-center justify-between rounded-xl border border-[#d3d9de] bg-[#f3f5f6] px-4 py-3 text-sm">
+              <span className="font-semibold text-[#151f28]">
                 Current Covenant Status
               </span>
               <StatusBadge status={result.shocked.covenantStatus} />
@@ -528,17 +534,17 @@ export function CorridorCashWorkbench() {
 
         {/* Step 3: Interactive Recovery Solver */}
         <Card className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d3d9de] pb-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1f7a5c] text-xs font-bold text-white">
                 3
               </span>
-              <Wrench className="h-4 w-4 text-blue-700" />
+              <Wrench className="h-4 w-4 text-[#1f7a5c]" />
               <div>
-                <h3 className="text-base font-bold text-slate-950">
+                <h3 className="text-base font-bold text-[#151f28]">
                   Recovery Solver
                 </h3>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#5c6773]">
                   Test practical actions to bring your shipment back into healthy territory.
                 </p>
               </div>
@@ -551,12 +557,12 @@ export function CorridorCashWorkbench() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="rounded-xl border border-[#d3d9de] bg-[#f9fafb] p-4">
               <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-[#151f28]">
                   Price Pass-Through
                 </span>
-                <span className="font-mono font-bold text-blue-800 tabular-nums">
+                <span className="font-mono font-bold text-[#2273c3] tabular-nums">
                   +{(levers.pricePassThroughBps / 100).toFixed(0)}%
                 </span>
               </div>
@@ -573,13 +579,13 @@ export function CorridorCashWorkbench() {
                 }
                 aria-label="Domestic Price Pass-Through"
               />
-              <p className="mt-3 text-xs leading-snug text-slate-700">
+              <p className="mt-3 text-xs leading-snug text-[#43505c]">
                 Raise local selling prices gradually to protect your margin.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <p className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-[#d3d9de] bg-[#f9fafb] p-4">
+              <p className="text-sm font-bold text-[#151f28]">
                 Cash Buffer Reserve
               </p>
               <Button
@@ -603,13 +609,13 @@ export function CorridorCashWorkbench() {
                   ? `Active: +${formatMoneyMinor(BUFFER_STEP_LOCAL_MINOR, country.currencySymbol, false)}`
                   : `Add +${formatMoneyMinor(BUFFER_STEP_LOCAL_MINOR, country.currencySymbol, false)}`}
               </Button>
-              <p className="mt-3 text-xs leading-snug text-slate-700">
+              <p className="mt-3 text-xs leading-snug text-[#43505c]">
                 Set aside extra liquidity before customs duty is due.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <p className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-[#d3d9de] bg-[#f9fafb] p-4">
+              <p className="text-sm font-bold text-[#151f28]">
                 Extend LC Tenor
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2">
@@ -623,17 +629,17 @@ export function CorridorCashWorkbench() {
                         tenorExtensionDays: ext,
                       }))
                     }
-                    className={`cursor-pointer rounded-lg border py-2 font-mono text-xs font-bold transition-all ${
+                    className={`cursor-pointer rounded-lg border py-2 font-mono text-xs font-bold transition-colors ${
                       levers.tenorExtensionDays === ext
-                        ? 'border-blue-700 bg-blue-700 text-white shadow-xs'
-                        : 'border-slate-300 bg-white text-slate-800 hover:border-blue-400 hover:bg-blue-50'
+                        ? 'border-[#1f7a5c] bg-[#1f7a5c] text-white'
+                        : 'border-[#d3d9de] bg-white text-[#151f28] hover:border-[#1f7a5c] hover:bg-[#ebf4f0]'
                     }`}
                   >
                     {ext === 0 ? 'None' : `+${ext}d`}
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-snug text-slate-700">
+              <p className="mt-3 text-xs leading-snug text-[#43505c]">
                 Request extra days from your bank to match buyer collections.
               </p>
             </div>
@@ -642,16 +648,16 @@ export function CorridorCashWorkbench() {
 
         {/* Action Playbook */}
         <Card className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d3d9de] pb-3.5">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-blue-700" />
-              <h3 className="text-base font-bold text-slate-950">
+              <Sparkles className="h-4 w-4 text-[#1f7a5c]" />
+              <h3 className="text-base font-bold text-[#151f28]">
                 Recommended Action Plan
               </h3>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="secondary"
+                variant="subtle"
                 size="sm"
                 onClick={() => setLedgerOpen(true)}
               >
@@ -665,21 +671,26 @@ export function CorridorCashWorkbench() {
             </div>
           </div>
 
-          <p className="mt-4 text-base font-bold text-slate-950">
+          <p className="mt-4 text-base font-bold text-[#151f28]">
             {playbook.headline}
           </p>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {playbook.bullets.map((b) => (
+            {playbook.bullets.map((b, idx) => (
               <div
                 key={b.title}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                className={`rounded-xl border border-[#d3d9de] p-4 ${
+                  idx === 1 ? 'bg-[#ecf3fa]' : 'bg-[#ebf4f0]'
+                }`}
               >
-                <p className="text-sm font-bold text-slate-950">{b.title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                <p className="text-sm font-bold text-[#151f28]">{b.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#43505c]">
                   {b.action}
                 </p>
-                <Badge variant="default" className="mt-3 font-mono text-xs">
+                <Badge
+                  variant={idx === 1 ? 'default' : 'safe'}
+                  className="mt-3 font-mono text-xs"
+                >
                   {b.metricImpact}
                 </Badge>
               </div>
@@ -687,11 +698,11 @@ export function CorridorCashWorkbench() {
           </div>
         </Card>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600">
-          <span className="font-bold text-slate-950">LCRadar</span>
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d3d9de] pt-5 text-sm text-[#5c6773]">
+          <span className="font-bold text-[#151f28]">LCRadar</span>
           <span>
-            Designed and Developed by{' '}
-            <strong className="font-bold text-slate-950">
+            Design &amp; Developed by{' '}
+            <strong className="font-bold text-[#1f7a5c]">
               Md Golam Mubasshir Rafi
             </strong>
           </span>

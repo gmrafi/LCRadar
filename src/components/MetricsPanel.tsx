@@ -67,12 +67,15 @@ export function MetricsPanel({
 
   return (
     <section aria-label="Key stress-test results">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-base font-bold text-slate-950">
-          Your Stress-Test Results
-        </h3>
-        <span className="text-sm text-slate-600">
-          Updates instantly as you move any slider above.
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h3 className="text-xl font-extrabold tracking-tight text-[#2273c3]">
+            Your Stress-Test Results
+          </h3>
+          <div className="mt-1.5 h-1 w-12 rounded-full bg-[#1f7a5c]" />
+        </div>
+        <span className="text-sm text-[#5c6773]">
+          Updates instantly as you move any slider.
         </span>
       </div>
 
