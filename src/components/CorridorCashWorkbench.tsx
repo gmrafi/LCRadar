@@ -5,7 +5,6 @@ import {
   Binary,
   Check,
   FileText,
-  Radar,
   Share2,
   SlidersHorizontal,
   Sparkles,
@@ -29,6 +28,7 @@ import { BankerMemoModal } from './BankerMemoModal';
 import { CountryRiskAtlas } from './CountryRiskAtlas';
 import { MetricsPanel, StatusBadge } from './MetricsPanel';
 import { ProofLedgerDrawer } from './ProofLedgerDrawer';
+import { SiteFooter, SiteHeader } from './SiteChrome';
 import { WaterfallAndFrontier } from './WaterfallAndFrontier';
 
 const TENOR_OPTIONS: LcTenorDays[] = [60, 90, 120, 180];
@@ -218,28 +218,10 @@ export function CorridorCashWorkbench() {
   const activeLiveRate = liveFx?.rates[selectedCountry];
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] pb-14">
-      <div className="bg-[#1f7a5c] px-4 py-1.5 text-center text-xs font-medium text-white">
-        LCRadar covers 9 regional trade corridors with deterministic integer math and live ECB FX rates.
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-[#d3d9de] bg-white">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1f7a5c] text-white">
-              <Radar className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold leading-tight tracking-tight text-[#1f7a5c]">
-                LCRadar
-              </h1>
-              <p className="text-xs font-medium text-[#5c6773]">
-                Letter of Credit &amp; Currency Risk Planner
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
+    <div className="min-h-screen bg-[#f9fafb]">
+      <SiteHeader
+        rightSlot={
+          <>
             {liveFx?.source === 'ecb-live' && (
               <Badge variant="safe" className="hidden sm:inline-flex">
                 Live FX ({liveFx.asOf})
@@ -266,9 +248,9 @@ export function CorridorCashWorkbench() {
                 </>
               )}
             </Button>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <main className="mx-auto max-w-[1280px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Clear Hero + 3-Step Guide */}
@@ -698,16 +680,9 @@ export function CorridorCashWorkbench() {
           </div>
         </Card>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d3d9de] pt-5 text-sm text-[#5c6773]">
-          <span className="font-bold text-[#151f28]">LCRadar</span>
-          <span>
-            Design &amp; Developed by{' '}
-            <strong className="font-bold text-[#1f7a5c]">
-              Md Golam Mubasshir Rafi
-            </strong>
-          </span>
-        </footer>
       </main>
+
+      <SiteFooter />
 
       <ProofLedgerDrawer
         open={ledgerOpen}
