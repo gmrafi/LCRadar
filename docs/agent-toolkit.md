@@ -5,9 +5,13 @@ This file records the exact, honest record of installing and using the **AWS Age
 ## Environment & Installation (2026-12-26)
 
 * **AWS CLI:** `aws-cli/2.44.8 Python/3.14.10 Windows/11 exe/AMD64` (installed via `winget install --id Amazon.AWSCLI --exact`).
-* **Skills Installed via `aws agent-toolkit add-skill --region us-east-1`:**
+* **AWS Account Verified:** `004792417351` (via `aws login --region us-east-1`; `aws amplifygen3 app list --region us-east-1` succeeded with `{"apps": []}`).
+* **Initial Targeted Skills Installed via `aws agent-toolkit add-skill --region us-east-1`:**
   * `aws-amplify` (**v3**) -> `C:\Users\Lenovo\.agents\skills\aws-amplify\SKILL.md` (also `.claude/skills` and `.cursor/skills`).
   * `amazon-bedrock` (**v11**) -> `C:\Users\Lenovo\.agents\skills\amazon-bedrock\SKILL.md` (also `.claude/skills` and `.cursor/skills`).
+* **Full Agent Toolkit Setup (`aws configure agent-toolkit --yes`):**
+  * Installed **26 default AWS skills** across Claude Code, Cursor, and Gemini CLI / Universal (`~/.agents/skills`).
+  * Configured the **AWS MCP Server (`us-east-1`)** for Claude Code, Cursor, Gemini CLI, and OpenCode with automatic skill updates enabled.
 
 ## Architectural Decisions Guided by `aws-amplify` (v3) `SKILL.md`
 
