@@ -8,6 +8,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { InfoTooltip } from './InfoTooltip';
+import { useLanguage } from './LanguageProvider';
 import { formatCorridorCompact } from '@/lib/currency';
 import { divRoundHalfUp, formatMoneyMinor } from '@/lib/finance-engine';
 import {
@@ -35,6 +37,7 @@ export function CompoundShockAnatomyBar({
   result,
   shock,
 }: ShockAnatomyBarProps) {
+  const { t } = useLanguage();
   const baseCif = result.baseline.cifLocalMinor;
   const shockedCif = result.shocked.cifLocalMinor;
   const dutyCompounded = result.shocked.customsDutyLocalMinor;
@@ -69,7 +72,7 @@ export function CompoundShockAnatomyBar({
   const segments = [
     { label: 'Base CIF', val: baseCif, color: 'bg-slate-700', dot: 'bg-slate-700' },
     { label: 'FX Hit', val: fxShare, color: 'bg-[#0f766e]', dot: 'bg-[#0f766e]' },
-    { label: 'Freight', val: freightShare, color: 'bg-amber-500', dot: 'bg-amber-500' },
+    { label: 'Freight', val: freightShare, color: 'bg-[#1d4ed8]', dot: 'bg-[#1d4ed8]' },
     { label: 'Duty & Int.', val: dutyCompounded + financing, color: 'bg-red-500', dot: 'bg-red-500' },
     ...(hiddenTrapLocal > 0n
       ? [{ label: '39A/47A Trap', val: hiddenTrapLocal, color: 'bg-red-900', dot: 'bg-red-900' }]
@@ -77,10 +80,10 @@ export function CompoundShockAnatomyBar({
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+    <div className="rounded-xl border border-slate-400 bg-white px-4 py-3.5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-bold uppercase tracking-wider text-slate-800">
-          Compound Shock Anatomy
+          {t('anatomyTitle')}
         </span>
         <span className="font-mono font-extrabold text-slate-900 tabular-nums">
           Total: {formatCorridorCompact(result.shocked.totalLandedCostLocalMinor, country.currencySymbol, country.currencyCode)}
@@ -104,7 +107,7 @@ export function CompoundShockAnatomyBar({
       </div>
 
       {/* Legend */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-700">
         {segments.map((seg) => (
           <span key={seg.label} className="inline-flex items-center gap-1.5 font-mono tabular-nums">
             <span className={`h-2 w-2 rounded-full ${seg.dot}`} />
@@ -130,6 +133,7 @@ export function SignatureProofTiles({
   shock,
   onOpenScanner,
 }: SignatureProofTilesProps) {
+  const { t } = useLanguage();
   const miniPortfolio = solvePortfolioCollision(DEFAULT_PORTFOLIO_ITEMS, {
     fxDepreciationBps: Math.max(800, shock.fxDepreciationBps),
     freightSurgeBps: Math.max(2000, shock.freightSurgeBps),
@@ -163,18 +167,28 @@ export function SignatureProofTiles({
   return (
     <section
       aria-label="Live platform capabilities"
-      className="grid grid-cols-1 gap-3 md:grid-cols-3"
+      className="rounded-2xl border border-slate-400 bg-white p-5 shadow-sm"
     >
-      {/* Tile 1: SWIFT MT700 Trap Radar */}
-      <Card className="flex flex-col justify-between border-slate-200 p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
+          3 Core Safeguards Built Under the Hood
+        </span>
+        <span className="font-mono text-xs font-semibold text-[#1d4ed8]">
+          OpenER · ECB 30d Vol · World Bank · Postgres 17 RLS
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* Tile 1: SWIFT MT700 Trap Radar */}
+        <Card className="flex flex-col justify-between border border-slate-300 border-t-4 border-t-[#0f766e] bg-slate-50 p-4">
         <div>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
               <FileScan className="h-4 w-4 text-[#0f766e]" />
-              SWIFT MT700 Trap Radar
+              {t('proofTile1Title')}
             </span>
-            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
+            <span className="inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1d4ed8]">
               :39A: / :47A:
+              <InfoTooltip text={t('tipField39A')} label="What is Field 39A?" />
             </span>
           </div>
           <p className="mt-2 font-mono text-lg font-extrabold text-slate-900 tabular-nums">
@@ -182,7 +196,7 @@ export function SignatureProofTiles({
               ? `+${(trapBps / 100).toFixed(0)}% Tol · ${formatMoneyMinor(BigInt(trapFeeCents), '$', false)} Fees`
               : 'Up to +10% Hidden Draw'}
           </p>
-          <p className="mt-1 text-[11px] text-slate-600">
+          <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-700">
             Scan raw MT700 drafts or Proforma PDFs with verbatim clause risk citations.
           </p>
         </div>
@@ -191,18 +205,19 @@ export function SignatureProofTiles({
           onClick={onOpenScanner}
           className="mt-3 inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#0f766e] hover:underline"
         >
-          Scan Live Draft Now
+          {t('proofTile1Action')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
       </Card>
 
       {/* Tile 2: 180-Day Multi-LC Collision Pulse (Live Mini SVG Curve) */}
-      <Card className="flex flex-col justify-between border-slate-200 p-4">
+      <Card className="flex flex-col justify-between border border-slate-300 border-t-4 border-t-[#1d4ed8] bg-slate-50 p-4">
         <div>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
               <Layers className="h-4 w-4 text-[#0f766e]" />
-              180-Day Collision Pulse
+              {t('proofTile2Title')}
+              <InfoTooltip text={t('tipUpas')} label="What is UPAS?" />
             </span>
             <span className="rounded bg-red-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-red-700">
               {miniPortfolio.hasCollision ? `Day ${miniPortfolio.minCashDay} Dip` : 'Clear'}
@@ -213,7 +228,7 @@ export function SignatureProofTiles({
             <path d={beforeLine} fill="none" stroke="#dc2626" strokeWidth="1.8" />
             <path d={afterLine} fill="none" stroke="#0f766e" strokeWidth="2" />
           </svg>
-          <p className="mt-1 text-[11px] text-slate-600">
+          <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-700">
             4 overlapping LCs under +20d port delay. BigInt optimizer picks lowest-cost UPAS rollover.
           </p>
         </div>
@@ -221,18 +236,18 @@ export function SignatureProofTiles({
           href="/portfolio"
           className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0f766e] hover:underline"
         >
-          Open Collision Radar
+          {t('proofTile2Action')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </Card>
 
       {/* Tile 3: Zero-Trust Postgres 17 RLS Vault */}
-      <Card className="flex flex-col justify-between border-slate-200 p-4">
+      <Card className="flex flex-col justify-between border border-slate-300 border-t-4 border-t-slate-700 bg-slate-50 p-4">
         <div>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
               <ShieldCheck className="h-4 w-4 text-[#0f766e]" />
-              Postgres 17 RLS Vault
+              {t('proofTile3Title')}
             </span>
             <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
               401 / 42501
@@ -241,7 +256,7 @@ export function SignatureProofTiles({
           <p className="mt-2 font-mono text-lg font-extrabold text-slate-900">
             4 Secrets Blocked
           </p>
-          <p className="mt-1 text-[11px] text-slate-600">
+          <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-700">
             Database physically strips margins &amp; cash reserves from Banker Deal Room views. SHA-256 sealed.
           </p>
         </div>
@@ -249,10 +264,11 @@ export function SignatureProofTiles({
           href="/deal-room/demo-dhaka-textile-upas"
           className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#0f766e] hover:underline"
         >
-          Inspect Live RLS &amp; 1¢ Tamper
+          {t('proofTile3Action')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </Card>
+      </div>
     </section>
   );
 }

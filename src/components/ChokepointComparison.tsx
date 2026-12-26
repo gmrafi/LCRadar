@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { Compass } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { useLanguage } from './LanguageProvider';
 import { CHOKEPOINT_PRESETS } from '@/data/country-baselines';
 import { formatCorridorCompact } from '@/lib/currency';
 import { formatScaled, runLcSimulation } from '@/lib/finance-engine';
@@ -35,6 +36,7 @@ export function ChokepointComparison({
   activeChokepoint,
   onSelectChokepoint,
 }: ChokepointComparisonProps) {
+  const { t } = useLanguage();
   const rows = useMemo(
     () =>
       CHOKEPOINT_PRESETS.map((cp) => {
@@ -66,11 +68,11 @@ export function ChokepointComparison({
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 text-[#0f766e]" />
           <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-            Global Maritime Chokepoint Impact ({country.primaryCorridor})
+            {t('chokepointCardTitle')} ({country.primaryCorridor})
           </h3>
         </div>
         <span className="text-[11px] font-semibold text-slate-500">
-          Click any route to apply shocks live
+          {t('chokepointCardHint')}
         </span>
       </div>
 
@@ -97,7 +99,7 @@ export function ChokepointComparison({
                     status === 'SAFE'
                       ? 'bg-emerald-100 text-emerald-800'
                       : status === 'WATCHLIST'
-                        ? 'bg-amber-100 text-amber-800'
+                        ? 'bg-blue-100 text-[#1d4ed8]'
                         : 'bg-red-100 text-red-800'
                   }`}
                 >

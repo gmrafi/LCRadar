@@ -3,6 +3,7 @@
 import { Binary, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from './LanguageProvider';
 import type { ScenarioMetrics } from '@/lib/types';
 
 interface ProofLedgerDrawerProps {
@@ -18,6 +19,7 @@ export function ProofLedgerDrawer({
   metrics,
   title,
 }: ProofLedgerDrawerProps) {
+  const { t } = useLanguage();
   if (!open) return null;
 
   return (
@@ -33,10 +35,10 @@ export function ProofLedgerDrawer({
             <Binary className="h-4 w-4 text-[#0f766e]" />
             <div>
               <h2 className="text-sm font-semibold text-slate-900">
-                Calculation Audit Ledger
+                {t('ledgerTitle')}
               </h2>
               <p className="text-xs text-slate-500">
-                {title} | Exact integer minor-unit math
+                {title} | {t('ledgerSubtitle')}
               </p>
             </div>
           </div>

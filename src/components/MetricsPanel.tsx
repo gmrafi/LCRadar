@@ -3,19 +3,24 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  Anchor,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   ShieldAlert,
 } from 'lucide-react';
+import { CHOKEPOINT_PRESETS } from '@/data/country-baselines';
 import { formatCorridorCompact } from '@/lib/currency';
 import { formatFxRate, formatScaled } from '@/lib/finance-engine';
 import type {
+  ChokepointId,
   CountryBaseline,
   CovenantStatus,
   SimulationResult,
   SmePreset,
 } from '@/lib/types';
+import { InfoTooltip } from './InfoTooltip';
+import { useLanguage } from './LanguageProvider';
 import type { UiLang } from './SiteChrome';
 
 export function StatusBadge({
@@ -27,7 +32,7 @@ export function StatusBadge({
 }) {
   if (status === 'SAFE' && liquidityGapDay !== null && liquidityGapDay !== undefined) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8] whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
         SAFE DSCR · DAY-{liquidityGapDay} GAP
       </span>
@@ -43,7 +48,7 @@ export function StatusBadge({
   }
   if (status === 'WATCHLIST') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8] whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
         WATCH
       </span>
@@ -62,6 +67,7 @@ interface MetricsPanelProps {
   preset: SmePreset;
   result: SimulationResult;
   hasLevers: boolean;
+  chokepoint?: ChokepointId;
   lang?: UiLang;
 }
 
@@ -75,11 +81,16 @@ export function MetricsPanel({
   preset,
   result,
   hasLevers,
-  lang = 'en',
+  chokepoint = 'normal',
 }: MetricsPanelProps) {
+  const { t } = useLanguage();
   const [showSecondary, setShowSecondary] = useState(false);
   const { shocked, mitigated } = result;
   const activeMetrics = hasLevers ? mitigated : shocked;
+  const cpMeta =
+    chokepoint !== 'normal'
+      ? CHOKEPOINT_PRESETS.find((c) => c.id === chokepoint)
+      : null;
   const dutyAndFin =
     activeMetrics.customsDutyLocalMinor + activeMetrics.lcFinancingCostLocalMinor;
   const hasLiquidityGap =
@@ -92,17 +103,17 @@ export function MetricsPanel({
     : null;
 
   return (
-    <div className="no-print sticky top-14 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-[2px]">
+    <div className="no-print border-b border-slate-400 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 lg:flex-nowrap">
-          <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4 sm:gap-x-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 lg:flex-nowrap">
+          <div className="grid flex-1 grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-4 sm:gap-x-6">
             {/* 1. Cost Delta */}
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'bn' ? 'অতিরিক্ত খরচ' : 'Cost Delta'}
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                {t('kpiCostDelta')}
               </p>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">
                   {result.landedCostDeltaLocalMinor >= 0n ? '+' : ''}
                   {formatCorridorCompact(
                     result.landedCostDeltaLocalMinor,
@@ -110,23 +121,23 @@ export function MetricsPanel({
                     country.currencyCode
                   )}
                 </span>
-                <span className="hidden font-mono text-[10px] text-slate-500 tabular-nums xl:inline">
+                <span className="hidden font-mono text-xs font-semibold text-slate-500 tabular-nums xl:inline">
                   {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}
                   {formatCorridorCompact(result.landedCostDeltaUsdCents, '$', 'USD')}
                 </span>
               </div>
             </div>
 
-            {/* 2. Breakeven FX (standardized 2 decimals) */}
+            {/* 2. Breakeven FX */}
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'bn' ? 'ব্রেকইভেন FX' : 'Breakeven FX'}
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                {t('kpiBreakevenFx')}
               </p>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono text-sm font-extrabold text-[#0f766e] tabular-nums sm:text-base">
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-lg font-extrabold text-[#0f766e] tabular-nums sm:text-xl">
                   {formatFxRate(activeMetrics.breakevenFxScaled, 2)}
                 </span>
-                <span className="hidden font-mono text-[10px] text-slate-500 tabular-nums xl:inline">
+                <span className="hidden font-mono text-xs font-semibold text-slate-500 tabular-nums xl:inline">
                   vs {formatFxRate(activeMetrics.effectiveFxScaled, 2)} {country.currencyCode}
                 </span>
               </div>
@@ -134,11 +145,12 @@ export function MetricsPanel({
 
             {/* 3. DSCR + Smart Status Pill */}
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 DSCR ({formatScaled(preset.covenantThresholdX100, 2)}x)
+                <InfoTooltip text={t('tipDscr')} label="What is DSCR?" />
               </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">
                   {formatScaled(activeMetrics.dscrX100, 2)}x
                 </span>
                 <StatusBadge
@@ -154,77 +166,83 @@ export function MetricsPanel({
 
             {/* 4. Cash Runway / Liquidity Gap */}
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'bn' ? 'ক্যাশ রানওয়ে' : 'Cash Runway'}
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                {t('kpiCashRunway')}
               </p>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">
                   {activeMetrics.cashRunwayDays}d
                 </span>
                 <span
-                  className={`font-mono text-[10px] font-bold tabular-nums ${
-                    hasLiquidityGap ? 'text-amber-700' : 'text-emerald-700'
+                  className={`font-mono text-xs font-bold tabular-nums ${
+                    hasLiquidityGap ? 'text-[#1d4ed8]' : 'text-[#0f766e]'
                   }`}
                 >
                   {activeMetrics.financingDays}d LC{' '}
-                  {hasLiquidityGap
-                    ? lang === 'bn'
-                      ? '· ঘাটতি'
-                      : '· Gap'
-                    : lang === 'bn'
-                      ? '· নিরাপদ'
-                      : '· OK'}
+                  {hasLiquidityGap ? `· ${t('kpiGap')}` : `· ${t('kpiOk')}`}
                 </span>
               </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowSecondary((prev) => !prev)}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:border-[#0f766e] hover:text-[#0f766e]"
-          >
-            {lang === 'bn' ? 'বিস্তারিত' : 'CIF & Duty'}
-            {showSecondary ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+          <div className="flex shrink-0 items-center gap-2">
+            {cpMeta && (
+              <span
+                title={cpMeta.summary}
+                className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 font-mono text-xs font-bold text-white whitespace-nowrap"
+              >
+                <Anchor className="h-3.5 w-3.5" />
+                {cpMeta.label.replace(' Reroute', '').replace(' Drought', '')} +{cpMeta.delayDays}d
+              </span>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowSecondary((prev) => !prev)}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-slate-50 px-3 text-xs font-semibold text-slate-900 hover:border-[#0f766e] hover:text-[#0f766e]"
+            >
+              {t('kpiDetailsBtn')}
+              {showSecondary ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
 
         {showSecondary && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 py-2 text-xs text-slate-600">
-            <div>
-              <span className="font-semibold text-slate-500">CIF Value: </span>
-              <span className="font-mono font-bold text-slate-900 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-300 py-2.5 text-sm text-slate-800">
+            <div className="inline-flex items-center gap-1.5">
+              <span className="font-bold text-slate-500">{t('kpiCifLabel')}:</span>
+              <InfoTooltip text={t('tipCif')} label="What is CIF?" />
+              <span className="font-mono font-extrabold text-slate-900 tabular-nums">
                 {formatCorridorCompact(
                   activeMetrics.cifLocalMinor,
                   country.currencySymbol,
                   country.currencyCode
                 )}
               </span>{' '}
-              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
                 ({formatCorridorCompact(activeMetrics.cifUsdCents, '$', 'USD')} USD)
               </span>
             </div>
             <div>
-              <span className="font-semibold text-slate-500">Duty &amp; Interest: </span>
-              <span className="font-mono font-bold text-slate-900 tabular-nums">
+              <span className="font-bold text-slate-500">{t('kpiDutyIntLabel')}: </span>
+              <span className="font-mono font-extrabold text-slate-900 tabular-nums">
                 {formatCorridorCompact(
                   dutyAndFin,
                   country.currencySymbol,
                   country.currencyCode
                 )}
               </span>{' '}
-              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
                 ({formatScaled(activeMetrics.effectiveRateBps, 2)}% ·{' '}
                 {formatScaled(country.customsDutyBps, 2)}% duty)
               </span>
             </div>
             <div>
-              <span className="font-semibold text-slate-500">Active FX: </span>
-              <span className="font-mono font-bold text-slate-900 tabular-nums">
+              <span className="font-bold text-slate-500">{t('kpiActiveFxLabel')}: </span>
+              <span className="font-mono font-extrabold text-[#0f766e] tabular-nums">
                 {formatFxRate(activeMetrics.effectiveFxScaled, 2)} {country.currencyCode}/USD
               </span>
             </div>

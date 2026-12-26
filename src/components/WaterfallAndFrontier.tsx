@@ -2,6 +2,7 @@
 
 import { BarChart3, Grid3x3 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { useLanguage } from './LanguageProvider';
 import { formatScaled } from '@/lib/finance-engine';
 import type {
   CountryBaseline,
@@ -28,7 +29,7 @@ function cellColors(status: CovenantStatus): string {
     return 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:border-[#0f766e]';
   }
   if (status === 'WATCHLIST') {
-    return 'bg-amber-50 text-amber-900 border-amber-300 hover:border-amber-600';
+    return 'bg-blue-50 text-[#1e3a8a] border-blue-300 hover:border-[#1d4ed8]';
   }
   return 'bg-red-50 text-red-900 border-red-200 hover:border-red-600';
 }
@@ -50,6 +51,7 @@ export function WaterfallAndFrontier({
   activeFreightBps,
   onSelectCell,
 }: WaterfallAndFrontierProps) {
+  const { t } = useLanguage();
   const maxAbsCash = activeMetrics.waterfall.reduce((acc, pt) => {
     const abs =
       pt.cumulativeCashLocalMinor < 0n
@@ -69,7 +71,7 @@ export function WaterfallAndFrontier({
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-[#0f766e]" />
             <h3 className="text-base font-bold text-slate-900">
-              Cash Balance Over the LC Cycle
+              {t('waterfallTitle')}
             </h3>
           </div>
           <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
@@ -77,7 +79,7 @@ export function WaterfallAndFrontier({
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-600">
-          Diverging zero-baseline axis: positive reserves extend right, liquidity deficits extend left.
+          {t('waterfallDesc')}
         </p>
 
         <div className="mt-5 space-y-4">
@@ -161,15 +163,15 @@ export function WaterfallAndFrontier({
           <div className="flex items-center gap-2">
             <Grid3x3 className="h-4 w-4 text-[#0f766e]" />
             <h3 className="text-base font-bold text-slate-900">
-              Safe Operating Frontier
+              {t('frontierTitle')}
             </h3>
           </div>
           <span className="text-[11px] font-semibold text-slate-500">
-            Click any cell to apply
+            {t('frontierClickHint')}
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-600">
-          Interactive 5×5 FX × Freight DSCR matrix. Tap a scenario cell to update sliders immediately.
+          {t('frontierDesc')}
         </p>
 
         <div className="mt-4 overflow-x-auto pb-1">
@@ -242,7 +244,7 @@ export function WaterfallAndFrontier({
             SAFE (&gt;= 1.25x)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs border border-amber-300 bg-amber-100" />
+            <span className="h-3 w-3 rounded-xs border border-blue-300 bg-blue-100" />
             WATCHLIST (1.00 to 1.24x)
           </span>
           <span className="inline-flex items-center gap-1.5">
