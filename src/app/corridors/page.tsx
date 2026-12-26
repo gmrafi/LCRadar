@@ -9,11 +9,11 @@ import { formatFxRate, formatScaled } from '@/lib/finance-engine';
 
 export default function CorridorsPage() {
   return (
-    <div className="min-h-screen bg-[#f9fafb]">
+    <div className="min-h-screen bg-slate-50">
       <SiteHeader
         rightSlot={
           <Link href="/">
-            <Button size="sm">
+            <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
               Open Simulator
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
@@ -21,18 +21,18 @@ export default function CorridorsPage() {
         }
       />
 
-      <main className="mx-auto max-w-[1280px] space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <Badge variant="default" className="mb-3">
+          <Badge variant="safe" className="mb-3">
             <Globe2 className="h-3.5 w-3.5" />
             Regional Coverage
           </Badge>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#151f28]">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
             Why trade finance behaves{' '}
-            <span className="text-[#2273c3]">differently</span> in each corridor.
+            <span className="text-[#0f766e]">differently</span> in each corridor.
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#1f7a5c]" />
-          <p className="mt-3 text-base leading-relaxed text-[#43505c]">
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#0f766e]" />
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
             The underlying LC accounting rules stay constant, while currency regimes, customs duties, and local borrowing rates vary sharply across ports. Compare all 9 corridors below and launch any market straight into the simulator.
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function CorridorsPage() {
                         ({c.code})
                       </span>
                     </td>
-                    <td className="px-4 py-4 font-mono text-xs font-bold text-[#2273c3]">
+                    <td className="px-4 py-4 font-mono text-xs font-bold text-[#0f766e]">
                       {c.currencyCode}
                     </td>
                     <td className="px-4 py-4 text-right font-mono font-semibold text-[#151f28] tabular-nums">
@@ -83,9 +83,9 @@ export default function CorridorsPage() {
                         {c.fxVolatilityBand}
                       </span>
                     </td>
-                    <td className="px-4 py-4 text-xs text-[#43505c]">
+                    <td className="px-4 py-4 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1">
-                        <Anchor className="h-3.5 w-3.5 text-[#2273c3]" />
+                        <Anchor className="h-3.5 w-3.5 text-[#0f766e]" />
                         {c.primaryCorridor}
                       </span>
                     </td>
@@ -117,14 +117,14 @@ export default function CorridorsPage() {
             </p>
           </Card>
 
-          <Card className="bg-[#ecf3fa] p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#2273c3]">
+          <Card className="border-slate-200 bg-slate-50 p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
               Freight &amp; Margin Hubs
             </p>
-            <h2 className="mt-1 text-base font-bold text-[#151f28]">
+            <h2 className="mt-1 text-base font-bold text-slate-900">
               Singapore, South Korea, Germany
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#43505c]">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Lower funding costs and tighter currency bands shift the primary threat toward maritime routing shocks and thin operating margins.
             </p>
           </Card>

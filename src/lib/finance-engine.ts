@@ -119,6 +119,15 @@ export function computeScenarioMetrics(
   const freightSurgeBps = BigInt(Math.round(shock.freightSurgeBps));
   const rateShiftBps = BigInt(Math.round(shock.localRateShiftBps));
   const passThroughBps = BigInt(Math.round(levers.pricePassThroughBps));
+  const toleranceBps = BigInt(Math.max(0, Math.min(2500, Math.round(shock.toleranceBps ?? 0))));
+  const clauseFeeUsdCents = BigInt(Math.max(0, Math.round(shock.clauseFeeUsdCents ?? 0)));
+  const baseFobUsdCents = shock.customFobUsdCents
+    ? BigInt(shock.customFobUsdCents)
+    : preset.fobUsdCents;
+  const effectiveFobUsdCents = divRoundHalfUp(
+    baseFobUsdCents * (BPS_SCALE + toleranceBps),
+    BPS_SCALE
+  );
 
   // 1. Effective FX rate (positive depreciation increases local currency cost per USD)
   const effectiveFxScaled = divRoundHalfUp(
@@ -126,16 +135,17 @@ export function computeScenarioMetrics(
     BPS_SCALE
   );
 
-  // 2. Freight, insurance & CIF in USD cents
+  // 2. Freight, insurance & CIF in USD cents (includes optional :39A: tolerance draw + :47A: hidden fees)
   const freightUsdCents = divRoundHalfUp(
     preset.baseFreightUsdCents * (BPS_SCALE + freightSurgeBps),
     BPS_SCALE
   );
   const insuranceUsdCents = divRoundHalfUp(
-    (preset.fobUsdCents + freightUsdCents) * preset.insuranceBps,
+    (effectiveFobUsdCents + freightUsdCents) * preset.insuranceBps,
     BPS_SCALE
   );
-  const cifUsdCents = preset.fobUsdCents + freightUsdCents + insuranceUsdCents;
+  const cifUsdCents =
+    effectiveFobUsdCents + freightUsdCents + insuranceUsdCents + clauseFeeUsdCents;
 
   // 3. Convert CIF to local minor units (both USD_SCALE and LOCAL_SCALE are 100n)
   const cifLocalMinor = divRoundHalfUp(cifUsdCents * effectiveFxScaled, FX_SCALE);
@@ -439,7 +449,12 @@ export function runLcSimulation(
   const baseline = computeScenarioMetrics(
     country,
     preset,
-    { ...DEFAULT_ZERO_SHOCK, lcTenorDays: shock.lcTenorDays },
+    {
+      ...DEFAULT_ZERO_SHOCK,
+      lcTenorDays: shock.lcTenorDays,
+      customFobUsdCents: shock.customFobUsdCents,
+      lcReference: shock.lcReference,
+    },
     ZERO_LEVERS
   );
   const shocked = computeScenarioMetrics(

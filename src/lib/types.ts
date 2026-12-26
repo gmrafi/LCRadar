@@ -71,6 +71,14 @@ export interface ShockParameters {
   localRateShiftBps: number;
   /** Active LC tenor in days */
   lcTenorDays: LcTenorDays;
+  /** Optional SWIFT MT700 Field :39A: upside credit tolerance in bps (e.g. 1000 = +10%) */
+  toleranceBps?: number;
+  /** Optional hidden :47A: / :71D: clause fees (discrepancy + demurrage reserve) in USD cents */
+  clauseFeeUsdCents?: number;
+  /** Optional override LC FOB value in USD cents (populated from scanned MT700 / Invoice) */
+  customFobUsdCents?: string;
+  /** Optional LC reference label (populated from scanned MT700 / Invoice) */
+  lcReference?: string;
 }
 
 export interface RecoveryLevers {

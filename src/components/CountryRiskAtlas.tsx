@@ -6,7 +6,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
 import worldAtlas from 'world-atlas/countries-110m.json';
-import { Globe2, Anchor, TrendingUp } from 'lucide-react';
+import { Anchor, Globe2, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { COUNTRY_BASELINES, COUNTRY_LIST } from '@/data/country-baselines';
@@ -35,6 +35,19 @@ const CORRIDOR_COORDS: Record<CountryCode, [number, number]> = {
   AE: [54.37, 24.45],
   JP: [138.25, 36.2],
   DE: [10.45, 51.16],
+};
+
+// Nudged offsets so country labels never collide with active pulse rings
+const LABEL_OFFSET: Record<CountryCode, [number, number]> = {
+  BD: [10, -8],
+  IN: [-24, 5],
+  SG: [10, 4],
+  VN: [10, 8],
+  TH: [-24, 2],
+  KR: [-24, -6],
+  AE: [10, 4],
+  JP: [10, 4],
+  DE: [10, 4],
 };
 
 interface CountryRiskAtlasProps {
@@ -66,7 +79,7 @@ export function CountryRiskAtlas({
 
     const proj = geoNaturalEarth1()
       .center([74, 28])
-      .scale(255)
+      .scale(258)
       .translate([320, 165]);
     const path = geoPath().projection(proj);
     return { features: countries.features, pathGenerator: path, projection: proj };
@@ -83,28 +96,31 @@ export function CountryRiskAtlas({
     : formatFxRate(active.baseFxScaled, 2);
 
   return (
-    <Card className="flex flex-col overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d3d9de] px-5 py-4">
+    <Card className="flex h-full flex-col overflow-hidden border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
         <div className="flex items-center gap-2">
-          <Globe2 className="h-4 w-4 text-[#2273c3]" />
-          <h2 className="text-base font-bold tracking-tight text-[#151f28]">
+          <Globe2 className="h-4 w-4 text-[#0f766e]" />
+          <h2 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
             Trade Corridor Atlas
           </h2>
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+            {active.name} · {active.currencyCode}
+          </span>
         </div>
         <Badge variant={liveRate?.source === 'ecb-live' ? 'safe' : 'secondary'}>
           {liveRate?.source === 'ecb-live' ? 'ECB Live FX' : active.baselineDate}
         </Badge>
       </div>
 
-      <div className="relative overflow-hidden bg-[#f9fafb] px-3 pt-2">
+      <div className="relative flex-1 overflow-hidden bg-slate-50 px-3 pt-2">
         {mounted ? (
           <svg
-            viewBox="0 0 640 315"
+            viewBox="0 0 640 310"
             className="h-auto w-full select-none"
             role="img"
             aria-label="Interactive regional trade corridor map"
           >
-            <rect width="640" height="315" fill="#f9fafb" />
+            <rect width="640" height="310" fill="#f8fafc" />
             <g>
               {features.map((feat, idx) => {
                 const id = String(feat.id ?? idx).padStart(3, '0');
@@ -119,7 +135,8 @@ export function CountryRiskAtlas({
                       d={d}
                       onClick={() => onSelectCountry(corridorCode)}
                       className="cursor-pointer transition-colors duration-150"
-                      fill={isSelected ? '#1f7a5c' : '#a8cbeb'}
+                      fill={isSelected ? '#0f766e' : '#94a3b8'}
+                      fillOpacity={isSelected ? 1 : 0.45}
                       stroke="#ffffff"
                       strokeWidth={isSelected ? 1.5 : 0.9}
                     >
@@ -135,8 +152,8 @@ export function CountryRiskAtlas({
                   <path
                     key={`${id}-${idx}`}
                     d={d}
-                    fill="#e2e6e9"
-                    stroke="#f9fafb"
+                    fill="#e2e8f0"
+                    stroke="#f8fafc"
                     strokeWidth={0.5}
                   />
                 );
@@ -148,6 +165,7 @@ export function CountryRiskAtlas({
                 const projected = projection(CORRIDOR_COORDS[country.code]);
                 if (!projected) return null;
                 const [cx, cy] = projected;
+                const [dx, dy] = LABEL_OFFSET[country.code];
                 const isSelected = country.code === selectedCountry;
                 return (
                   <g
@@ -155,19 +173,29 @@ export function CountryRiskAtlas({
                     onClick={() => onSelectCountry(country.code)}
                     className="cursor-pointer"
                   >
+                    {isSelected && (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={10}
+                        fill="#0f766e"
+                        fillOpacity={0.18}
+                        className="animate-pulse"
+                      />
+                    )}
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={isSelected ? 6.5 : 4.2}
-                      fill={isSelected ? '#ffffff' : '#2273c3'}
-                      stroke={isSelected ? '#1f7a5c' : '#ffffff'}
-                      strokeWidth={isSelected ? 2.6 : 1.2}
+                      r={isSelected ? 6 : 4}
+                      fill={isSelected ? '#ffffff' : '#475569'}
+                      stroke={isSelected ? '#0f766e' : '#ffffff'}
+                      strokeWidth={isSelected ? 2.5 : 1.2}
                     />
                     <text
-                      x={cx + 8}
-                      y={cy + 4}
+                      x={cx + dx}
+                      y={cy + dy}
                       className={`text-[11px] font-bold ${
-                        isSelected ? 'fill-[#151f28]' : 'fill-[#3c4854]'
+                        isSelected ? 'fill-[#0f766e]' : 'fill-slate-700'
                       }`}
                     >
                       {country.code}
@@ -178,70 +206,53 @@ export function CountryRiskAtlas({
             </g>
           </svg>
         ) : (
-          <div className="aspect-[640/315] w-full rounded-lg bg-[#f3f5f6]" />
+          <div className="aspect-[640/310] w-full rounded-lg bg-slate-100" />
         )}
-
-        <div className="mb-3.5 mt-2 flex flex-wrap gap-2 px-1">
-          {COUNTRY_LIST.map((c) => {
-            const isSelected = c.code === selectedCountry;
-            return (
-              <button
-                key={c.code}
-                type="button"
-                onClick={() => onSelectCountry(c.code)}
-                className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  isSelected
-                    ? 'border-[#1f7a5c] bg-[#1f7a5c] text-white'
-                    : 'border-[#d3d9de] bg-white text-[#151f28] hover:border-[#2273c3] hover:bg-[#ecf3fa] hover:text-[#2273c3]'
-                }`}
-              >
-                {c.name} ({c.currencyCode})
-              </button>
-            );
-          })}
-        </div>
+        <p className="px-2 pb-2 text-[11px] text-slate-500">
+          Click any hub on the map or use the corridor selector in the header to switch baselines.
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 border-t border-[#d3d9de] px-5 py-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 border-t border-slate-200 px-5 py-3.5 sm:grid-cols-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5c6773]">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
             Base FX
           </p>
-          <p className="mt-1 font-mono text-base font-bold text-[#151f28] tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
             {displayFx} {active.currencyCode}
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5c6773]">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
             LC Rate
           </p>
-          <p className="mt-1 font-mono text-base font-bold text-[#151f28] tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
             {formatScaled(active.baseBorrowingRateBps, 2)}%
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5c6773]">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
             Duty &amp; VAT
           </p>
-          <p className="mt-1 font-mono text-base font-bold text-[#151f28] tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
             {formatScaled(active.customsDutyBps, 2)}%
           </p>
         </div>
         <div>
-          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-[#5c6773]">
-            <TrendingUp className="h-3.5 w-3.5 text-[#2273c3]" />
+          <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <TrendingUp className="h-3 w-3 text-[#0f766e]" />
             Volatility
           </p>
-          <p className="mt-1 text-xs font-bold text-[#151f28]">
+          <p className="mt-0.5 text-xs font-bold text-slate-900">
             {active.fxVolatilityBand}
           </p>
         </div>
       </div>
 
-      <div className="flex items-start gap-2.5 border-t border-[#d3d9de] bg-[#ecf3fa] px-5 py-3 text-xs leading-relaxed text-[#151f28]">
-        <Anchor className="mt-0.5 h-4 w-4 shrink-0 text-[#2273c3]" />
+      <div className="flex items-start gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs leading-relaxed text-slate-700">
+        <Anchor className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0f766e]" />
         <span>
-          <strong className="font-bold text-[#151f28]">
+          <strong className="font-bold text-slate-900">
             {active.primaryCorridor}:
           </strong>{' '}
           {active.macroNote}

@@ -1,8 +1,14 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ShieldAlert,
+} from 'lucide-react';
+import { formatCorridorCompact } from '@/lib/currency';
 import { formatFxRate, formatScaled } from '@/lib/finance-engine';
 import type {
   CountryBaseline,
@@ -12,43 +18,42 @@ import type {
 } from '@/lib/types';
 import type { UiLang } from './SiteChrome';
 
-function formatCompactLocal(minorUnits: bigint, symbol: string): string {
-  const negative = minorUnits < 0n;
-  const abs = negative ? -minorUnits : minorUnits;
-  const whole = Number(abs / 100n);
-  const formatted =
-    whole >= 1_000_000_000
-      ? `${(whole / 1_000_000_000).toFixed(2)}B`
-      : whole >= 1_000_000
-        ? `${(whole / 1_000_000).toFixed(2)}M`
-        : whole >= 1_000
-          ? `${(whole / 1_000).toFixed(1)}K`
-          : whole.toFixed(0);
-  return `${negative ? '-' : ''}${symbol}${formatted}`;
-}
-
-export function StatusBadge({ status }: { status: CovenantStatus }) {
+export function StatusBadge({
+  status,
+  liquidityGap,
+}: {
+  status: CovenantStatus;
+  liquidityGap?: boolean;
+}) {
+  if (status === 'SAFE' && liquidityGap) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 whitespace-nowrap">
+        <AlertTriangle className="h-3 w-3" />
+        SAFE · LIQ GAP
+      </span>
+    );
+  }
   if (status === 'SAFE') {
     return (
-      <Badge variant="safe" className="px-2 py-0 text-[10px]">
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 whitespace-nowrap">
         <CheckCircle2 className="h-3 w-3" />
         SAFE
-      </Badge>
+      </span>
     );
   }
   if (status === 'WATCHLIST') {
     return (
-      <Badge variant="watchlist" className="px-2 py-0 text-[10px]">
+      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
         WATCH
-      </Badge>
+      </span>
     );
   }
   return (
-    <Badge variant="breach" className="px-2 py-0 text-[10px]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 whitespace-nowrap">
       <ShieldAlert className="h-3 w-3" />
       BREACH
-    </Badge>
+    </span>
   );
 }
 
@@ -60,6 +65,11 @@ interface MetricsPanelProps {
   lang?: UiLang;
 }
 
+/**
+ * Slim sticky 1-row 4-KPI telemetry strip pinned directly beneath the h-14 navbar.
+ * Secondary breakdown (CIF Value, Duty & Interest) collapses cleanly into an expandable drawer
+ * so users always see live numbers react while dragging sliders.
+ */
 export function MetricsPanel({
   country,
   preset,
@@ -67,107 +77,152 @@ export function MetricsPanel({
   hasLevers,
   lang = 'en',
 }: MetricsPanelProps) {
-  const { baseline, shocked, mitigated } = result;
+  const [showSecondary, setShowSecondary] = useState(false);
+  const { shocked, mitigated } = result;
   const activeMetrics = hasLevers ? mitigated : shocked;
   const dutyAndFin =
     activeMetrics.customsDutyLocalMinor + activeMetrics.lcFinancingCostLocalMinor;
+  const hasLiquidityGap =
+    activeMetrics.cashRunwayDays < activeMetrics.financingDays;
 
   return (
-    <section
-      aria-label="Key stress-test results"
-      className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6"
-    >
-      <Card className="p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-          {lang === 'bn' ? 'অতিরিক্ত খরচ' : 'Cost Delta'}
-        </p>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#151f28] tabular-nums">
-          {result.landedCostDeltaLocalMinor >= 0n ? '+' : ''}
-          {formatCompactLocal(
-            result.landedCostDeltaLocalMinor,
-            country.currencySymbol
-          )}
-        </p>
-        <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
-          USD {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}
-          {formatCompactLocal(result.landedCostDeltaUsdCents, '$')}
-        </p>
-      </Card>
+    <div className="no-print sticky top-14 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-[2px]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 lg:flex-nowrap">
+          <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4 sm:gap-x-6">
+            {/* 1. Cost Delta */}
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {lang === 'bn' ? 'অতিরিক্ত খরচ' : 'Cost Delta'}
+              </p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+                  {result.landedCostDeltaLocalMinor >= 0n ? '+' : ''}
+                  {formatCorridorCompact(
+                    result.landedCostDeltaLocalMinor,
+                    country.currencySymbol,
+                    country.currencyCode
+                  )}
+                </span>
+                <span className="hidden font-mono text-[10px] text-slate-500 tabular-nums xl:inline">
+                  {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}
+                  {formatCorridorCompact(result.landedCostDeltaUsdCents, '$', 'USD')}
+                </span>
+              </div>
+            </div>
 
-      <Card className="p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-          {lang === 'bn' ? 'ব্রেকইভেন FX' : 'Breakeven FX'}
-        </p>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#2273c3] tabular-nums">
-          {formatFxRate(activeMetrics.breakevenFxScaled, 2)}
-        </p>
-        <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
-          Active {formatFxRate(activeMetrics.effectiveFxScaled, 2)}{' '}
-          {country.currencyCode}
-        </p>
-      </Card>
+            {/* 2. Breakeven FX (standardized 2 decimals) */}
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {lang === 'bn' ? 'ব্রেকইভেন FX' : 'Breakeven FX'}
+              </p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-mono text-sm font-extrabold text-[#0f766e] tabular-nums sm:text-base">
+                  {formatFxRate(activeMetrics.breakevenFxScaled, 2)}
+                </span>
+                <span className="hidden font-mono text-[10px] text-slate-500 tabular-nums xl:inline">
+                  vs {formatFxRate(activeMetrics.effectiveFxScaled, 2)} {country.currencyCode}
+                </span>
+              </div>
+            </div>
 
-      <Card className="p-3">
-        <div className="flex items-center justify-between gap-1">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-            DSCR
-          </p>
-          <StatusBadge status={activeMetrics.covenantStatus} />
+            {/* 3. DSCR + Smart Status Pill */}
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                DSCR ({formatScaled(preset.covenantThresholdX100, 2)}x)
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+                  {formatScaled(activeMetrics.dscrX100, 2)}x
+                </span>
+                <StatusBadge
+                  status={activeMetrics.covenantStatus}
+                  liquidityGap={
+                    activeMetrics.covenantStatus === 'SAFE' && hasLiquidityGap
+                  }
+                />
+              </div>
+            </div>
+
+            {/* 4. Cash Runway / Liquidity Gap */}
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {lang === 'bn' ? 'ক্যাশ রানওয়ে' : 'Cash Runway'}
+              </p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums sm:text-base">
+                  {activeMetrics.cashRunwayDays}d
+                </span>
+                <span
+                  className={`font-mono text-[10px] font-bold tabular-nums ${
+                    hasLiquidityGap ? 'text-amber-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {activeMetrics.financingDays}d LC{' '}
+                  {hasLiquidityGap
+                    ? lang === 'bn'
+                      ? '· ঘাটতি'
+                      : '· Gap'
+                    : lang === 'bn'
+                      ? '· নিরাপদ'
+                      : '· OK'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowSecondary((prev) => !prev)}
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:border-[#0f766e] hover:text-[#0f766e]"
+          >
+            {lang === 'bn' ? 'বিস্তারিত' : 'CIF & Duty'}
+            {showSecondary ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
         </div>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#151f28] tabular-nums">
-          {formatScaled(activeMetrics.dscrX100, 2)}x
-        </p>
-        <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
-          Target {formatScaled(preset.covenantThresholdX100, 2)}x
-        </p>
-      </Card>
 
-      <Card className="p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-          {lang === 'bn' ? 'ক্যাশ রানওয়ে' : 'Cash Runway'}
-        </p>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#151f28] tabular-nums">
-          {activeMetrics.cashRunwayDays}d
-        </p>
-        <p className="mt-0.5 text-[10px] font-semibold tabular-nums">
-          {activeMetrics.cashRunwayDays < activeMetrics.financingDays ? (
-            <span className="text-[#b91c1c]">
-              {activeMetrics.financingDays}d LC ·{' '}
-              {lang === 'bn' ? 'ঘাটতি' : 'Gap'}
-            </span>
-          ) : (
-            <span className="text-[#1f7a5c]">
-              {activeMetrics.financingDays}d LC ·{' '}
-              {lang === 'bn' ? 'নিরাপদ' : 'OK'}
-            </span>
-          )}
-        </p>
-      </Card>
-
-      <Card className="p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-          {lang === 'bn' ? 'CIF মূল্য' : 'CIF Value'}
-        </p>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#151f28] tabular-nums">
-          {formatCompactLocal(activeMetrics.cifLocalMinor, country.currencySymbol)}
-        </p>
-        <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
-          {formatCompactLocal(activeMetrics.cifUsdCents, '$')} USD
-        </p>
-      </Card>
-
-      <Card className="p-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5c6773]">
-          {lang === 'bn' ? 'ডিউটি ও সুদ' : 'Duty & Interest'}
-        </p>
-        <p className="mt-1 font-mono text-lg font-extrabold leading-tight text-[#1f7a5c] tabular-nums">
-          {formatCompactLocal(dutyAndFin, country.currencySymbol)}
-        </p>
-        <p className="mt-0.5 font-mono text-[10px] text-[#5c6773] tabular-nums">
-          {formatScaled(activeMetrics.effectiveRateBps, 2)}% ·{' '}
-          {formatScaled(country.customsDutyBps, 2)}% duty
-        </p>
-      </Card>
-    </section>
+        {showSecondary && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 py-2 text-xs text-slate-600">
+            <div>
+              <span className="font-semibold text-slate-500">CIF Value: </span>
+              <span className="font-mono font-bold text-slate-900 tabular-nums">
+                {formatCorridorCompact(
+                  activeMetrics.cifLocalMinor,
+                  country.currencySymbol,
+                  country.currencyCode
+                )}
+              </span>{' '}
+              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                ({formatCorridorCompact(activeMetrics.cifUsdCents, '$', 'USD')} USD)
+              </span>
+            </div>
+            <div>
+              <span className="font-semibold text-slate-500">Duty &amp; Interest: </span>
+              <span className="font-mono font-bold text-slate-900 tabular-nums">
+                {formatCorridorCompact(
+                  dutyAndFin,
+                  country.currencySymbol,
+                  country.currencyCode
+                )}
+              </span>{' '}
+              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                ({formatScaled(activeMetrics.effectiveRateBps, 2)}% ·{' '}
+                {formatScaled(country.customsDutyBps, 2)}% duty)
+              </span>
+            </div>
+            <div>
+              <span className="font-semibold text-slate-500">Active FX: </span>
+              <span className="font-mono font-bold text-slate-900 tabular-nums">
+                {formatFxRate(activeMetrics.effectiveFxScaled, 2)} {country.currencyCode}/USD
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
