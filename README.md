@@ -6,7 +6,7 @@ Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`).
 
 ## The Problem
 
-Mid-market importers across Indo-Pacific and Gulf trade hubs (**Bangladesh, India, Singapore, Vietnam, Thailand, South Korea, UAE**) routinely open 90- to 120-day USD Letters of Credit (LCs) without enterprise FX hedging desks. When exchange rates, maritime freight, or local borrowing rates shift before LC maturity, customs duties compound on shocked CIF values, working capital tightens, and **Debt Service Coverage Ratios (DSCR)** breach bank covenant limits.
+Mid-market importers across **9 diverse trade hubs** (**Bangladesh, India, Singapore, Vietnam, Thailand, South Korea, UAE, Japan, Germany**) routinely open 90- to 120-day USD Letters of Credit (LCs) without enterprise FX hedging desks. When exchange rates, maritime freight, or local borrowing rates shift before LC maturity, customs duties compound on shocked CIF values, working capital tightens, and **Debt Service Coverage Ratios (DSCR)** breach bank covenant limits.
 
 ## Key Capabilities
 

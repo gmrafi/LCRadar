@@ -98,6 +98,32 @@ export const COUNTRY_BASELINES: Record<CountryCode, CountryBaseline> = {
     macroNote: 'USD-pegged transshipment hub: minimal FX risk isolates pure maritime freight and borrowing-rate stress.',
     baselineDate: 'Q4 2026 Benchmark',
   },
+  JP: {
+    code: 'JP',
+    name: 'Japan',
+    currencyCode: 'JPY',
+    currencySymbol: '¥',
+    baseFxScaled: 1_520_000n, // 152.0000 JPY/USD
+    baseBorrowingRateBps: 180n, // 1.80%
+    customsDutyBps: 1000n, // 10.00% (consumption tax + duty benchmark)
+    fxVolatilityBand: 'Medium (6%–10%)',
+    primaryCorridor: 'Yokohama / Tokyo — Trans-Pacific',
+    macroNote: 'Low local funding cost contrasts sharply with USD/JPY volatility on imported raw materials and energy.',
+    baselineDate: 'Q4 2026 Benchmark',
+  },
+  DE: {
+    code: 'DE',
+    name: 'Germany',
+    currencyCode: 'EUR',
+    currencySymbol: '€',
+    baseFxScaled: 9_200n, // 0.9200 EUR/USD
+    baseBorrowingRateBps: 420n, // 4.20%
+    customsDutyBps: 1900n, // 19.00% (EU import VAT benchmark)
+    fxVolatilityBand: 'Low–Medium (4%–7%)',
+    primaryCorridor: 'Port of Hamburg — Asia–Europe Suez / Cape',
+    macroNote: 'European industrial benchmark illustrating Cape of Good Hope freight rerouting and EUR/USD import exposure.',
+    baselineDate: 'Q4 2026 Benchmark',
+  },
 };
 
 export const COUNTRY_LIST: CountryBaseline[] = Object.values(COUNTRY_BASELINES);

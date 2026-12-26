@@ -1,4 +1,13 @@
-export type CountryCode = 'BD' | 'IN' | 'SG' | 'VN' | 'TH' | 'KR' | 'AE';
+export type CountryCode =
+  | 'BD'
+  | 'IN'
+  | 'SG'
+  | 'VN'
+  | 'TH'
+  | 'KR'
+  | 'AE'
+  | 'JP'
+  | 'DE';
 
 export type CovenantStatus = 'SAFE' | 'WATCHLIST' | 'BREACH';
 

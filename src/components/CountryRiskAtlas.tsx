@@ -19,6 +19,8 @@ const ISO_TO_CORRIDOR: Record<string, CountryCode> = {
   '764': 'TH',
   '410': 'KR',
   '784': 'AE',
+  '392': 'JP',
+  '276': 'DE',
 };
 
 const CORRIDOR_COORDS: Record<CountryCode, [number, number]> = {
@@ -29,6 +31,8 @@ const CORRIDOR_COORDS: Record<CountryCode, [number, number]> = {
   TH: [100.99, 15.87],
   KR: [127.76, 35.9],
   AE: [54.37, 24.45],
+  JP: [138.25, 36.2],
+  DE: [10.45, 51.16],
 };
 
 interface CountryRiskAtlasProps {
@@ -52,9 +56,9 @@ export function CountryRiskAtlas({
     ) as unknown as FeatureCollection<Geometry>;
 
     const proj = geoNaturalEarth1()
-      .center([93, 19])
-      .scale(430)
-      .translate([320, 175]);
+      .center([74, 28])
+      .scale(255)
+      .translate([320, 165]);
     const path = geoPath().projection(proj);
     return { features: countries.features, pathGenerator: path, projection: proj };
   }, []);
