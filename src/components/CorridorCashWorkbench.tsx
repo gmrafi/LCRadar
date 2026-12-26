@@ -32,9 +32,9 @@ import type {
 import { cn } from '@/lib/utils';
 import { BankerMemoModal } from './BankerMemoModal';
 import { CountryRiskAtlas } from './CountryRiskAtlas';
-import { MetricsPanel, StatusBadge } from './MetricsPanel';
+import { MetricsPanel } from './MetricsPanel';
 import { ProofLedgerDrawer } from './ProofLedgerDrawer';
-import { SiteFooter, SiteHeader } from './SiteChrome';
+import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
 import { WaterfallAndFrontier } from './WaterfallAndFrontier';
 
 const TENOR_OPTIONS: LcTenorDays[] = [60, 90, 120, 180];
@@ -58,6 +58,7 @@ interface LiveFxPayload {
 }
 
 export function CorridorCashWorkbench() {
+  const [lang, setLang] = useState<UiLang>('en');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('simulate');
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
     SME_PRESETS[0]!.id
@@ -253,6 +254,10 @@ export function CorridorCashWorkbench() {
   return (
     <div className="min-h-screen bg-[#f9fafb]">
       <SiteHeader
+        selectedCountry={selectedCountry}
+        onSelectCountry={handleSelectCountry}
+        lang={lang}
+        onChangeLang={setLang}
         tickerItems={tickerItems}
         tickerAsOf={liveFx?.source === 'ecb-live' ? liveFx.asOf : null}
         rightSlot={
@@ -261,10 +266,10 @@ export function CorridorCashWorkbench() {
               variant="ghost"
               size="sm"
               onClick={() => setLedgerOpen(true)}
-              className="hidden md:inline-flex"
+              className="hidden lg:inline-flex"
             >
               <Binary className="h-3.5 w-3.5 text-[#2273c3]" />
-              Ledger
+              {lang === 'bn' ? 'হিসাব' : 'Ledger'}
             </Button>
             <Button
               variant="secondary"
@@ -272,18 +277,18 @@ export function CorridorCashWorkbench() {
               onClick={() => setMemoOpen(true)}
             >
               <FileText className="h-3.5 w-3.5 text-[#1f7a5c]" />
-              Report
+              {lang === 'bn' ? 'রিপোর্ট' : 'Report'}
             </Button>
             <Button size="sm" onClick={handleCopyShareLink}>
               {copiedUrl ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
-                  Copied
+                  {lang === 'bn' ? 'কপি হয়েছে' : 'Copied'}
                 </>
               ) : (
                 <>
                   <Share2 className="h-3.5 w-3.5" />
-                  Share
+                  {lang === 'bn' ? 'শেয়ার' : 'Share'}
                 </>
               )}
             </Button>
@@ -291,24 +296,26 @@ export function CorridorCashWorkbench() {
         }
       />
 
-      <main className="no-print mx-auto max-w-[1280px] space-y-5 px-4 pt-5 sm:px-6 lg:px-8">
-        {/* Compact Orientation + Quick Scenario Bar */}
-        <section className="rounded-xl border border-[#d3d9de] bg-white p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#151f28] sm:text-2xl">
-                Stress-test any import{' '}
-                <span className="text-[#1f7a5c]">Letter of Credit</span> against{' '}
-                <span className="text-[#2273c3]">market shocks</span>.
-              </h1>
-              <p className="mt-1 text-sm text-[#5c6773]">
-                Pick a shipment below, adjust FX or freight shocks, and switch tabs to inspect cash flow or build a recovery brief.
-              </p>
-            </div>
-            <StatusBadge status={activeMetrics.covenantStatus} />
+      <main className="no-print mx-auto max-w-[1280px] space-y-3.5 px-4 pt-3.5 sm:px-6 lg:px-8">
+        {/* Ultra-Compact Single-Row Title + Presets */}
+        <section className="flex flex-col gap-3 rounded-xl border border-[#d3d9de] bg-white px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-base font-extrabold tracking-tight text-[#151f28] sm:text-lg">
+              {lang === 'bn' ? (
+                <>
+                  <span className="text-[#1f7a5c]">LC</span> ও{' '}
+                  <span className="text-[#2273c3]">কারেন্সি শক</span> স্ট্রেস টেস্ট
+                </>
+              ) : (
+                <>
+                  Stress-test your <span className="text-[#1f7a5c]">LC</span>{' '}
+                  against <span className="text-[#2273c3]">FX &amp; freight shocks</span>
+                </>
+              )}
+            </h1>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-wrap items-center gap-1.5">
             {SME_PRESETS.map((p) => {
               const isSelected = p.id === preset.id;
               return (
@@ -317,37 +324,33 @@ export function CorridorCashWorkbench() {
                   type="button"
                   onClick={() => handleSelectPreset(p.id)}
                   className={cn(
-                    'flex cursor-pointer flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-colors',
+                    'cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors',
                     isSelected
-                      ? 'border-[#1f7a5c] bg-[#ebf4f0] ring-1 ring-[#1f7a5c]'
-                      : 'border-[#d3d9de] bg-white hover:border-[#2273c3] hover:bg-[#ecf3fa]'
+                      ? 'border-[#1f7a5c] bg-[#1f7a5c] text-white'
+                      : 'border-[#d3d9de] bg-[#f9fafb] text-[#151f28] hover:border-[#2273c3] hover:bg-[#ecf3fa]'
                   )}
                 >
-                  <span className="text-xs font-bold text-[#151f28]">
-                    {p.title}
-                  </span>
-                  <span className="mt-0.5 font-mono text-[11px] font-bold text-[#1f7a5c]">
-                    {p.subtitle}
-                  </span>
+                  {p.title.replace(' Importer', '')}
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Live KPI Strip */}
+        {/* Compact Live KPI Strip */}
         <MetricsPanel
           country={country}
           preset={preset}
           result={result}
           hasLevers={hasLevers}
+          lang={lang}
         />
 
         {/* Arrow-Connected 3-Step Workflow Stepper */}
         <div
           role="tablist"
           aria-label="Simulator workflow steps"
-          className="flex flex-col items-stretch gap-2 rounded-xl border border-[#d3d9de] bg-white p-2 md:flex-row md:items-center"
+          className="flex flex-col items-stretch gap-1.5 rounded-xl border border-[#d3d9de] bg-white p-1.5 md:flex-row md:items-center"
         >
           <button
             role="tab"
@@ -355,7 +358,7 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'simulate'}
             onClick={() => setActiveTab('simulate')}
             className={cn(
-              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
               activeTab === 'simulate'
                 ? 'bg-[#ebf4f0] text-[#151f28] ring-1 ring-[#1f7a5c]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
@@ -363,7 +366,7 @@ export function CorridorCashWorkbench() {
           >
             <span
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
                 activeTab === 'simulate'
                   ? 'bg-[#1f7a5c] text-white'
                   : 'bg-[#e2e6e9] text-[#5c6773]'
@@ -372,11 +375,11 @@ export function CorridorCashWorkbench() {
               1
             </span>
             <Globe2 className="h-4 w-4 text-[#1f7a5c]" />
-            Corridor &amp; Shocks
+            {lang === 'bn' ? 'করিডর ও শক' : 'Corridor & Shocks'}
           </button>
 
           <ChevronRight
-            className="hidden h-5 w-5 shrink-0 text-[#9aa5b1] md:block"
+            className="hidden h-4 w-4 shrink-0 text-[#9aa5b1] md:block"
             aria-hidden="true"
           />
 
@@ -386,7 +389,7 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'cash'}
             onClick={() => setActiveTab('cash')}
             className={cn(
-              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
               activeTab === 'cash'
                 ? 'bg-[#ecf3fa] text-[#151f28] ring-1 ring-[#2273c3]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
@@ -394,7 +397,7 @@ export function CorridorCashWorkbench() {
           >
             <span
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
                 activeTab === 'cash'
                   ? 'bg-[#2273c3] text-white'
                   : 'bg-[#e2e6e9] text-[#5c6773]'
@@ -403,11 +406,11 @@ export function CorridorCashWorkbench() {
               2
             </span>
             <BarChart3 className="h-4 w-4 text-[#2273c3]" />
-            Cash Flow &amp; Frontier
+            {lang === 'bn' ? 'ক্যাশ ফ্লো ও ফ্রন্টিয়ার' : 'Cash Flow & Frontier'}
           </button>
 
           <ChevronRight
-            className="hidden h-5 w-5 shrink-0 text-[#9aa5b1] md:block"
+            className="hidden h-4 w-4 shrink-0 text-[#9aa5b1] md:block"
             aria-hidden="true"
           />
 
@@ -417,7 +420,7 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'recovery'}
             onClick={() => setActiveTab('recovery')}
             className={cn(
-              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm',
               activeTab === 'recovery'
                 ? 'bg-[#ebf4f0] text-[#151f28] ring-1 ring-[#1f7a5c]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
@@ -425,7 +428,7 @@ export function CorridorCashWorkbench() {
           >
             <span
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold',
                 activeTab === 'recovery'
                   ? 'bg-[#1f7a5c] text-white'
                   : 'bg-[#e2e6e9] text-[#5c6773]'
@@ -434,7 +437,7 @@ export function CorridorCashWorkbench() {
               3
             </span>
             <Wrench className="h-4 w-4 text-[#1f7a5c]" />
-            Recovery &amp; Brief
+            {lang === 'bn' ? 'রিকভারি ও রিপোর্ট' : 'Recovery & Brief'}
           </button>
         </div>
 
