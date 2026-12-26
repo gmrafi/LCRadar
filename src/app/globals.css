@@ -54,8 +54,20 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes dash-march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.arc-animated {
+  stroke-dasharray: 6 6;
+  animation: dash-march 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track {
+  .ticker-track,
+  .arc-animated {
     animation: none;
   }
 }
