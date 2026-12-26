@@ -55,7 +55,7 @@ export function BankerMemoModal({
     `Corridor: ${country.name} (${country.currencyCode}) | ${preset.title}`,
     `LC Value: ${formatMoneyMinor(preset.fobUsdCents + preset.baseFreightUsdCents, '$', true)} USD | Tenor: ${result.mitigated.financingDays} days`,
     `Baseline DSCR: ${formatScaled(result.baseline.dscrX100, 2)}x | Shocked DSCR: ${formatScaled(result.shocked.dscrX100, 2)}x (${result.shocked.covenantStatus}) | Mitigated DSCR: ${formatScaled(result.mitigated.dscrX100, 2)}x (${result.mitigated.covenantStatus})`,
-    `Landed Cost Impact: ${formatMoneyMinor(result.landedCostDeltaLocalMinor, country.currencySymbol, true)} | Breakeven FX: ${formatFxRate(result.shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`,
+    `Landed Cost Impact: ${formatMoneyMinor(result.landedCostDeltaLocalMinor, country.currencySymbol, false)} | Breakeven FX: ${formatFxRate(result.shocked.breakevenFxScaled, 2)} ${country.currencyCode}/USD`,
     playbook.bankerMemoSummary,
   ].join('\n');
 
@@ -135,7 +135,7 @@ export function BankerMemoModal({
               <p className="mt-0.5">
                 {country.name} ({country.currencyCode})
               </p>
-              <p className="mt-0.5 font-medium text-[#2273c3]">
+              <p className="mt-0.5 font-medium text-[#0f766e]">
                 {preset.sector}
               </p>
             </div>
@@ -168,8 +168,8 @@ export function BankerMemoModal({
               <p className="text-[11px] font-semibold uppercase text-[#5c6773]">
                 Breakeven FX
               </p>
-              <p className="mt-1 font-mono text-xs font-bold text-[#2273c3]">
-                {formatFxRate(result.shocked.breakevenFxScaled, 4)}{' '}
+              <p className="mt-1 font-mono text-xs font-bold text-[#0f766e]">
+                {formatFxRate(result.shocked.breakevenFxScaled, 2)}{' '}
                 {country.currencyCode}
               </p>
             </div>
@@ -185,7 +185,7 @@ export function BankerMemoModal({
 
           {/* 3-Column Comparison Table */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wide text-[#2273c3]">
+            <h3 className="text-sm font-bold uppercase tracking-wide text-[#0f766e]">
               1. Covenant Stress Comparison
             </h3>
             <div className="mt-2 overflow-hidden rounded-lg border border-[#d3d9de]">
@@ -322,8 +322,8 @@ export function BankerMemoModal({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[#d3d9de] bg-[#ecf3fa] p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#2273c3]">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-900">
                 3. Executive Note
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#151f28]">
