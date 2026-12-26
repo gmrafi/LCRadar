@@ -1,9 +1,10 @@
 import type { CountryBaseline, CountryCode } from '../lib/types';
 
 /**
- * Curated institutional baseline macro profiles for emerging-market import corridors.
+ * Curated institutional baseline profiles for 7 diverse Indo-Pacific & Gulf trade hubs.
+ * Covers South Asia, ASEAN, East Asia, and a USD-pegged transshipment benchmark.
  * All rates use fixed-point BigInt scaling to avoid IEEE-754 float drift.
- * Note: Representative baseline figures for simulation benchmarking (clearly timestamped).
+ * Representative Q4 2026 benchmark values for simulation (not live bank quotes).
  */
 export const COUNTRY_BASELINES: Record<CountryCode, CountryBaseline> = {
   BD: {
@@ -16,72 +17,85 @@ export const COUNTRY_BASELINES: Record<CountryCode, CountryBaseline> = {
     customsDutyBps: 2500n, // 25.00%
     fxVolatilityBand: 'Medium–High (8%–14%)',
     primaryCorridor: 'Chattogram Port — East Asia / Suez',
-    macroNote: 'RMG raw materials and capital goods rely heavily on 90–120 day USD sight/UPAS LCs.',
+    macroNote: 'RMG and industrial importers rely on 90–120 day USD sight/UPAS LCs with compounding duty exposure.',
     baselineDate: 'Q4 2026 Benchmark',
   },
-  EG: {
-    code: 'EG',
-    name: 'Egypt',
-    currencyCode: 'EGP',
-    currencySymbol: 'E£',
-    baseFxScaled: 495_000n, // 49.5000 EGP/USD
-    baseBorrowingRateBps: 2400n, // 24.00%
-    customsDutyBps: 1800n, // 18.00%
-    fxVolatilityBand: 'High (12%–22%)',
-    primaryCorridor: 'Alexandria / Port Said — Red Sea & Med',
-    macroNote: 'Grain and food importers face elevated local borrowing costs and Red Sea freight surcharges.',
+  IN: {
+    code: 'IN',
+    name: 'India',
+    currencyCode: 'INR',
+    currencySymbol: '₹',
+    baseFxScaled: 845_000n, // 84.5000 INR/USD
+    baseBorrowingRateBps: 980n, // 9.80%
+    customsDutyBps: 1800n, // 18.00% (composite BCD + IGST benchmark)
+    fxVolatilityBand: 'Low–Medium (3%–6%)',
+    primaryCorridor: 'Nhava Sheva / Mundra — Gulf & East Asia',
+    macroNote: 'Mid-market pharma, API, and engineering importers balance Buyer’s Credit rates against GST/duty timing.',
     baselineDate: 'Q4 2026 Benchmark',
   },
-  LK: {
-    code: 'LK',
-    name: 'Sri Lanka',
-    currencyCode: 'LKR',
-    currencySymbol: 'Rs ',
-    baseFxScaled: 2_980_000n, // 298.0000 LKR/USD
-    baseBorrowingRateBps: 1150n, // 11.50%
-    customsDutyBps: 2000n, // 20.00%
-    fxVolatilityBand: 'Medium (6%–12%)',
-    primaryCorridor: 'Colombo Port — India / Singapore',
-    macroNote: 'Pharmaceutical and essential food importers carry tight margins on 90-day USD credit.',
+  SG: {
+    code: 'SG',
+    name: 'Singapore',
+    currencyCode: 'SGD',
+    currencySymbol: 'S$',
+    baseFxScaled: 13_400n, // 1.3400 SGD/USD
+    baseBorrowingRateBps: 460n, // 4.60%
+    customsDutyBps: 900n, // 9.00% (GST benchmark on imports)
+    fxVolatilityBand: 'Low (2%–4%)',
+    primaryCorridor: 'Port of Singapore — Global Transshipment Hub',
+    macroNote: 'Regional trade-finance benchmark: low funding costs and tight FX band make freight shocks the primary driver.',
     baselineDate: 'Q4 2026 Benchmark',
   },
-  KE: {
-    code: 'KE',
-    name: 'Kenya',
-    currencyCode: 'KES',
-    currencySymbol: 'KSh ',
-    baseFxScaled: 1_295_000n, // 129.5000 KES/USD
-    baseBorrowingRateBps: 1550n, // 15.50%
-    customsDutyBps: 2200n, // 22.00%
-    fxVolatilityBand: 'Medium (7%–13%)',
-    primaryCorridor: 'Mombasa Port — Gulf / Asia',
-    macroNote: 'Agri-input importers experience seasonal revenue lag against fixed USD LC maturities.',
+  VN: {
+    code: 'VN',
+    name: 'Vietnam',
+    currencyCode: 'VND',
+    currencySymbol: '₫',
+    baseFxScaled: 254_000_000n, // 25,400.0000 VND/USD
+    baseBorrowingRateBps: 820n, // 8.20%
+    customsDutyBps: 1000n, // 10.00%
+    fxVolatilityBand: 'Low–Medium (3%–6%)',
+    primaryCorridor: 'Cat Lai (HCMC) — Intra-Asia Supply Chain',
+    macroNote: 'High-growth electronics and manufacturing SMEs import USD-priced subassemblies with tight working-capital turns.',
     baselineDate: 'Q4 2026 Benchmark',
   },
-  PK: {
-    code: 'PK',
-    name: 'Pakistan',
-    currencyCode: 'PKR',
-    currencySymbol: 'PKR ',
-    baseFxScaled: 2_785_000n, // 278.5000 PKR/USD
-    baseBorrowingRateBps: 1750n, // 17.50%
-    customsDutyBps: 2600n, // 26.00%
-    fxVolatilityBand: 'High (10%–18%)',
-    primaryCorridor: 'Karachi / Port Qasim — Gulf & China',
-    macroNote: 'Industrial chemical and machinery SMEs face compounding duty/VAT exposure on CIF spikes.',
+  TH: {
+    code: 'TH',
+    name: 'Thailand',
+    currencyCode: 'THB',
+    currencySymbol: '฿',
+    baseFxScaled: 342_000n, // 34.2000 THB/USD
+    baseBorrowingRateBps: 650n, // 6.50%
+    customsDutyBps: 1200n, // 12.00%
+    fxVolatilityBand: 'Medium (4%–8%)',
+    primaryCorridor: 'Laem Chabang — Pacific & ASEAN',
+    macroNote: 'Automotive parts and agri-industrial importers manage moderate FX swings across 90-day USD trade cycles.',
     baselineDate: 'Q4 2026 Benchmark',
   },
-  NG: {
-    code: 'NG',
-    name: 'Nigeria',
-    currencyCode: 'NGN',
-    currencySymbol: '₦',
-    baseFxScaled: 16_000_000n, // 1,600.0000 NGN/USD
-    baseBorrowingRateBps: 2800n, // 28.00%
-    customsDutyBps: 2400n, // 24.00%
-    fxVolatilityBand: 'Very High (15%–28%)',
-    primaryCorridor: 'Apapa / Tin Can Island — Europe & Asia',
-    macroNote: 'High policy rates and rapid FX repricing compress SME working-capital buffers sharply.',
+  KR: {
+    code: 'KR',
+    name: 'South Korea',
+    currencyCode: 'KRW',
+    currencySymbol: '₩',
+    baseFxScaled: 13_800_000n, // 1,380.0000 KRW/USD
+    baseBorrowingRateBps: 510n, // 5.10%
+    customsDutyBps: 1000n, // 10.00%
+    fxVolatilityBand: 'Medium (5%–9%)',
+    primaryCorridor: 'Busan Port — Trans-Pacific & Asia',
+    macroNote: 'Industrial component buyers operate on razor-thin margins sensitive to KRW moves and ocean freight spikes.',
+    baselineDate: 'Q4 2026 Benchmark',
+  },
+  AE: {
+    code: 'AE',
+    name: 'UAE',
+    currencyCode: 'AED',
+    currencySymbol: 'AED ',
+    baseFxScaled: 36_725n, // 3.6725 AED/USD (USD peg)
+    baseBorrowingRateBps: 620n, // 6.20%
+    customsDutyBps: 1000n, // 10.00% (duty + VAT benchmark)
+    fxVolatilityBand: 'Pegged (<0.5%)',
+    primaryCorridor: 'Jebel Ali Port — Red Sea / Europe / Asia',
+    macroNote: 'USD-pegged transshipment hub: minimal FX risk isolates pure maritime freight and borrowing-rate stress.',
     baselineDate: 'Q4 2026 Benchmark',
   },
 };

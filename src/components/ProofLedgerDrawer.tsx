@@ -52,7 +52,7 @@ export function ProofLedgerDrawer({
           <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
             Every figure below is computed deterministically in exact integer
             minor units (half-away-from-zero rounding). No LLM performs
-            arithmetic in CorridorCash.
+            arithmetic in LCRadar.
           </p>
 
           <div className="space-y-3">

@@ -35,7 +35,7 @@ export function BankerMemoModal({
   if (!open) return null;
 
   const memoText = [
-    'CORRIDORCASH — PROACTIVE COVENANT PRE-EMPTION MEMO',
+    'LCRADAR — PROACTIVE COVENANT PRE-EMPTION MEMO',
     `Corridor: ${country.name} (${country.currencyCode}) · ${preset.title}`,
     `LC Benchmark: $${formatScaled(preset.fobUsdCents + preset.baseFreightUsdCents, 2)} USD · Tenor ${result.mitigated.financingDays} days`,
     '',

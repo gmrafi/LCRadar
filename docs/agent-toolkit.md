@@ -1,6 +1,6 @@
 # AWS Agent Toolkit Usage Log
 
-This file records the exact, honest record of installing and using the **AWS Agent Toolkit** skills for **CorridorCash** (Amplify Your Ideas Competition — `#commercial-potential`).
+This file records the exact, honest record of installing and using the **AWS Agent Toolkit** skills for **LCRadar** (Amplify Your Ideas Competition — `#commercial-potential`).
 
 ## Environment & Installation (2026-12-26)
 

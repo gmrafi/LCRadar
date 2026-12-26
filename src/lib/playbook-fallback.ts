@@ -3,7 +3,7 @@ import type { CfoPlaybook, CountryBaseline, RecoveryLevers, SimulationResult, Sm
 
 /**
  * Deterministic rule-based CFO playbook fallback.
- * Guarantees CorridorCash always returns grounded, verified guidance
+ * Guarantees LCRadar always returns grounded, verified guidance
  * even when Amazon Bedrock is throttled, disabled, or unreachable.
  */
 export function buildDeterministicPlaybook(

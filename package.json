@@ -1,8 +1,8 @@
 {
-  "name": "corridorcash",
+  "name": "lcradar",
   "version": "0.1.0",
   "private": true,
-  "description": "Deterministic LC & FX Shock Simulator for Emerging-Market SME Importers",
+  "description": "LCRadar — Deterministic LC & FX Shock Simulator for Regional Trade Corridors",
   "license": "MIT",
   "type": "module",
   "scripts": {

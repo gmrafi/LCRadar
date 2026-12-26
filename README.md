@@ -1,12 +1,12 @@
-# CorridorCash
+# LCRadar
 
-> Deterministic LC & FX Shock Simulator for Emerging-Market SME Importers
+> Deterministic LC & FX Shock Simulator for Regional Trade Corridors
 
 Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`).
 
 ## The Problem
 
-Small and mid-sized importers in currency-volatile emerging markets (**Bangladesh, Egypt, Sri Lanka, Kenya, Pakistan, Nigeria**) routinely open 90- to 120-day USD Letters of Credit (LCs) without institutional FX hedging desks. When local currency depreciation, maritime freight surges, or domestic policy rate hikes hit before LC maturity, customs duties compound on shocked CIF values, working capital evaporates, and **Debt Service Coverage Ratios (DSCR)** breach bank covenant limits.
+Mid-market importers across Indo-Pacific and Gulf trade hubs (**Bangladesh, India, Singapore, Vietnam, Thailand, South Korea, UAE**) routinely open 90- to 120-day USD Letters of Credit (LCs) without enterprise FX hedging desks. When exchange rates, maritime freight, or local borrowing rates shift before LC maturity, customs duties compound on shocked CIF values, working capital tightens, and **Debt Service Coverage Ratios (DSCR)** breach bank covenant limits.
 
 ## Key Capabilities
 

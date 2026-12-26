@@ -5,7 +5,7 @@ import {
   Binary,
   Check,
   FileText,
-  Landmark,
+  Radar,
   Share2,
   SlidersHorizontal,
   Sparkles,
@@ -127,11 +127,11 @@ export function CorridorCashWorkbench() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f4c5c] text-white">
-              <Landmark className="h-4 w-4" />
+              <Radar className="h-4 w-4" />
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900">
-                CorridorCash
+                LCRadar
               </h1>
               <p className="text-[11px] text-slate-500">
                 Deterministic LC &amp; FX Shock Simulator · Zero Auth Demo
@@ -570,7 +570,7 @@ export function CorridorCashWorkbench() {
 
         <footer className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-500">
           <span>
-            CorridorCash · MIT Open Source · Built for AWS Amplify your Ideas
+            LCRadar · MIT Open Source · Built for AWS Amplify your Ideas
             Competition (#commercial-potential)
           </span>
           <span>

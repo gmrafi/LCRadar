@@ -13,20 +13,22 @@ import type { CountryCode } from '@/lib/types';
 
 const ISO_TO_CORRIDOR: Record<string, CountryCode> = {
   '050': 'BD',
-  '818': 'EG',
-  '144': 'LK',
-  '404': 'KE',
-  '586': 'PK',
-  '566': 'NG',
+  '356': 'IN',
+  '702': 'SG',
+  '704': 'VN',
+  '764': 'TH',
+  '410': 'KR',
+  '784': 'AE',
 };
 
 const CORRIDOR_COORDS: Record<CountryCode, [number, number]> = {
   BD: [90.35, 23.68],
-  EG: [30.8, 26.82],
-  LK: [80.77, 7.87],
-  KE: [37.9, 0.02],
-  PK: [69.34, 30.37],
-  NG: [8.67, 9.08],
+  IN: [78.96, 20.59],
+  SG: [103.82, 1.35],
+  VN: [106.66, 14.05],
+  TH: [100.99, 15.87],
+  KR: [127.76, 35.9],
+  AE: [54.37, 24.45],
 };
 
 interface CountryRiskAtlasProps {
@@ -50,9 +52,9 @@ export function CountryRiskAtlas({
     ) as unknown as FeatureCollection<Geometry>;
 
     const proj = geoNaturalEarth1()
-      .center([50, 14])
-      .scale(405)
-      .translate([320, 185]);
+      .center([93, 19])
+      .scale(430)
+      .translate([320, 175]);
     const path = geoPath().projection(proj);
     return { features: countries.features, pathGenerator: path, projection: proj };
   }, []);
