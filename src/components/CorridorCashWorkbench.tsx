@@ -378,10 +378,12 @@ export function CorridorCashWorkbench() {
             {lang === 'bn' ? 'করিডর ও শক' : 'Corridor & Shocks'}
           </button>
 
-          <ChevronRight
-            className="hidden h-4 w-4 shrink-0 text-[#9aa5b1] md:block"
+          <span
+            className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d3d9de] bg-[#ebf4f0] text-[#1f7a5c] md:flex"
             aria-hidden="true"
-          />
+          >
+            <ChevronRight className="h-4 w-4 animate-pulse" />
+          </span>
 
           <button
             role="tab"
@@ -409,10 +411,12 @@ export function CorridorCashWorkbench() {
             {lang === 'bn' ? 'ক্যাশ ফ্লো ও ফ্রন্টিয়ার' : 'Cash Flow & Frontier'}
           </button>
 
-          <ChevronRight
-            className="hidden h-4 w-4 shrink-0 text-[#9aa5b1] md:block"
+          <span
+            className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d3d9de] bg-[#ecf3fa] text-[#2273c3] md:flex"
             aria-hidden="true"
-          />
+          >
+            <ChevronRight className="h-4 w-4 animate-pulse" />
+          </span>
 
           <button
             role="tab"

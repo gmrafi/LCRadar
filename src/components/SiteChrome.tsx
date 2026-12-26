@@ -144,19 +144,30 @@ export function SiteHeader({
       </header>
 
       {tickerItems && tickerItems.length > 0 && (
-        <div className="border-b border-[#d3d9de] bg-[#151f28] text-white">
-          <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 overflow-x-auto px-4 py-1 text-[11px] sm:px-6 lg:px-8">
-            <div className="flex shrink-0 items-center gap-1.5 font-semibold uppercase tracking-wider text-[#a8cbeb]">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-              {tickerAsOf ? `ECB ${tickerAsOf}` : 'USD FX'}
+        <div className="ticker-wrapper border-b border-[#d3d9de] bg-[#151f28] text-white">
+          <div className="mx-auto flex max-w-[1280px] items-center gap-3 overflow-hidden px-4 py-1.5 text-[11px] sm:px-6 lg:px-8">
+            <div className="flex shrink-0 items-center gap-1.5 border-r border-slate-700 pr-3 font-semibold uppercase tracking-wider text-[#a8cbeb]">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#34d399]" />
+              {tickerAsOf ? `LIVE · ${tickerAsOf}` : 'USD FX'}
             </div>
-            <div className="flex items-center gap-4 font-mono tabular-nums">
-              {tickerItems.map((item) => (
-                <span key={item.code} className="flex shrink-0 items-center gap-1">
-                  <span className="text-slate-300">{item.code}</span>
-                  <span className="font-bold text-white">{item.rate}</span>
-                </span>
-              ))}
+            <div className="relative flex-1 overflow-hidden">
+              <div className="ticker-track items-center gap-6 font-mono tabular-nums">
+                {[...tickerItems, ...tickerItems].map((item, idx) => (
+                  <span
+                    key={`${item.code}-${idx}`}
+                    className="flex shrink-0 items-center gap-1.5"
+                  >
+                    <span className="text-slate-300">USD/{item.code}</span>
+                    <span className="font-bold text-white">{item.rate}</span>
+                    <span
+                      className={cn(
+                        'h-1.5 w-1.5 rounded-full',
+                        item.isLive ? 'bg-[#34d399]' : 'bg-[#60a5fa]'
+                      )}
+                    />
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
