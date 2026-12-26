@@ -16,11 +16,15 @@ export function buildDeterministicPlaybook(
   const mitigated = result.mitigated;
   const ccy = country.currencySymbol;
 
-  const landedDeltaStr = formatMoneyMinor(result.landedCostDeltaLocalMinor, ccy, true);
-  const breakevenStr = `${formatFxRate(shocked.breakevenFxScaled, 4)} ${country.currencyCode}/USD`;
+  const landedDeltaStr = formatMoneyMinor(result.landedCostDeltaLocalMinor, ccy, false);
+  const breakevenStr = `${formatFxRate(shocked.breakevenFxScaled, 2)} ${country.currencyCode}/USD`;
   const shockedDscrStr = `${formatScaled(shocked.dscrX100, 2)}x`;
   const mitigatedDscrStr = `${formatScaled(mitigated.dscrX100, 2)}x`;
   const thresholdStr = `${formatScaled(preset.covenantThresholdX100, 2)}x`;
+  const dscrChanged = shocked.dscrX100 !== mitigated.dscrX100;
+  const dscrImpact = dscrChanged
+    ? `DSCR: ${shockedDscrStr} -> ${mitigatedDscrStr}`
+    : `Baseline DSCR: ${shockedDscrStr}`;
 
   const headline = result.covenantRecovered
     ? `Mitigation plan restores DSCR from ${shockedDscrStr} (${shocked.covenantStatus}) to ${mitigatedDscrStr} (SAFE).`
@@ -30,7 +34,7 @@ export function buildDeterministicPlaybook(
 
   const requiredPassThroughHint =
     shocked.dscrX100 < preset.covenantThresholdX100
-      ? `Current pass-through lever is ${formatScaled(BigInt(levers.pricePassThroughBps), 2)}%. Evaluate phased 4%–8% wholesale repricing before customs clearance to absorb the ${landedDeltaStr} landed cost delta.`
+      ? `Current pass-through lever is ${formatScaled(BigInt(levers.pricePassThroughBps), 2)}%. Evaluate phased 4% to 8% wholesale repricing before customs clearance to absorb the ${landedDeltaStr} landed cost delta.`
       : `Protect current margin buffer against any depreciation past ${breakevenStr} by locking forward buyer pricing agreements.`;
 
   const cashReserveAction =
@@ -67,7 +71,7 @@ export function buildDeterministicPlaybook(
       {
         title: 'Bank Covenant & Tenor Lever',
         action: tenorAction,
-        metricImpact: `DSCR: ${shockedDscrStr} -> ${mitigatedDscrStr}`,
+        metricImpact: dscrImpact,
       },
     ],
     bankerMemoSummary,

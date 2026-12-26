@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTRY_BASELINES } from '../src/data/country-baselines';
+import { COUNTRY_BASELINES, COUNTRY_LIST } from '../src/data/country-baselines';
 import { CRISIS_SCENARIOS } from '../src/data/crisis-scenarios';
 import { SME_PRESETS } from '../src/data/sme-presets';
+import { formatCorridorCompact, getDisplayDecimals } from '../src/lib/currency';
 import {
   classifyCovenant,
   computeScenarioMetrics,
   divRoundHalfUp,
-  formatScaled,
+  formatFxRate,
   runLcSimulation,
   ZERO_LEVERS,
 } from '../src/lib/finance-engine';
+import { buildDeterministicMt707Bundle } from '../src/lib/mt707-fallback';
 import { buildDeterministicPlaybook } from '../src/lib/playbook-fallback';
 
 const dhakaPreset = SME_PRESETS[0]!;
@@ -96,7 +98,6 @@ describe('Deterministic LC accounting invariants', () => {
       ZERO_LEVERS
     );
 
-    // Within 0.01% of revenue due to 4-decimal FX rounding
     const tolerance = dhakaPreset.baseRevenueLocalMinor / 10_000n;
     const absMargin =
       atBreakeven.grossMarginLocalMinor < 0n
@@ -127,6 +128,113 @@ describe('Deterministic LC accounting invariants', () => {
     ).toBe(true);
     expect(result.shocked.dscrX100 < result.baseline.dscrX100).toBe(true);
   });
+
+  it('prices Field :39A: +10% credit tolerance surge cleanly into CIF and landed cost', () => {
+    const noTol = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 500,
+      freightSurgeBps: 0,
+      localRateShiftBps: 0,
+      lcTenorDays: 90,
+      toleranceBps: 0,
+    });
+    const withTol = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 500,
+      freightSurgeBps: 0,
+      localRateShiftBps: 0,
+      lcTenorDays: 90,
+      toleranceBps: 1000,
+    });
+
+    expect(withTol.shocked.cifUsdCents > noTol.shocked.cifUsdCents).toBe(true);
+    expect(withTol.shocked.dscrX100 < noTol.shocked.dscrX100).toBe(true);
+  });
+
+  it('adds hidden :47A: discrepancy and demurrage clause fees strictly in USD cents', () => {
+    const base = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 0,
+      freightSurgeBps: 0,
+      localRateShiftBps: 0,
+      lcTenorDays: 90,
+      clauseFeeUsdCents: 0,
+    });
+    const withFees = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 0,
+      freightSurgeBps: 0,
+      localRateShiftBps: 0,
+      lcTenorDays: 90,
+      clauseFeeUsdCents: 105_000, // $1,050.00 hidden fees
+    });
+
+    expect(withFees.shocked.cifUsdCents - base.shocked.cifUsdCents).toBe(105_000n);
+  });
+
+  it('enforces exact waterfall conservation: openingCash + sum(deltas) === closingCash', () => {
+    const res = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 1200,
+      freightSurgeBps: 3000,
+      localRateShiftBps: 150,
+      lcTenorDays: 90,
+    });
+    const sumDeltas = res.shocked.waterfall.reduce(
+      (sum, pt) => sum + pt.cashDeltaLocalMinor,
+      0n
+    );
+    const closing = res.shocked.waterfall[res.shocked.waterfall.length - 1]!.cumulativeCashLocalMinor;
+    expect(dhakaPreset.startingCashLocalMinor + sumDeltas).toBe(closing);
+  });
+
+  it('handles extreme shocks (FX +50%, Freight +200%) without overflow or NaN', () => {
+    const res = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 5000,
+      freightSurgeBps: 20000,
+      localRateShiftBps: 600,
+      lcTenorDays: 180,
+    });
+    expect(res.shocked.totalLandedCostLocalMinor > 0n).toBe(true);
+    expect(res.shocked.covenantStatus).toBe('BREACH');
+    expect(res.shocked.cashRunwayDays).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('All 9 global trade hubs & 0-decimal vs 2-decimal invariants', () => {
+  it('distinguishes 0-decimal currencies (JPY, KRW, VND) from 2-decimal currencies', () => {
+    expect(getDisplayDecimals('JPY')).toBe(0);
+    expect(getDisplayDecimals('KRW')).toBe(0);
+    expect(getDisplayDecimals('VND')).toBe(0);
+    expect(getDisplayDecimals('BDT')).toBe(2);
+    expect(getDisplayDecimals('INR')).toBe(2);
+    expect(getDisplayDecimals('SGD')).toBe(2);
+    expect(getDisplayDecimals('THB')).toBe(2);
+    expect(getDisplayDecimals('AED')).toBe(2);
+    expect(getDisplayDecimals('EUR')).toBe(2);
+  });
+
+  it('formats compact amounts cleanly for 0-decimal and 2-decimal hubs', () => {
+    expect(formatCorridorCompact(2_540_000n, '₫', 'VND')).toBe('₫25K');
+    expect(formatCorridorCompact(1_250_000n, '৳', 'BDT')).toBe('৳12.5K');
+    expect(formatCorridorCompact(-60_800_000n, '৳', 'BDT')).toBe('-৳608.0K');
+  });
+
+  it.each(COUNTRY_LIST.map((c) => c.code))(
+    'preserves exact BigInt landed-cost identity for hub %s',
+    (code) => {
+      const country = COUNTRY_BASELINES[code];
+      const res = runLcSimulation(country, dhakaPreset, {
+        fxDepreciationBps: 800,
+        freightSurgeBps: 2000,
+        localRateShiftBps: 100,
+        lcTenorDays: 90,
+      });
+      expect(res.shocked.totalLandedCostLocalMinor).toBe(
+        res.shocked.cifLocalMinor +
+          res.shocked.customsDutyLocalMinor +
+          res.shocked.lcFinancingCostLocalMinor +
+          dhakaPreset.portHandlingLocalMinor
+      );
+      expect(res.shocked.breakevenFxScaled > 0n).toBe(true);
+      expect(formatFxRate(res.shocked.effectiveFxScaled, 2)).not.toContain('NaN');
+    }
+  );
 });
 
 describe('Recovery solver, frontier matrix & fallback playbook', () => {
@@ -139,8 +247,8 @@ describe('Recovery solver, frontier matrix & fallback playbook', () => {
     };
 
     const result = runLcSimulation(bd, dhakaPreset, severeShock, {
-      pricePassThroughBps: 1200, // +12% phased domestic repricing
-      cashBufferInjectionLocalMinor: 300_000_000n, // +৳3.0M liquidity buffer
+      pricePassThroughBps: 1200,
+      cashBufferInjectionLocalMinor: 300_000_000n,
       tenorExtensionDays: 0,
     });
 
@@ -172,7 +280,7 @@ describe('Recovery solver, frontier matrix & fallback playbook', () => {
     }
   });
 
-  it('produces grounded deterministic fallback playbook with 3 bullets', () => {
+  it('produces grounded deterministic fallback playbook with 2-decimal Breakeven FX', () => {
     const levers = {
       pricePassThroughBps: 600,
       cashBufferInjectionLocalMinor: 100_000_000n,
@@ -195,8 +303,49 @@ describe('Recovery solver, frontier matrix & fallback playbook', () => {
     expect(playbook.bullets.length).toBe(3);
     expect(playbook.bankerMemoSummary).toContain('Dhaka Textile Importer');
     expect(playbook.bankerMemoSummary).toContain(
-      formatScaled(result.shocked.breakevenFxScaled, 4)
+      formatFxRate(result.shocked.breakevenFxScaled, 2)
     );
+  });
+
+  it('omits redundant DSCR arrow when no recovery levers are active', () => {
+    const result = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 500,
+      freightSurgeBps: 1000,
+      localRateShiftBps: 0,
+      lcTenorDays: 90,
+    });
+    const playbook = buildDeterministicPlaybook(bd, dhakaPreset, result, ZERO_LEVERS);
+    expect(playbook.bullets[2]!.metricImpact).toContain('Baseline DSCR:');
+    expect(playbook.bullets[2]!.metricImpact).not.toContain('->');
+  });
+
+  it('builds valid bank-ready SWIFT MT707 draft in English and Bengali', () => {
+    const result = runLcSimulation(bd, dhakaPreset, {
+      fxDepreciationBps: 1200,
+      freightSurgeBps: 3000,
+      localRateShiftBps: 150,
+      lcTenorDays: 90,
+    });
+    const en = buildDeterministicMt707Bundle({
+      country: bd,
+      preset: dhakaPreset,
+      result,
+      levers: ZERO_LEVERS,
+      lang: 'en',
+      lcReference: 'LCBD2027-88412',
+    });
+    const bn = buildDeterministicMt707Bundle({
+      country: bd,
+      preset: dhakaPreset,
+      result,
+      levers: ZERO_LEVERS,
+      lang: 'bn',
+      lcReference: 'LCBD2027-88412',
+    });
+    expect(en.mt707Draft).toContain(':21:LCBD2027-88412');
+    expect(en.mt707Draft).toContain(':42C:UPAS');
+    expect(en.mt707Draft).toContain(':79:');
+    expect(bn.headline).toContain('DSCR');
   });
 
   it('runs cleanly for all 4 SME presets without NaN or exceptions', () => {
