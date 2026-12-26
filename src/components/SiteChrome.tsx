@@ -2,18 +2,25 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Globe } from 'lucide-react';
 import { LCRadarLogo } from './LCRadarLogo';
+import { useLanguage } from './LanguageProvider';
 import { cn } from '@/lib/utils';
 import { COUNTRY_LIST } from '@/data/country-baselines';
+import {
+  SUPPORTED_LANGUAGES,
+  type TranslationKey,
+  type UiLang,
+} from '@/lib/i18n';
 import type { CountryCode } from '@/lib/types';
 
-export type UiLang = 'en' | 'bn';
+export type { UiLang };
 
-const NAV_ITEMS = [
-  { href: '/', en: 'Simulator', bn: 'সিমুলেটর' },
-  { href: '/portfolio', en: 'Portfolio', bn: 'পোর্টফোলিও' },
-  { href: '/corridors', en: 'Corridors', bn: 'করিডর' },
-  { href: '/methodology', en: 'Methodology', bn: 'পদ্ধতি' },
+const NAV_ITEMS: Array<{ href: string; key: TranslationKey }> = [
+  { href: '/', key: 'navSimulator' },
+  { href: '/portfolio', key: 'navPortfolio' },
+  { href: '/corridors', key: 'navCorridors' },
+  { href: '/methodology', key: 'navMethodology' },
 ];
 
 interface TickerItem {
@@ -38,10 +45,17 @@ export function SiteHeader({
   tickerAsOf,
   selectedCountry,
   onSelectCountry,
-  lang = 'en',
+  lang: langProp,
   onChangeLang,
 }: SiteHeaderProps) {
   const pathname = usePathname();
+  const ctx = useLanguage();
+  const activeLang = langProp ?? ctx.lang;
+
+  const handleLangChange = (next: UiLang) => {
+    ctx.setLang(next);
+    if (onChangeLang) onChangeLang(next);
+  };
 
   return (
     <>
@@ -55,7 +69,7 @@ export function SiteHeader({
                   LC<span className="text-[#0f766e]">Radar</span>
                 </span>
                 <span className="mt-0.5 hidden text-[9px] font-semibold uppercase tracking-[0.09em] text-slate-500 sm:block">
-                  Trade Risk
+                  {ctx.t('brandTagline')}
                 </span>
               </div>
             </Link>
@@ -80,7 +94,7 @@ export function SiteHeader({
                         : 'text-slate-500 hover:text-slate-900'
                     )}
                   >
-                    {lang === 'bn' ? item.bn : item.en}
+                    {ctx.t(item.key)}
                     {active && (
                       <span className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#0f766e]" />
                     )}
@@ -106,38 +120,24 @@ export function SiteHeader({
               </select>
             )}
 
-            {onChangeLang && (
-              <div
-                className="hidden items-center overflow-hidden rounded-md border border-slate-200 text-[11px] font-bold sm:inline-flex"
-                role="group"
-                aria-label="Language switch"
+            <div
+              className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-800 focus-within:border-[#0f766e]"
+              title={ctx.t('langMenuTitle')}
+            >
+              <Globe className="h-3.5 w-3.5 shrink-0 text-[#0f766e]" />
+              <select
+                aria-label="Select language"
+                value={activeLang}
+                onChange={(e) => handleLangChange(e.target.value as UiLang)}
+                className="cursor-pointer bg-transparent text-xs font-bold text-slate-900 focus:outline-none"
               >
-                <button
-                  type="button"
-                  onClick={() => onChangeLang('en')}
-                  className={cn(
-                    'h-9 cursor-pointer px-2.5 transition-colors',
-                    lang === 'en'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white text-slate-600 hover:text-slate-900'
-                  )}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeLang('bn')}
-                  className={cn(
-                    'h-9 cursor-pointer px-2.5 transition-colors',
-                    lang === 'bn'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white text-slate-600 hover:text-slate-900'
-                  )}
-                >
-                  বাংলা
-                </button>
-              </div>
-            )}
+                {SUPPORTED_LANGUAGES.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.nativeLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {rightSlot}
           </div>
@@ -196,7 +196,7 @@ export function SiteHeader({
                   : 'text-slate-600 hover:bg-slate-100'
               )}
             >
-              {lang === 'bn' ? item.bn : item.en}
+              {ctx.t(item.key)}
             </Link>
           );
         })}
@@ -206,6 +206,7 @@ export function SiteHeader({
 }
 
 export function SiteFooter() {
+  const { t } = useLanguage();
   return (
     <footer className="no-print mt-10 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -218,19 +219,19 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-2.5 max-w-sm text-xs leading-relaxed text-slate-600">
-              Deterministic Letter of Credit, FX, and freight stress-testing platform with AWS Amplify Gen 3 Managed PostgreSQL 17 RLS and Amazon Bedrock Nova.
+              {t('footerSummary')}
             </p>
           </div>
 
           <div className="md:col-span-3">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
-              Platform
+              {t('footerPlatform')}
             </p>
             <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="font-medium hover:text-[#0f766e]">
-                    {item.en}
+                    {t(item.key)}
                   </Link>
                 </li>
               ))}
@@ -239,7 +240,7 @@ export function SiteFooter() {
                   href="/deal-room/demo-dhaka-textile-upas"
                   className="font-medium hover:text-[#0f766e]"
                 >
-                  Banker Deal Room (RLS Demo)
+                  {t('footerRlsLink')}
                 </Link>
               </li>
             </ul>
@@ -247,21 +248,21 @@ export function SiteFooter() {
 
           <div className="md:col-span-4">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
-              Repository &amp; Stack
+              {t('footerRepoStack')}
             </p>
             <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
               <li>
                 <span className="font-medium text-slate-900">License:</span> MIT Open Source
               </li>
               <li>
-                <span className="font-medium text-slate-900">FX Feed:</span>{' '}
+                <span className="font-medium text-slate-900">Macro &amp; FX:</span>{' '}
                 <a
                   href="https://www.frankfurter.app/"
                   target="_blank"
                   rel="noreferrer"
                   className="text-[#0f766e] hover:underline"
                 >
-                  Frankfurter ECB API
+                  OpenER, ECB &amp; World Bank
                 </a>
               </li>
               <li>
@@ -276,7 +277,8 @@ export function SiteFooter() {
                   className="text-[#0f766e] hover:underline"
                 >
                   github.com/gmrafi/LCRadar
-                </a>
+                </a>{' '}
+                <span className="text-[10px] text-slate-400">(MIT)</span>
               </li>
             </ul>
           </div>

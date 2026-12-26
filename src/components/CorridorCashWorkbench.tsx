@@ -20,15 +20,21 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Wand2,
   Wrench,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
-import { COUNTRY_BASELINES } from '@/data/country-baselines';
+import { CHOKEPOINT_PRESETS, COUNTRY_BASELINES, COUNTRY_LIST } from '@/data/country-baselines';
 import { CRISIS_SCENARIOS } from '@/data/crisis-scenarios';
-import { SME_PRESETS } from '@/data/sme-presets';
+import {
+  ALL_HUB_PRESETS,
+  resolvePresetForCountry,
+  SME_PRESETS,
+} from '@/data/sme-presets';
+import { solveOptimalCovenantRecovery } from '@/lib/auto-solver';
 import {
   formatFxRate,
   formatMoneyMinor,
@@ -40,18 +46,26 @@ import { buildDeterministicMt707Bundle, type SwiftMt707Bundle } from '@/lib/mt70
 import type { HallucinationAudit } from '@/lib/numeric-guardrail';
 import { buildDeterministicPlaybook } from '@/lib/playbook-fallback';
 import type {
+  ChokepointId,
   CountryCode,
+  GlobalIntelPayload,
   LcTenorDays,
   RecoveryLevers,
   ShockParameters,
 } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { BankerMemoModal } from './BankerMemoModal';
+import { ChokepointComparison } from './ChokepointComparison';
 import { CountryRiskAtlas } from './CountryRiskAtlas';
 import { MetricsPanel } from './MetricsPanel';
 import { Mt700ScannerDrawer } from './Mt700ScannerDrawer';
 import { ProofLedgerDrawer } from './ProofLedgerDrawer';
-import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
+import {
+  CompoundShockAnatomyBar,
+  SignatureProofTiles,
+} from './ShockAnatomyAndProofStrip';
+import { useLanguage } from './LanguageProvider';
+import { SiteFooter, SiteHeader } from './SiteChrome';
 import { WaterfallAndFrontier } from './WaterfallAndFrontier';
 
 const TENOR_OPTIONS: LcTenorDays[] = [60, 90, 120, 180];
@@ -95,7 +109,7 @@ interface AiBriefResponse {
 
 export function CorridorCashWorkbench() {
   const router = useRouter();
-  const [lang, setLang] = useState<UiLang>('en');
+  const { lang, setLang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('simulate');
   const [briefTab, setBriefTab] = useState<BriefSubTab>('cfo');
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
@@ -123,7 +137,9 @@ export function CorridorCashWorkbench() {
   const [copiedMt707, setCopiedMt707] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [customBufferInput, setCustomBufferInput] = useState('');
-  const [liveFx, setLiveFx] = useState<LiveFxPayload | null>(null);
+  const [chokepoint, setChokepoint] = useState<ChokepointId>('normal');
+  const [autoSolveNote, setAutoSolveNote] = useState<string | null>(null);
+  const [globalIntel, setGlobalIntel] = useState<GlobalIntelPayload | null>(null);
 
   const [aiBrief, setAiBrief] = useState<AiBriefResponse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -142,8 +158,10 @@ export function CorridorCashWorkbench() {
     const bufParam = params.get('buf');
     const extParam = params.get('ext');
 
-    if (presetParam && SME_PRESETS.some((p) => p.id === presetParam)) {
+    if (presetParam && ALL_HUB_PRESETS.some((p) => p.id === presetParam)) {
       setSelectedPresetId(presetParam);
+    } else if (ccParam && ccParam in COUNTRY_BASELINES) {
+      setSelectedPresetId(resolvePresetForCountry(ccParam).id);
     }
     if (ccParam && ccParam in COUNTRY_BASELINES) {
       setSelectedCountry(ccParam);
@@ -189,11 +207,11 @@ export function CorridorCashWorkbench() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/fx-rates')
+    fetch('/api/global-intel')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: LiveFxPayload | null) => {
-        if (active && data?.rates) {
-          setLiveFx(data);
+      .then((data: GlobalIntelPayload | null) => {
+        if (active && data?.fxRates) {
+          setGlobalIntel(data);
         }
       })
       .catch(() => {
@@ -204,8 +222,7 @@ export function CorridorCashWorkbench() {
     };
   }, []);
 
-  const preset =
-    SME_PRESETS.find((p) => p.id === selectedPresetId) ?? SME_PRESETS[0]!;
+  const preset = resolvePresetForCountry(selectedCountry, selectedPresetId);
   const country = COUNTRY_BASELINES[selectedCountry];
 
   const hasLevers =
@@ -297,23 +314,20 @@ export function CorridorCashWorkbench() {
 
   function handleSelectCountry(code: CountryCode) {
     setSelectedCountry(code);
+    setScannedBadge(null);
     setAiBrief(null);
-    const matchingPreset = SME_PRESETS.find((p) => p.countryCode === code);
-    if (matchingPreset) {
-      setSelectedPresetId(matchingPreset.id);
-      setShock((prev) => ({
-        ...prev,
-        lcTenorDays: matchingPreset.defaultTenorDays,
-      }));
-    }
+    const matchingPreset = resolvePresetForCountry(code);
+    setSelectedPresetId(matchingPreset.id);
+    setShock((prev) => ({
+      ...prev,
+      lcTenorDays: matchingPreset.defaultTenorDays,
+    }));
   }
 
   function handleApplyExtracted(draft: ParsedLcDraft, cacheHit: boolean) {
     setSelectedCountry(draft.corridorCode);
-    const matchingPreset = SME_PRESETS.find((p) => p.countryCode === draft.corridorCode);
-    if (matchingPreset) {
-      setSelectedPresetId(matchingPreset.id);
-    }
+    const matchingPreset = resolvePresetForCountry(draft.corridorCode);
+    setSelectedPresetId(matchingPreset.id);
     const clauseFeeUsdCents = draft.clauses.reduce(
       (sum, c) => sum + c.fixedFeeUsdCents,
       0
@@ -398,8 +412,32 @@ export function CorridorCashWorkbench() {
   }
 
   const activeMetrics = hasLevers ? result.mitigated : result.shocked;
-  const activeLiveRate = liveFx?.rates[selectedCountry];
   const activeBundle = aiBrief?.bundle ?? fallbackMt707Bundle;
+
+  function handleSelectChokepoint(id: ChokepointId) {
+    setChokepoint(id);
+    setAutoSolveNote(null);
+    setAiBrief(null);
+    const meta = CHOKEPOINT_PRESETS.find((c) => c.id === id);
+    if (!meta) return;
+    setShock((prev) => ({
+      ...prev,
+      fxDepreciationBps: meta.fxDepreciationBps,
+      freightSurgeBps: meta.freightSurgeBps,
+      localRateShiftBps: meta.rateShiftBps,
+    }));
+  }
+
+  function handleAutoSolve() {
+    const rec = solveOptimalCovenantRecovery(country, preset, shock);
+    setLevers(rec.levers);
+    setAiBrief(null);
+    setAutoSolveNote(
+      rec.foundFeasible
+        ? `Auto-Solved -> ${formatScaled(rec.achievedDscrX100, 2)}x SAFE (${rec.summary})`
+        : `Best feasible -> ${formatScaled(rec.achievedDscrX100, 2)}x (${rec.summary})`
+    );
+  }
 
   const matchedCrisis = CRISIS_SCENARIOS.find(
     (sc) =>
@@ -409,23 +447,20 @@ export function CorridorCashWorkbench() {
   );
 
   const tickerItems = useMemo(() => {
-    const order: CountryCode[] = ['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE'];
-    return order.map((code) => {
-      const c = COUNTRY_BASELINES[code];
-      const live = liveFx?.rates[code];
-      const parsed = live ? Number(live.rate.replace(/,/g, '')) : Number.NaN;
+    return COUNTRY_LIST.map((c) => {
+      const live = globalIntel?.fxRates[c.code];
       return {
         code: c.currencyCode,
-        rate: Number.isFinite(parsed)
-          ? parsed.toLocaleString('en-US', {
+        rate: live
+          ? live.rate.toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })
           : formatFxRate(c.baseFxScaled, 2),
-        isLive: live?.source === 'ecb-live',
+        isLive: live?.source === 'open-er-live' || live?.source === 'ecb-live',
       };
     });
-  }, [liveFx]);
+  }, [globalIntel]);
 
   // Visual DSCR meter position (0.0x to 2.2x clamped)
   const dscrMeterPct = Math.max(
@@ -444,7 +479,9 @@ export function CorridorCashWorkbench() {
           setAiBrief(null);
         }}
         tickerItems={tickerItems}
-        tickerAsOf={liveFx?.source === 'ecb-live' ? liveFx.asOf : null}
+        tickerAsOf={
+          globalIntel?.sources.openErAsOf ?? globalIntel?.sources.ecbAsOf ?? null
+        }
         rightSlot={
           <>
             <Button
@@ -454,9 +491,7 @@ export function CorridorCashWorkbench() {
               className="h-9 px-2.5"
             >
               <FileText className="h-3.5 w-3.5 text-[#0f766e]" />
-              <span className="hidden sm:inline">
-                {lang === 'bn' ? 'রিপোর্ট' : 'Report'}
-              </span>
+              <span className="hidden sm:inline">{t('btnReport')}</span>
             </Button>
             <div className="relative">
               <Button
@@ -467,16 +502,12 @@ export function CorridorCashWorkbench() {
                 {copiedUrl ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">
-                      {lang === 'bn' ? 'কপি' : 'Copied'}
-                    </span>
+                    <span className="hidden sm:inline">{t('btnCopied')}</span>
                   </>
                 ) : (
                   <>
                     <Share2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">
-                      {lang === 'bn' ? 'শেয়ার' : 'Share'}
-                    </span>
+                    <span className="hidden sm:inline">{t('btnShare')}</span>
                   </>
                 )}
               </Button>
@@ -529,12 +560,72 @@ export function CorridorCashWorkbench() {
       />
 
       <main className="no-print mx-auto max-w-7xl space-y-4 px-4 pt-4 sm:px-6 lg:px-8">
+        {/* Compact Plain-English Purpose Banner (Instant Clarity for Finance Users) */}
+        <section className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50/40 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-slate-800">
+            <strong className="font-bold text-[#0f766e]">
+              {t('whatDoesLabel')}
+            </strong>{' '}
+            {t('whatDoesBody')}
+          </p>
+          <span className="shrink-0 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
+            {t('hubsFeedsBadge')}
+          </span>
+        </section>
+
+        {/* Compact Top Guided Wow Moments Bar */}
+        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-900 px-3.5 py-2 text-white">
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="font-mono font-bold uppercase tracking-wider text-emerald-300">
+              {t('tryLive')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-emerald-400 hover:text-emerald-300"
+            >
+              {t('tryScan')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('simulate');
+                handleSelectChokepoint('red-sea');
+              }}
+              className="cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-red-400 hover:text-red-300"
+            >
+              {t('tryRedSea')}
+            </button>
+            <button
+              type="button"
+              onClick={handleAutoSolve}
+              className="cursor-pointer rounded-md border border-emerald-500/60 bg-[#0f766e] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[#0d625c]"
+            >
+              {t('tryAutoFix')}
+            </button>
+            <Link
+              href="/deal-room/demo-dhaka-textile-upas"
+              className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-semibold text-white transition-colors hover:border-emerald-400 hover:text-emerald-300"
+            >
+              {t('tryVault')}
+            </Link>
+          </div>
+          <span className="hidden font-mono text-[10px] text-emerald-300 xl:inline">
+            18 Hubs · OpenER + ECB + World Bank
+          </span>
+        </section>
+
         {/* Compact Top Preset + MT700 Scanner Bar */}
         <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-              {lang === 'bn' ? 'LC ও FX শক সিমুলেটর' : 'LC & FX Shock Simulator'}
+              {t('simulatorHeading')}
             </h1>
+            {!SME_PRESETS.some((p) => p.id === preset.id) && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
+                {t('activeHubBadge')}: {preset.title} ({preset.subtitle})
+              </span>
+            )}
             {scannedBadge && (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
                 <FileScan className="h-3 w-3" />
@@ -569,7 +660,7 @@ export function CorridorCashWorkbench() {
               className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[#0f766e] bg-emerald-50 px-3 py-1 text-xs font-bold text-[#0f766e] transition-colors hover:bg-[#0f766e] hover:text-white"
             >
               <FileScan className="h-3.5 w-3.5" />
-              {lang === 'bn' ? 'MT700 স্ক্যান' : 'Scan MT700 / PDF'}
+              {t('scanMt700')}
             </button>
           </div>
         </section>
@@ -603,7 +694,7 @@ export function CorridorCashWorkbench() {
               1
             </span>
             <Globe2 className="h-4 w-4 text-[#0f766e]" />
-            {lang === 'bn' ? 'করিডর ও শক' : 'Corridor & Shocks'}
+            {t('step1Title')}
           </button>
 
           <span
@@ -636,7 +727,7 @@ export function CorridorCashWorkbench() {
               2
             </span>
             <BarChart3 className="h-4 w-4 text-[#0f766e]" />
-            {lang === 'bn' ? 'ক্যাশ ফ্লো ও ফ্রন্টিয়ার' : 'Cash Flow & Frontier'}
+            {t('step2Title')}
           </button>
 
           <span
@@ -669,18 +760,21 @@ export function CorridorCashWorkbench() {
               3
             </span>
             <Wrench className="h-4 w-4 text-[#0f766e]" />
-            {lang === 'bn' ? 'রিকভারি ও রিপোর্ট' : 'Recovery & Brief'}
+            {t('step3Title')}
           </button>
         </div>
 
         {/* Step 1: Side-by-Side Split Workbench (Controls prioritized above map on mobile) */}
         {activeTab === 'simulate' && (
+          <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="order-2 lg:order-1 lg:col-span-7">
               <CountryRiskAtlas
                 selectedCountry={selectedCountry}
                 onSelectCountry={handleSelectCountry}
-                liveRate={activeLiveRate}
+                chokepoint={chokepoint}
+                onSelectChokepoint={handleSelectChokepoint}
+                globalIntel={globalIntel}
               />
             </div>
 
@@ -864,15 +958,29 @@ export function CorridorCashWorkbench() {
                 </div>
               </div>
 
-              {/* DSCR Covenant Health Gauge */}
+              {/* DSCR Covenant Health Gauge + 1-Click Auto-Solver */}
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold uppercase tracking-wide text-slate-800">
                     Live DSCR Health Meter
                   </span>
-                  <span className="font-mono font-bold text-slate-900 tabular-nums">
-                    {formatScaled(activeMetrics.dscrX100, 2)}x
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {formatScaled(activeMetrics.dscrX100, 2)}x
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAutoSolve}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                        activeMetrics.covenantStatus !== 'SAFE'
+                          ? 'bg-[#0f766e] text-white hover:bg-[#0d625c]'
+                          : 'border border-slate-200 bg-white text-[#0f766e] hover:border-[#0f766e]'
+                      }`}
+                    >
+                      <Wand2 className="h-3 w-3" />
+                      Auto-Fix
+                    </button>
+                  </div>
                 </div>
                 <div className="relative mt-2 flex h-2.5 w-full overflow-hidden rounded-full">
                   <div className="w-[45%] bg-red-600/80" />
@@ -888,6 +996,11 @@ export function CorridorCashWorkbench() {
                   <span>1.0x / 1.25x</span>
                   <span>2.2x+ SAFE</span>
                 </div>
+                {autoSolveNote && (
+                  <p className="mt-2 rounded bg-emerald-50 px-2 py-1 font-mono text-[10px] font-bold text-[#0f766e]">
+                    {autoSolveNote}
+                  </p>
+                )}
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-2">
@@ -905,11 +1018,31 @@ export function CorridorCashWorkbench() {
               </div>
             </Card>
           </div>
+
+          <CompoundShockAnatomyBar
+            country={country}
+            result={result}
+            shock={shock}
+          />
+
+          <SignatureProofTiles
+            shock={shock}
+            onOpenScanner={() => setScannerOpen(true)}
+          />
+          </div>
         )}
 
-        {/* Step 2: Zero-Baseline Waterfall & Interactive 5x5 Frontier */}
+        {/* Step 2: Zero-Baseline Waterfall & Interactive 5x5 Frontier + Chokepoint Comparison */}
         {activeTab === 'cash' && (
           <div className="space-y-4">
+            <ChokepointComparison
+              country={country}
+              preset={preset}
+              shock={shock}
+              levers={levers}
+              activeChokepoint={chokepoint}
+              onSelectChokepoint={handleSelectChokepoint}
+            />
             <WaterfallAndFrontier
               country={country}
               activeMetrics={activeMetrics}

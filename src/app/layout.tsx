@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { LanguageProvider } from '@/components/LanguageProvider';
 import './globals.css';
 
 const inter = Inter({
@@ -15,9 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'LCRadar: LC & FX Risk Simulator',
+  title: 'LCRadar: Global Trade Finance & Zero-Trust LC Command Center',
   description:
-    'Deterministic Letter of Credit, FX, and freight stress-testing platform for regional trade corridors.',
+    'Global Letter of Credit, FX, and maritime disruption simulator across 18 trade hubs with live OpenER/ECB/World Bank data, BigInt precision, and PostgreSQL 17 RLS.',
 };
 
 export default function RootLayout({
@@ -27,7 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+      <body className="min-h-screen font-sans antialiased">
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

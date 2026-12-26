@@ -22,7 +22,7 @@ export function buildDeterministicMt707Bundle(params: {
   preset: SmePreset;
   result: SimulationResult;
   levers: RecoveryLevers;
-  lang: 'en' | 'bn';
+  lang: 'en' | 'bn' | 'hi';
   lcReference: string;
   sealShortHash?: string;
 }): SwiftMt707Bundle {
@@ -88,6 +88,39 @@ export function buildDeterministicMt707Bundle(params: {
         },
       ],
       bankerMemoSummary: `বিষয়: ${preset.title} (${country.currencyCode}) এর জন্য LC কভেন্যান্ট পর্যালোচনা। পোস্ট-শক DSCR ${shockedDscrStr} (${shocked.covenantStatus}), মিটিগেটেড DSCR ${mitigatedDscrStr} (${mitigated.covenantStatus}), ব্রেকইভেন FX ${breakevenStr}।`,
+    };
+  }
+
+  if (lang === 'hi') {
+    const headline = result.covenantRecovered
+      ? `रिकवरी प्लान ने DSCR को ${shockedDscrStr} (${shocked.covenantStatus}) से ${mitigatedDscrStr} (SAFE) पर वापस ला दिया।`
+      : shocked.covenantStatus === 'SAFE'
+        ? `शॉक के बाद भी DSCR ${shockedDscrStr} (SAFE, लक्ष्य ${thresholdStr}); ब्रेकइवन FX ${breakevenStr}।`
+        : `कार्रवाई आवश्यक: शॉक से DSCR ${shockedDscrStr} (${shocked.covenantStatus}) हो गया, लक्ष्य ${thresholdStr}।`;
+
+    return {
+      mt707Draft,
+      headline,
+      bullets: [
+        {
+          title: 'मूल्य पास-थ्रू और मार्जिन सुरक्षा',
+          action: `${landedDeltaStr} अतिरिक्त लागत संभालने के लिए क्रमिक मूल्य समायोजन (वर्तमान लीवर +${passPct}%) की समीक्षा करें और ब्रेकइवन दर ${breakevenStr} से नीचे रहें।`,
+          metricImpact: `ब्रेकइवन FX: ${breakevenStr}`,
+        },
+        {
+          title: 'कस्टम ड्यूटी और कैश बफर',
+          action: `प्रक्षेपित रनवे ${mitigated.cashRunwayDays} दिन बनाम ${mitigated.financingDays}-दिन LC साइकिल। क्लीयरेंस से पहले आवश्यक तरलता अलग रखें।`,
+          metricImpact: `रनवे: ${mitigated.cashRunwayDays} दिन`,
+        },
+        {
+          title: 'SWIFT MT707 रोलओवर अनुरोध',
+          action: `तैयार MT707 संशोधन ड्राफ्ट बैंक को भेजकर +${extDays} दिन UPAS अवधि बढ़ाने का अनुरोध करें (लक्ष्य अवधि ${targetTenor} दिन)।`,
+          metricImpact: dscrChanged
+            ? `DSCR: ${shockedDscrStr} -> ${mitigatedDscrStr}`
+            : `Baseline DSCR: ${shockedDscrStr}`,
+        },
+      ],
+      bankerMemoSummary: `विषय: ${preset.title} (${country.currencyCode}) के लिए LC कॉवेनेंट समीक्षा। पोस्ट-शॉक DSCR ${shockedDscrStr} (${shocked.covenantStatus}), मिटिगेटेड DSCR ${mitigatedDscrStr} (${mitigated.covenantStatus}), ब्रेकइवन FX ${breakevenStr}।`,
     };
   }
 
