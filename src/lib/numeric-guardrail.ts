@@ -64,11 +64,14 @@ function normalizeNumericToken(raw: string): string | null {
  */
 function stripNonMetricTokens(text: string): string {
   return text
+    .replace(/:(?:30|31[CD]|44C):\d{6,8}\b/g, ' ')
     .replace(/:[0-9]{2}[A-Z]?:/g, ' ')
-    .replace(/\b[0-9a-fA-F]{12,64}\b/g, ' ')
-    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
+    .replace(/\bSHA256-[A-Z0-9]+\b/gi, ' ')
+    .replace(/\bAMD-[A-Z0-9-]+\b/gi, ' ')
     .replace(/\bLC[-A-Z0-9]+\b/gi, ' ')
     .replace(/\bREF[-A-Z0-9]+\b/gi, ' ')
+    .replace(/\b[0-9a-fA-F]{12,64}\b/g, ' ')
+    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
     .replace(/\bSWIFT\s+MT\d{3}\b/gi, ' ')
     .replace(/\bField\s+\d{2}[A-Z]?\b/gi, ' ')
     .replace(/\bDay[- ]\d{1,3}\b/gi, ' ');
