@@ -20,16 +20,16 @@ import type { UiLang } from './SiteChrome';
 
 export function StatusBadge({
   status,
-  liquidityGap,
+  liquidityGapDay,
 }: {
   status: CovenantStatus;
-  liquidityGap?: boolean;
+  liquidityGapDay?: number | null;
 }) {
-  if (status === 'SAFE' && liquidityGap) {
+  if (status === 'SAFE' && liquidityGapDay !== null && liquidityGapDay !== undefined) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
-        SAFE · LIQ GAP
+        SAFE DSCR · DAY-{liquidityGapDay} GAP
       </span>
     );
   }
@@ -84,6 +84,12 @@ export function MetricsPanel({
     activeMetrics.customsDutyLocalMinor + activeMetrics.lcFinancingCostLocalMinor;
   const hasLiquidityGap =
     activeMetrics.cashRunwayDays < activeMetrics.financingDays;
+  const firstGapMilestone = activeMetrics.waterfall.find(
+    (pt) => pt.cumulativeCashLocalMinor < 0n
+  );
+  const liquidityGapDay = hasLiquidityGap
+    ? (firstGapMilestone?.day ?? activeMetrics.cashRunwayDays)
+    : null;
 
   return (
     <div className="no-print sticky top-14 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-[2px]">
@@ -137,8 +143,10 @@ export function MetricsPanel({
                 </span>
                 <StatusBadge
                   status={activeMetrics.covenantStatus}
-                  liquidityGap={
-                    activeMetrics.covenantStatus === 'SAFE' && hasLiquidityGap
+                  liquidityGapDay={
+                    activeMetrics.covenantStatus === 'SAFE'
+                      ? liquidityGapDay
+                      : null
                   }
                 />
               </div>

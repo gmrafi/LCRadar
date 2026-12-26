@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #f9fafb;
-  --color-foreground: #151f28;
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
   --color-card: #ffffff;
-  --color-card-foreground: #151f28;
-  --color-primary: #1f7a5c;
+  --color-card-foreground: #0f172a;
+  --color-primary: #0f766e;
   --color-primary-foreground: #ffffff;
-  --color-accent: #2273c3;
+  --color-accent: #0f766e;
   --color-accent-foreground: #ffffff;
-  --color-secondary: #f3f7f5;
-  --color-secondary-foreground: #151f28;
-  --color-muted: #f3f5f6;
-  --color-muted-foreground: #5c6773;
-  --color-border: #d3d9de;
-  --color-input: #e2e6e9;
+  --color-secondary: #f0fdfa;
+  --color-secondary-foreground: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #475569;
+  --color-border: #e2e8f0;
+  --color-input: #cbd5e1;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -25,8 +25,8 @@
 
 html,
 body {
-  background-color: #f9fafb;
-  color: #151f28;
+  background-color: #f8fafc;
+  color: #0f172a;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
 }

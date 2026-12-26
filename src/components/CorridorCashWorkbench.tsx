@@ -121,6 +121,8 @@ export function CorridorCashWorkbench() {
   const [memoOpen, setMemoOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [copiedMt707, setCopiedMt707] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [customBufferInput, setCustomBufferInput] = useState('');
   const [liveFx, setLiveFx] = useState<LiveFxPayload | null>(null);
 
   const [aiBrief, setAiBrief] = useState<AiBriefResponse | null>(null);
@@ -456,27 +458,63 @@ export function CorridorCashWorkbench() {
                 {lang === 'bn' ? 'রিপোর্ট' : 'Report'}
               </span>
             </Button>
-            <Button
-              size="sm"
-              onClick={handleCopyShareLink}
-              className="h-9 bg-[#0f766e] px-2.5 text-white hover:bg-[#0d625c]"
-            >
-              {copiedUrl ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">
-                    {lang === 'bn' ? 'কপি' : 'Copied'}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">
-                    {lang === 'bn' ? 'শেয়ার' : 'Share'}
-                  </span>
-                </>
+            <div className="relative">
+              <Button
+                size="sm"
+                onClick={() => setShareMenuOpen((prev) => !prev)}
+                className="h-9 bg-[#0f766e] px-2.5 text-white hover:bg-[#0d625c]"
+              >
+                {copiedUrl ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      {lang === 'bn' ? 'কপি' : 'Copied'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      {lang === 'bn' ? 'শেয়ার' : 'Share'}
+                    </span>
+                  </>
+                )}
+              </Button>
+              {shareMenuOpen && (
+                <div className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg z-40">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleCopyShareLink();
+                      setShareMenuOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-[#0f766e]" />
+                    Copy Scenario Link
+                  </button>
+                  <Link
+                    href="/deal-room/demo-dhaka-textile-upas"
+                    onClick={() => setShareMenuOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#0f766e]" />
+                    Open Live RLS Deal Room Demo
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShareMenuOpen(false);
+                      handleMintDealRoom();
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-emerald-50"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-[#0f766e]" />
+                    Mint 24h Banker Deal Room
+                  </button>
+                </div>
               )}
-            </Button>
+            </div>
           </>
         }
       />
@@ -1016,7 +1054,32 @@ export function CorridorCashWorkbench() {
                       );
                     })}
                   </div>
-                  <p className="mt-2.5 text-xs text-slate-600">
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min={0}
+                      step={50000}
+                      value={customBufferInput}
+                      onChange={(e) => setCustomBufferInput(e.target.value)}
+                      placeholder={`Custom (${country.currencyCode})`}
+                      className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2 font-mono text-[11px] text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const val = Math.max(0, Math.round(Number(customBufferInput) || 0));
+                        setAiBrief(null);
+                        setLevers((prev) => ({
+                          ...prev,
+                          cashBufferInjectionLocalMinor: BigInt(val) * 100n,
+                        }));
+                      }}
+                      className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#0f766e] hover:border-[#0f766e]"
+                    >
+                      Set
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-600">
                     Ring-fence liquidity before customs duty triggers.
                   </p>
                 </div>
@@ -1136,8 +1199,12 @@ export function CorridorCashWorkbench() {
               </div>
 
               {aiBrief?.notice && (
-                <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  {aiBrief.notice}
+                <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                  {aiBrief.notice.includes('Error 002') || aiBrief.notice.includes('not allowed for this account')
+                    ? lang === 'bn'
+                      ? 'ডিটারমিনিস্টিক MT707 ও CFO ব্রিফ সক্রিয় আছে (লাইভ Bedrock Nova অ্যাক্সেস AWS অ্যাকাউন্ট অনুমোদনের অপেক্ষায়)।'
+                      : 'Deterministic MT707 & CFO engine active (live Bedrock Nova pending AWS account unlock). Zero ungrounded numbers.'
+                    : aiBrief.notice}
                 </p>
               )}
 
@@ -1271,7 +1338,16 @@ export function CorridorCashWorkbench() {
         preset={preset}
         result={result}
         levers={levers}
-        playbook={fallbackPlaybook}
+        playbook={
+          aiBrief
+            ? {
+                ...fallbackPlaybook,
+                headline: aiBrief.bundle.headline,
+                bankerMemoSummary: aiBrief.bundle.bankerMemoSummary,
+              }
+            : fallbackPlaybook
+        }
+        mt707Draft={activeBundle.mt707Draft}
       />
     </div>
   );

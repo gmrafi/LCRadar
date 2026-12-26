@@ -79,7 +79,7 @@ export default function CorridorsPage() {
                     </td>
                     <td className="px-4 py-4 text-xs font-medium text-[#43505c]">
                       <span className="inline-flex items-center gap-1">
-                        <TrendingUp className="h-3.5 w-3.5 text-[#1f7a5c]" />
+                        <TrendingUp className="h-3.5 w-3.5 text-[#0f766e]" />
                         {c.fxVolatilityBand}
                       </span>
                     </td>
@@ -105,8 +105,8 @@ export default function CorridorsPage() {
 
         {/* Three Archetypes */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card className="bg-[#ebf4f0] p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#1f7a5c]">
+          <Card className="border-slate-200 bg-emerald-50/40 p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#0f766e]">
               FX &amp; Duty Compounding
             </p>
             <h2 className="mt-1 text-base font-bold text-[#151f28]">
@@ -129,8 +129,8 @@ export default function CorridorsPage() {
             </p>
           </Card>
 
-          <Card className="bg-[#ebf4f0] p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#1f7a5c]">
+          <Card className="border-slate-200 bg-emerald-50/40 p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#0f766e]">
               Pegged &amp; Carry Profiles
             </p>
             <h2 className="mt-1 text-base font-bold text-[#151f28]">

@@ -35,6 +35,7 @@ interface BankerMemoModalProps {
   result: SimulationResult;
   levers: RecoveryLevers;
   playbook: CfoPlaybook;
+  mt707Draft?: string;
 }
 
 export function BankerMemoModal({
@@ -45,6 +46,7 @@ export function BankerMemoModal({
   result,
   levers,
   playbook,
+  mt707Draft,
 }: BankerMemoModalProps) {
   const [copied, setCopied] = useState(false);
 
@@ -88,7 +90,7 @@ export function BankerMemoModal({
             <Button variant="secondary" size="sm" onClick={handleCopy}>
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#1f7a5c]" />
+                  <Check className="h-3.5 w-3.5 text-[#0f766e]" />
                   Copied
                 </>
               ) : (
@@ -116,7 +118,7 @@ export function BankerMemoModal({
         {/* Formatted Institutional Report Body */}
         <div className="flex-1 space-y-6 overflow-y-auto bg-white p-6 sm:p-8 print:overflow-visible">
           {/* Report Masthead */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#1f7a5c] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#0f766e] pb-5">
             <div className="flex items-center gap-3">
               <LCRadarLogo size={42} />
               <div>
@@ -217,7 +219,7 @@ export function BankerMemoModal({
                         false
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-[#1f7a5c] tabular-nums">
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-[#0f766e] tabular-nums">
                       {formatMoneyMinor(
                         result.mitigated.totalLandedCostLocalMinor,
                         country.currencySymbol,
@@ -292,8 +294,8 @@ export function BankerMemoModal({
 
           {/* Active Mitigation Levers + Playbook */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#d3d9de] bg-[#ebf4f0] p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#1f7a5c]">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#0f766e]">
                 2. Proposed Borrower Actions
               </h3>
               <ul className="mt-2.5 space-y-1.5 text-xs text-[#151f28]">
@@ -331,6 +333,17 @@ export function BankerMemoModal({
               </p>
             </div>
           </div>
+
+          {mt707Draft && (
+            <div className="space-y-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                4. Draft SWIFT MT707 Amendment Request
+              </h3>
+              <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[10px] leading-relaxed text-emerald-200">
+                {mt707Draft}
+              </pre>
+            </div>
+          )}
 
           {/* Report Footer */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d3d9de] pt-4 text-[11px] text-[#5c6773]">
