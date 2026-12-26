@@ -2,7 +2,7 @@
   "name": "lcradar",
   "version": "0.1.0",
   "private": true,
-  "description": "LCRadar — Deterministic LC & FX Shock Simulator for Regional Trade Corridors",
+  "description": "LCRadar: Deterministic LC, FX, and Freight Risk Simulator on AWS Amplify Gen 3",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -14,9 +14,11 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
@@ -25,16 +27,24 @@
     "vitest": "^3.0.0"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1197.0",
+    "@aws-sdk/credential-providers": "^3.1197.0",
     "@radix-ui/react-slider": "^1.7.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.2",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
     "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "zod": "^4.6.7"
   }
 }

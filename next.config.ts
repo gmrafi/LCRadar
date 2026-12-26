@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: ['pg', '@aws-amplifygen3/db-js', '@aws-sdk/client-bedrock-runtime'],
   async headers() {
     return [
       {
