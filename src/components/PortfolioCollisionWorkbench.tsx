@@ -12,15 +12,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
-import { COUNTRY_LIST } from '@/data/country-baselines';
+import { COUNTRY_BASELINES, COUNTRY_LIST } from '@/data/country-baselines';
+import { formatCorridorCompact } from '@/lib/currency';
 import { formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
 import {
   DEFAULT_PORTFOLIO_ITEMS,
+  formatUsdToLocalPreview,
   solvePortfolioCollision,
   type PortfolioLcItem,
 } from '@/lib/portfolio-engine';
 import type { CountryCode } from '@/lib/types';
-import { SiteFooter, SiteHeader } from './SiteChrome';
+import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
 
 interface SerializedPortfolioItem {
   id: string;
@@ -46,8 +48,13 @@ function deserializeItem(s: SerializedPortfolioItem): PortfolioLcItem {
 }
 
 export function PortfolioCollisionWorkbench() {
+  const [lang, setLang] = useState<UiLang>('en');
+  const [displayCorridor, setDisplayCorridor] = useState<CountryCode>('BD');
   const [items, setItems] = useState<PortfolioLcItem[]>(DEFAULT_PORTFOLIO_ITEMS);
   const [persisted, setPersisted] = useState(false);
+
+  const [startingCashK, setStartingCashK] = useState(115);
+  const [weeklyInflowK, setWeeklyInflowK] = useState(21);
   const [fxBps, setFxBps] = useState(1200);
   const [freightBps, setFreightBps] = useState(3000);
   const [delayDays, setDelayDays] = useState(18);
@@ -75,14 +82,23 @@ export function PortfolioCollisionWorkbench() {
       .catch(() => {});
   }, []);
 
+  const startingCashUsdCents = BigInt(startingCashK) * 100_000n;
+  const weeklyInflowUsdCents = BigInt(weeklyInflowK) * 100_000n;
+  const activeLocalCountry = COUNTRY_BASELINES[displayCorridor];
+
   const analysis = useMemo(
     () =>
-      solvePortfolioCollision(items, {
-        fxDepreciationBps: fxBps,
-        freightSurgeBps: freightBps,
-        portDelayDays: delayDays,
-      }),
-    [items, fxBps, freightBps, delayDays]
+      solvePortfolioCollision(
+        items,
+        {
+          fxDepreciationBps: fxBps,
+          freightSurgeBps: freightBps,
+          portDelayDays: delayDays,
+        },
+        startingCashUsdCents,
+        weeklyInflowUsdCents
+      ),
+    [items, fxBps, freightBps, delayDays, startingCashUsdCents, weeklyInflowUsdCents]
   );
 
   async function handleAddLc(e: React.FormEvent) {
@@ -96,7 +112,8 @@ export function PortfolioCollisionWorkbench() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         corridorCode: country.code,
-        lcReference: newRef.trim() || `LC-${country.code}-${Date.now().toString().slice(-4)}`,
+        lcReference:
+          newRef.trim() || `LC-${country.code}-${Date.now().toString().slice(-4)}`,
         supplierLabel: newSupplier.trim() || 'Import Supplier',
         currencyCode: country.currencyCode,
         lcAmountUsd: amountNum,
@@ -131,11 +148,11 @@ export function PortfolioCollisionWorkbench() {
 
   // SVG chart scaling for 180-day Before/After curves
   const svgW = 760;
-  const svgH = 240;
-  const padL = 56;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
+  const svgH = 260;
+  const padL = 60;
+  const padR = 18;
+  const padT = 26;
+  const padB = 34;
   const innerW = svgW - padL - padR;
   const innerH = svgH - padT - padB;
 
@@ -144,8 +161,8 @@ export function PortfolioCollisionWorkbench() {
     ...analysis.optimizedCurve.map((p) => Number(p.cashUsdCents) / 100),
     0,
   ];
-  const minVal = Math.min(...allValues) * 1.12;
-  const maxVal = Math.max(...allValues) * 1.1;
+  const minVal = Math.min(...allValues) * 1.15;
+  const maxVal = Math.max(...allValues) * 1.12;
   const span = Math.max(10_000, maxVal - minVal);
 
   const toX = (day: number) => padL + (day / 180) * innerW;
@@ -169,24 +186,43 @@ export function PortfolioCollisionWorkbench() {
     )
     .join(' ');
 
+  const minCashLocalMinor = formatUsdToLocalPreview(
+    analysis.minCashUsdCents,
+    displayCorridor
+  );
+
+  const settlementMarkers = analysis.curve.filter((pt) => pt.settlingRefs.length > 0);
+
   return (
     <div className="min-h-screen bg-slate-50">
-      <SiteHeader />
+      <SiteHeader
+        selectedCountry={displayCorridor}
+        onSelectCountry={setDisplayCorridor}
+        lang={lang}
+        onChangeLang={setLang}
+      />
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 pt-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Layers className="h-5 w-5 text-[#0f766e]" />
               <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-                Multi-LC Maturity Collision Radar
+                {lang === 'bn'
+                  ? 'মাল্টি-LC ম্যাচুরিটি কলিশন রাডার'
+                  : 'Multi-LC Maturity Collision Radar'}
               </h1>
-              <Badge variant={persisted ? 'safe' : 'secondary'} className="font-mono text-[10px]">
-                {persisted ? 'Postgres Persisted' : 'Pre-Seeded Demo'}
+              <Badge
+                variant={persisted ? 'safe' : 'secondary'}
+                className="font-mono text-[10px]"
+              >
+                {persisted ? 'Postgres 17 Persisted' : 'Pre-Seeded Demo'}
               </Badge>
             </div>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Simulate overlapping shipments colliding under port congestion delays and compute the minimum-cost UPAS rollover plan in BigInt.
+              {lang === 'bn'
+                ? 'বন্দর জট ও FX শকে একাধিক LC একসাথে পরিশোধের চাপ পড়লে BigInt অপ্টিমাইজার সবচেয়ে কম সুদের UPAS রোলওভার প্ল্যান বের করে।'
+                : 'Simulate overlapping shipments colliding under port congestion delays and compute the minimum-cost UPAS rollover plan in BigInt.'}
             </p>
           </div>
           <Button
@@ -195,7 +231,7 @@ export function PortfolioCollisionWorkbench() {
             className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add LC to Portfolio
+            {lang === 'bn' ? 'নতুন LC যোগ করুন' : 'Add LC to Portfolio'}
           </Button>
         </div>
 
@@ -203,17 +239,24 @@ export function PortfolioCollisionWorkbench() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Card className="border-slate-200 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Total LC Exposure
+              {lang === 'bn' ? 'মোট LC এক্সপোজার' : 'Total LC Exposure'}
             </p>
             <p className="mt-1 font-mono text-xl font-extrabold text-slate-900 tabular-nums">
               {formatMoneyMinor(analysis.totalExposureUsdCents, '$', false)}
             </p>
-            <p className="text-[11px] text-slate-500">{items.length} active LCs</p>
+            <p className="text-[11px] text-slate-500">
+              {formatCorridorCompact(
+                formatUsdToLocalPreview(analysis.totalExposureUsdCents, displayCorridor),
+                activeLocalCountry.currencySymbol,
+                activeLocalCountry.currencyCode
+              )}{' '}
+              · {items.length} LCs
+            </p>
           </Card>
 
           <Card className="border-slate-200 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Deepest Cash Trough
+              {lang === 'bn' ? 'সর্বনিম্ন ক্যাশ' : 'Deepest Cash Trough'}
             </p>
             <p
               className={`mt-1 font-mono text-xl font-extrabold tabular-nums ${
@@ -222,29 +265,36 @@ export function PortfolioCollisionWorkbench() {
             >
               {formatMoneyMinor(analysis.minCashUsdCents, '$', false)}
             </p>
-            <p className="text-[11px] text-slate-500">Day {analysis.minCashDay}</p>
+            <p className="text-[11px] text-slate-500 tabular-nums">
+              {formatCorridorCompact(
+                minCashLocalMinor,
+                activeLocalCountry.currencySymbol,
+                activeLocalCountry.currencyCode
+              )}{' '}
+              · Day {analysis.minCashDay}
+            </p>
           </Card>
 
           <Card className="border-slate-200 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Portfolio DSCR
+              {lang === 'bn' ? 'পোর্টফোলিও DSCR' : 'Portfolio DSCR'}
             </p>
             <p className="mt-1 font-mono text-xl font-extrabold text-slate-900 tabular-nums">
               {formatScaled(analysis.weightedDscrX100, 2)}x
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 tabular-nums">
               Post-triage: {formatScaled(analysis.optimizedDscrX100, 2)}x
             </p>
           </Card>
 
           <Card className="border-slate-200 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Rollover Cost vs. Penalty
+              {lang === 'bn' ? 'রোলওভার খরচ ও সাশ্রয়' : 'Rollover Cost vs. Penalty'}
             </p>
             <p className="mt-1 font-mono text-xl font-extrabold text-[#0f766e] tabular-nums">
               {formatMoneyMinor(analysis.totalExtraRolloverCostUsdCents, '$', false)}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 tabular-nums">
               Penalty avoided:{' '}
               {formatMoneyMinor(
                 analysis.baselineRolloverPenaltyAvoidedUsdCents,
@@ -300,7 +350,11 @@ export function PortfolioCollisionWorkbench() {
                   placeholder="Day"
                   className="h-9 w-20 rounded-md border border-slate-200 bg-white px-2 font-mono text-xs"
                 />
-                <Button type="submit" size="sm" className="h-9 flex-1 bg-[#0f766e] text-white">
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="h-9 flex-1 bg-[#0f766e] text-white"
+                >
                   Save
                 </Button>
               </div>
@@ -310,12 +364,44 @@ export function PortfolioCollisionWorkbench() {
 
         {/* Controls + 180-Day Collision Chart */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Card className="space-y-4 border-slate-200 p-5 lg:col-span-4">
+          <Card className="space-y-3.5 border-slate-200 p-5 lg:col-span-4">
             <h2 className="text-sm font-bold text-slate-900">
-              Global Portfolio Shocks
+              {lang === 'bn' ? 'ক্যাশ ও মার্কেট শক কন্ট্রোল' : 'Liquidity & Shock Controls'}
             </h2>
 
             <div>
+              <div className="mb-1 flex justify-between text-xs">
+                <span className="font-semibold text-slate-800">Starting Working Capital</span>
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  ${startingCashK}K
+                </span>
+              </div>
+              <Slider
+                min={50}
+                max={300}
+                step={5}
+                value={[startingCashK]}
+                onValueChange={(v) => setStartingCashK(v[0] ?? startingCashK)}
+              />
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between text-xs">
+                <span className="font-semibold text-slate-800">Weekly Operating Inflow</span>
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  ${weeklyInflowK}K/wk
+                </span>
+              </div>
+              <Slider
+                min={10}
+                max={45}
+                step={1}
+                value={[weeklyInflowK]}
+                onValueChange={(v) => setWeeklyInflowK(v[0] ?? weeklyInflowK)}
+              />
+            </div>
+
+            <div className="border-t border-slate-100 pt-3">
               <div className="mb-1 flex justify-between text-xs">
                 <span className="font-semibold text-slate-800">FX Depreciation</span>
                 <span className="font-mono font-bold text-[#0f766e] tabular-nums">
@@ -363,23 +449,25 @@ export function PortfolioCollisionWorkbench() {
                 value={[delayDays]}
                 onValueChange={(v) => setDelayDays(v[0] ?? delayDays)}
               />
-              <p className="mt-1 text-[11px] text-slate-500">
-                Shifts early arrivals into overlapping settlement windows.
-              </p>
             </div>
 
             {analysis.hasCollision ? (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
                 <div className="flex items-center gap-1.5 font-bold">
                   <AlertTriangle className="h-4 w-4 text-red-600" />
-                  Liquidity Collision Detected
+                  Liquidity Collision Alert
                 </div>
-                <p className="mt-1">
-                  Cash dips to{' '}
+                <p className="mt-1 tabular-nums">
+                  Peak deficit{' '}
                   <strong className="font-mono">
-                    {formatMoneyMinor(analysis.minCashUsdCents, '$', false)}
+                    {formatMoneyMinor(analysis.minCashUsdCents, '$', false)} USD /{' '}
+                    {formatCorridorCompact(
+                      minCashLocalMinor,
+                      activeLocalCountry.currencySymbol,
+                      activeLocalCountry.currencyCode
+                    )}
                   </strong>{' '}
-                  on Day {analysis.minCashDay}. Optimizer clears deficit to{' '}
+                  on Day {analysis.minCashDay}. Optimizer lifts trough to{' '}
                   <strong className="font-mono">
                     {formatMoneyMinor(analysis.optimizedMinCashUsdCents, '$', false)}
                   </strong>
@@ -404,7 +492,7 @@ export function PortfolioCollisionWorkbench() {
               <h2 className="text-sm font-bold text-slate-900">
                 180-Day Cumulative Cash Curve (Before vs. After Optimizer)
               </h2>
-              <div className="flex items-center gap-4 text-[11px] font-semibold">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
                 <span className="inline-flex items-center gap-1.5 text-red-700">
                   <span className="h-0.5 w-4 bg-red-600" />
                   Before Triage
@@ -423,6 +511,32 @@ export function PortfolioCollisionWorkbench() {
                 role="img"
                 aria-label="180-day cash balance collision chart"
               >
+                {/* Shaded Collision Windows */}
+                {analysis.collisions.map((col) => {
+                  const x1 = toX(col.startDay);
+                  const x2 = Math.max(x1 + 18, toX(col.endDay));
+                  return (
+                    <g key={`${col.startDay}-${col.endDay}`}>
+                      <rect
+                        x={x1}
+                        y={padT}
+                        width={x2 - x1}
+                        height={innerH}
+                        fill="#dc2626"
+                        fillOpacity={0.09}
+                      />
+                      <text
+                        x={(x1 + x2) / 2}
+                        y={padT - 8}
+                        textAnchor="middle"
+                        className="fill-red-700 font-mono text-[9px] font-bold"
+                      >
+                        Collision D{col.startDay}-D{col.endDay}
+                      </text>
+                    </g>
+                  );
+                })}
+
                 {/* Solvency zero dashed line */}
                 <line
                   x1={padL}
@@ -487,6 +601,38 @@ export function PortfolioCollisionWorkbench() {
                   strokeWidth={2.4}
                   strokeLinejoin="round"
                 />
+
+                {/* Settlement event pins */}
+                {settlementMarkers.map((pt) => {
+                  const cx = toX(pt.day);
+                  const cy = toY(Number(pt.cashUsdCents) / 100);
+                  return (
+                    <g key={`pin-${pt.day}`}>
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={4}
+                        fill="#ffffff"
+                        stroke={pt.cashUsdCents < 0n ? '#dc2626' : '#0f172a'}
+                        strokeWidth={1.8}
+                      >
+                        <title>
+                          Day {pt.day}: {pt.settlingRefs.join(', ')}
+                        </title>
+                      </circle>
+                      <text
+                        x={cx}
+                        y={Math.min(svgH - padB - 4, cy + 14)}
+                        textAnchor="middle"
+                        className="fill-slate-700 font-mono text-[8px] font-bold"
+                      >
+                        {pt.settlingRefs.length > 1
+                          ? `${pt.settlingRefs.length} LCs`
+                          : pt.settlingRefs[0]?.replace('LC-', '')}
+                      </text>
+                    </g>
+                  );
+                })}
               </svg>
             </div>
           </Card>

@@ -21,7 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatFxRate, formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
-import { SiteFooter, SiteHeader } from './SiteChrome';
+import { SiteFooter, SiteHeader, type UiLang } from './SiteChrome';
 
 interface DealRoomApiPayload {
   mode: 'LIVE_POSTGRES_RLS' | 'SEEDED_PREVIEW';
@@ -81,6 +81,7 @@ interface DealRoomApiPayload {
 
 interface VerifyResponse {
   verified: boolean;
+  tamperSimulated?: boolean;
   recomputedHash: string;
   expectedHash: string;
   algorithm: string;
@@ -89,6 +90,7 @@ interface VerifyResponse {
 }
 
 export function DealRoomInspector({ token }: { token: string }) {
+  const [lang, setLang] = useState<UiLang>('en');
   const [data, setData] = useState<DealRoomApiPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -122,13 +124,13 @@ export function DealRoomInspector({ token }: { token: string }) {
     loadRoom();
   }, [loadRoom]);
 
-  async function handleVerifySeal() {
+  async function handleVerifySeal(simulateTamper = false) {
     setVerifying(true);
     try {
-      const res = await fetch(
-        `/api/deal-room/${encodeURIComponent(token)}/verify`,
-        { method: 'POST' }
-      );
+      const url = simulateTamper
+        ? `/api/deal-room/${encodeURIComponent(token)}/verify?tamper=1`
+        : `/api/deal-room/${encodeURIComponent(token)}/verify`;
+      const res = await fetch(url, { method: 'POST' });
       if (res.ok) {
         setVerifyRes((await res.json()) as VerifyResponse);
       }
@@ -156,7 +158,7 @@ export function DealRoomInspector({ token }: { token: string }) {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <SiteHeader />
+      <SiteHeader lang={lang} onChangeLang={setLang} />
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 pt-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -166,13 +168,17 @@ export function DealRoomInspector({ token }: { token: string }) {
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f766e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Simulator
+              {lang === 'bn' ? 'সিমুলেটরে ফিরে যান' : 'Back to Simulator'}
             </Link>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-              Zero-Trust Importer ↔ Banker Deal Room
+              {lang === 'bn'
+                ? 'জিরো-ট্রাস্ট ইমপোর্টার ও ব্যাংকার ডিল রুম'
+                : 'Zero-Trust Importer ↔ Banker Deal Room'}
             </h1>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              AWS Amplify Gen 3 Managed PostgreSQL 17 RLS enforces field-level privacy and instant token revocation at the database layer.
+              {lang === 'bn'
+                ? 'AWS Amplify Gen 3 Managed PostgreSQL 17 RLS সরাসরি ডাটাবেস লেয়ারে প্রাইভেট মার্জিন লুকিয়ে রাখে এবং তাৎক্ষণিক অ্যাক্সেস বাতিল করে।'
+                : 'AWS Amplify Gen 3 Managed PostgreSQL 17 RLS enforces field-level privacy and instant token revocation at the database layer.'}
             </p>
           </div>
 
@@ -270,7 +276,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                   variant="secondary"
                   size="sm"
                   disabled={verifying || !p}
-                  onClick={handleVerifySeal}
+                  onClick={() => handleVerifySeal(false)}
                   className="min-h-[38px]"
                 >
                   {verifying ? (
@@ -279,6 +285,17 @@ export function DealRoomInspector({ token }: { token: string }) {
                     <ShieldCheck className="h-3.5 w-3.5 text-[#0f766e]" />
                   )}
                   Verify SHA-256
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={verifying || !p}
+                  onClick={() => handleVerifySeal(true)}
+                  className="min-h-[38px] border-amber-200 text-amber-800 hover:border-amber-500"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Test 1¢ Tamper
                 </Button>
 
                 {data.isRevoked ? (
@@ -323,7 +340,9 @@ export function DealRoomInspector({ token }: { token: string }) {
                   )}
                   {verifyRes.verified
                     ? 'SHA-256 VERIFIED · ZERO TAMPERING DETECTED'
-                    : 'HASH MISMATCH · POSSIBLE TAMPERING'}
+                    : verifyRes.tamperSimulated
+                      ? 'TAMPER TEST PASSED · +1¢ MUTATION IMMEDIATELY INVALIDATED HASH'
+                      : 'HASH MISMATCH · POSSIBLE TAMPERING'}
                 </div>
                 <code className="font-mono text-[11px] break-all">
                   {verifyRes.recomputedHash}
@@ -336,7 +355,7 @@ export function DealRoomInspector({ token }: { token: string }) {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
                 <span>
-                  Direct `anon` probe: <strong>GET /rest/lc_simulations?select=private_gross_margin_bps</strong>
+                  Direct <code className="text-emerald-300">anon</code> probe: <strong>GET /rest/lc_simulations?select=private_gross_margin_bps</strong>
                 </span>
               </div>
               <span className="rounded bg-red-900/60 px-2 py-0.5 text-[11px] font-bold text-red-200">
@@ -352,7 +371,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                   403 / 0 Rows Returned by PostgreSQL RLS
                 </h2>
                 <p className="mx-auto mt-1 max-w-lg text-xs text-red-800">
-                  Access token was revoked (`revoked_at` set in `public.banker_deal_rooms`). The database function `private.fetch_redacted_deal_room` now refuses every banker query immediately.
+                  Access token was revoked (<code>revoked_at</code> set in <code>public.banker_deal_rooms</code>). The database function <code>private.fetch_redacted_deal_room</code> now refuses every banker query immediately.
                 </p>
               </Card>
             )}
@@ -424,7 +443,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                     <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                       <span>
-                        <strong>RLS Auto-Escalation Active:</strong> Policy automatically keeps this redacted covenant record reachable for the linked credit desk while status remains `BREACH`.
+                        <strong>RLS Auto-Escalation Active:</strong> Policy automatically keeps this redacted covenant record reachable for the linked credit desk while status remains <code>BREACH</code>.
                       </span>
                     </div>
                   )}
@@ -471,7 +490,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                       </div>
                     ))}
                     <p className="pt-1 text-[11px] leading-relaxed text-slate-600">
-                      These 4 commercial secrets are never returned by `private.fetch_redacted_deal_room` and cannot be queried directly by `anon` (`HTTP {data.directTableProbe.status}` / `{data.directTableProbe.code}`).
+                      These 4 commercial secrets are never returned by <code>private.fetch_redacted_deal_room</code> and cannot be queried directly by <code>anon</code> (<code>HTTP {data.directTableProbe.status}</code> / <code>{data.directTableProbe.code}</code>).
                     </p>
                   </div>
                 ) : data.importerVault.accessible ? (

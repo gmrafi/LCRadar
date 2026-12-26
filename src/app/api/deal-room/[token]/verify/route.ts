@@ -10,10 +10,11 @@ import { verifyLedgerSeal, type SealableLedgerPayload } from '@/lib/seal';
 import type { CountryCode, LcTenorDays, RecoveryLevers, ShockParameters } from '@/lib/types';
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ token: string }> }
 ) {
   const { token } = await context.params;
+  const simulateTamper = new URL(request.url).searchParams.get('tamper') === '1';
 
   if (isDirectDbConfigured()) {
     try {
@@ -94,12 +95,16 @@ export async function POST(
         recomputedStatus = sim.shocked.covenantStatus;
       }
 
+      const effectiveFaceAmount = simulateTamper
+        ? (BigInt(row.lc_face_amount_minor) + 1n).toString()
+        : row.lc_face_amount_minor.toString();
+
       const check = verifyLedgerSeal(
         {
           corridorCode: row.corridor_code,
           currencyCode: row.currency_code,
           lcReference: row.lc_reference,
-          lcFaceAmountMinor: row.lc_face_amount_minor.toString(),
+          lcFaceAmountMinor: effectiveFaceAmount,
           toleranceBps: row.tolerance_bps,
           tenorDays: row.tenor_days,
           fxShockBps: row.fx_shock_bps,
@@ -118,6 +123,7 @@ export async function POST(
 
       return Response.json({
         ...check,
+        tamperSimulated: simulateTamper,
         algorithm: 'SHA-256',
         checkedAt: new Date().toISOString(),
         source: 'POSTGRES_RECOMPUTED',
@@ -137,9 +143,16 @@ export async function POST(
     DEMO_DEAL_ROOM_SEEDS.find((s) => s.shareToken === token) ??
     DEMO_DEAL_ROOM_SEEDS[0]!;
   const rec = buildDealRoomRecordFromSeed(seed);
-  const check = verifyLedgerSeal(rec.sealPayload, rec.seal.sha256Hash);
+  const payloadForLocal = simulateTamper
+    ? {
+        ...rec.sealPayload,
+        lcFaceAmountMinor: (BigInt(rec.sealPayload.lcFaceAmountMinor) + 1n).toString(),
+      }
+    : rec.sealPayload;
+  const check = verifyLedgerSeal(payloadForLocal, rec.seal.sha256Hash);
   return Response.json({
     ...check,
+    tamperSimulated: simulateTamper,
     algorithm: 'SHA-256',
     checkedAt: new Date().toISOString(),
     source: 'LOCAL_RECOMPUTED',

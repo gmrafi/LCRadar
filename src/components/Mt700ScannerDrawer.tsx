@@ -5,14 +5,17 @@ import {
   AlertTriangle,
   CheckCircle2,
   FileScan,
+  Layers,
   Loader2,
   ShieldAlert,
   Sparkles,
   Upload,
   X,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { COUNTRY_BASELINES } from '@/data/country-baselines';
 import { formatMoneyMinor } from '@/lib/finance-engine';
 import { MT700_FIXTURES, type ParsedLcDraft } from '@/lib/mt700-parser';
 import type { UiLang } from './SiteChrome';
@@ -42,13 +45,54 @@ export function Mt700ScannerDrawer({
   lang,
   onApplyExtracted,
 }: Mt700ScannerDrawerProps) {
+  const router = useRouter();
   const [rawText, setRawText] = useState(MT700_FIXTURES[0]!.rawText);
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sendingPortfolio, setSendingPortfolio] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [response, setResponse] = useState<ExtractApiResponse | null>(null);
 
   if (!open) return null;
+
+  async function handleSendToPortfolio(draft: ParsedLcDraft) {
+    setSendingPortfolio(true);
+    try {
+      const country = COUNTRY_BASELINES[draft.corridorCode];
+      const amountUsd = Math.max(5000, Math.round(Number(draft.faceAmountUsdCents) / 100));
+      const res = await fetch('/api/portfolio', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          corridorCode: draft.corridorCode,
+          lcReference: draft.lcReference,
+          supplierLabel: draft.portOfLoading.slice(0, 60) || 'Scanned Supplier',
+          currencyCode: country.currencyCode,
+          lcAmountUsd: amountUsd,
+          toleranceBps: Math.min(2000, draft.toleranceBps),
+          maturityDay: Math.min(165, Math.max(20, draft.tenorDays)),
+          freightUsd: 6500,
+          dutyVatBps: Number(country.customsDutyBps),
+          localLcRateBps: Number(country.baseBorrowingRateBps),
+        }),
+      });
+      if (res.ok) {
+        onClose();
+        router.push('/portfolio');
+      }
+    } finally {
+      setSendingPortfolio(false);
+    }
+  }
+
+  function friendlyNotice(notice: string): string {
+    if (notice.includes('Error 002') || notice.includes('not allowed for this account')) {
+      return lang === 'bn'
+        ? 'Tier 1 ডিটারমিনিস্টিক SWIFT পার্সার সক্রিয় আছে (অ্যাকাউন্ট-লেভেল Bedrock Nova অ্যাক্সেস অনুমোদনের অপেক্ষায়)।'
+        : 'Tier 1 Deterministic SWIFT parser active (live Bedrock Nova pending AWS account unlock).';
+    }
+    return notice;
+  }
 
   async function handleScan(overrideText?: string) {
     setLoading(true);
@@ -290,18 +334,35 @@ export function Mt700ScannerDrawer({
               )}
 
               {response.notice && (
-                <p className="text-[11px] text-slate-600">{response.notice}</p>
+                <p className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600">
+                  {friendlyNotice(response.notice)}
+                </p>
               )}
 
-              <Button
-                className="w-full min-h-[42px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
-                onClick={() => {
-                  onApplyExtracted(response.extracted, response.cacheHit);
-                  onClose();
-                }}
-              >
-                Apply to BigInt Engine &amp; Recalculate Risk
-              </Button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  className="min-h-[42px] flex-1 bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                  onClick={() => {
+                    onApplyExtracted(response.extracted, response.cacheHit);
+                    onClose();
+                  }}
+                >
+                  Apply to BigInt Engine
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={sendingPortfolio}
+                  className="min-h-[42px]"
+                  onClick={() => handleSendToPortfolio(response.extracted)}
+                >
+                  {sendingPortfolio ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Layers className="h-3.5 w-3.5 text-[#0f766e]" />
+                  )}
+                  Send to Portfolio Radar
+                </Button>
+              </div>
             </div>
           )}
         </div>
