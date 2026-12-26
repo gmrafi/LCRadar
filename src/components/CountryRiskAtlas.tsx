@@ -72,8 +72,14 @@ export function CountryRiskAtlas({
     return { features: countries.features, pathGenerator: path, projection: proj };
   }, []);
 
-  const displayFx = liveRate
-    ? Number(liveRate.rate).toFixed(2)
+  const parsedLive = liveRate
+    ? Number(liveRate.rate.replace(/,/g, ''))
+    : Number.NaN;
+  const displayFx = Number.isFinite(parsedLive)
+    ? parsedLive.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
     : formatFxRate(active.baseFxScaled, 2);
 
   return (

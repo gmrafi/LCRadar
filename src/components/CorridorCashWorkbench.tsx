@@ -230,9 +230,15 @@ export function CorridorCashWorkbench() {
     return order.map((code) => {
       const c = COUNTRY_BASELINES[code];
       const live = liveFx?.rates[code];
+      const parsed = live ? Number(live.rate.replace(/,/g, '')) : Number.NaN;
       return {
         code: c.currencyCode,
-        rate: live ? Number(live.rate).toFixed(2) : formatFxRate(c.baseFxScaled, 2),
+        rate: Number.isFinite(parsed)
+          ? parsed.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          : formatFxRate(c.baseFxScaled, 2),
         isLive: live?.source === 'ecb-live',
       };
     });
