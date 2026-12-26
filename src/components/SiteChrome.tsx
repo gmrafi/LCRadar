@@ -11,34 +11,47 @@ const NAV_ITEMS = [
   { href: '/methodology', label: 'Methodology' },
 ];
 
-interface SiteHeaderProps {
-  rightSlot?: React.ReactNode;
+interface TickerItem {
+  code: string;
+  rate: string;
+  isLive: boolean;
 }
 
-export function SiteHeader({ rightSlot }: SiteHeaderProps) {
+interface SiteHeaderProps {
+  rightSlot?: React.ReactNode;
+  tickerItems?: TickerItem[];
+  tickerAsOf?: string | null;
+}
+
+export function SiteHeader({
+  rightSlot,
+  tickerItems,
+  tickerAsOf,
+}: SiteHeaderProps) {
   const pathname = usePathname();
 
   return (
-    <div className="no-print">
-      <div className="bg-[#1f7a5c] px-4 py-1.5 text-center text-xs font-medium tracking-wide text-white">
-        LCRadar analyzes 9 regional trade corridors with deterministic integer math and live ECB FX reference rates.
-      </div>
-      <header className="sticky top-0 z-30 border-b border-[#d3d9de] bg-white">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-6">
-            <Link href="/" className="flex items-center gap-2.5">
-              <LCRadarLogo size={38} />
-              <div>
-                <div className="text-lg font-extrabold leading-none tracking-tight text-[#1f7a5c]">
-                  LCRadar
-                </div>
-                <div className="mt-0.5 text-[11px] font-medium text-[#5c6773]">
-                  LC &amp; FX Risk Planner
-                </div>
+    <div className="no-print sticky top-0 z-30 bg-white">
+      {/* Main Institutional Navbar (Zero Capsule Clutter) */}
+      <header className="border-b border-[#d3d9de] bg-white">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex h-full items-center gap-8">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              <LCRadarLogo size={34} />
+              <div className="leading-none">
+                <span className="block text-[17px] font-extrabold tracking-tight text-[#151f28]">
+                  LC<span className="text-[#1f7a5c]">Radar</span>
+                </span>
+                <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5c6773]">
+                  Trade Risk Platform
+                </span>
               </div>
             </Link>
 
-            <nav aria-label="Primary navigation" className="flex items-center gap-1">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden h-full items-center gap-6 sm:flex"
+            >
               {NAV_ITEMS.map((item) => {
                 const active =
                   item.href === '/'
@@ -49,13 +62,16 @@ export function SiteHeader({ rightSlot }: SiteHeaderProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors',
+                      'relative flex h-full items-center text-sm font-semibold transition-colors',
                       active
-                        ? 'bg-[#ebf4f0] text-[#1f7a5c] ring-1 ring-[#1f7a5c]/20'
-                        : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
+                        ? 'text-[#151f28]'
+                        : 'text-[#5c6773] hover:text-[#151f28]'
                     )}
                   >
                     {item.label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#1f7a5c]" />
+                    )}
                   </Link>
                 );
               })}
@@ -63,12 +79,58 @@ export function SiteHeader({ rightSlot }: SiteHeaderProps) {
           </div>
 
           {rightSlot && (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {rightSlot}
-            </div>
+            <div className="flex items-center gap-2">{rightSlot}</div>
           )}
         </div>
+
+        {/* Mobile Nav Strip */}
+        <nav
+          aria-label="Mobile navigation"
+          className="flex items-center gap-5 border-t border-[#e2e6e9] px-4 sm:hidden"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'relative py-2.5 text-xs font-semibold',
+                  active ? 'text-[#1f7a5c]' : 'text-[#5c6773]'
+                )}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#1f7a5c]" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
+
+      {/* Clean Market Rates Reference Bar (when tickerItems provided) */}
+      {tickerItems && tickerItems.length > 0 && (
+        <div className="border-b border-[#d3d9de] bg-[#151f28] text-white">
+          <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 overflow-x-auto px-4 py-1.5 text-[11px] sm:px-6 lg:px-8">
+            <div className="flex shrink-0 items-center gap-2 font-semibold uppercase tracking-wider text-[#a8cbeb]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+              {tickerAsOf ? `USD FX · ECB ${tickerAsOf}` : 'USD FX Benchmarks'}
+            </div>
+            <div className="flex items-center gap-5 font-mono tabular-nums">
+              {tickerItems.map((item) => (
+                <span key={item.code} className="flex shrink-0 items-center gap-1.5">
+                  <span className="font-semibold text-slate-300">{item.code}</span>
+                  <span className="font-bold text-white">{item.rate}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -81,8 +143,8 @@ export function SiteFooter() {
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <LCRadarLogo size={32} />
-              <span className="text-base font-extrabold tracking-tight text-[#1f7a5c]">
-                LCRadar
+              <span className="text-base font-extrabold tracking-tight text-[#151f28]">
+                LC<span className="text-[#1f7a5c]">Radar</span>
               </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#5c6773]">

@@ -2,9 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   BarChart3,
   Binary,
   Check,
+  ChevronRight,
   FileText,
   Globe2,
   Share2,
@@ -18,7 +21,7 @@ import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
 import { SME_PRESETS } from '@/data/sme-presets';
-import { formatMoneyMinor, runLcSimulation } from '@/lib/finance-engine';
+import { formatFxRate, formatMoneyMinor, formatScaled, runLcSimulation } from '@/lib/finance-engine';
 import { buildDeterministicPlaybook } from '@/lib/playbook-fallback';
 import type {
   CountryCode,
@@ -222,23 +225,40 @@ export function CorridorCashWorkbench() {
   const activeMetrics = hasLevers ? result.mitigated : result.shocked;
   const activeLiveRate = liveFx?.rates[selectedCountry];
 
+  const tickerItems = useMemo(() => {
+    const order: CountryCode[] = ['BD', 'IN', 'SG', 'VN', 'TH', 'KR', 'AE', 'JP', 'DE'];
+    return order.map((code) => {
+      const c = COUNTRY_BASELINES[code];
+      const live = liveFx?.rates[code];
+      return {
+        code: c.currencyCode,
+        rate: live ? Number(live.rate).toFixed(2) : formatFxRate(c.baseFxScaled, 2),
+        isLive: live?.source === 'ecb-live',
+      };
+    });
+  }, [liveFx]);
+
+  // Visual DSCR meter position (0.0x to 2.2x clamped)
+  const dscrMeterPct = Math.max(
+    2,
+    Math.min(98, Math.round((Number(activeMetrics.dscrX100) / 220) * 100))
+  );
+
   return (
     <div className="min-h-screen bg-[#f9fafb]">
       <SiteHeader
+        tickerItems={tickerItems}
+        tickerAsOf={liveFx?.source === 'ecb-live' ? liveFx.asOf : null}
         rightSlot={
           <>
-            {liveFx?.source === 'ecb-live' && (
-              <Badge variant="safe" className="hidden lg:inline-flex">
-                Live FX ({liveFx.asOf})
-              </Badge>
-            )}
             <Button
-              variant="subtle"
+              variant="ghost"
               size="sm"
               onClick={() => setLedgerOpen(true)}
+              className="hidden md:inline-flex"
             >
-              <Binary className="h-3.5 w-3.5" />
-              Audit Ledger
+              <Binary className="h-3.5 w-3.5 text-[#2273c3]" />
+              Ledger
             </Button>
             <Button
               variant="secondary"
@@ -317,11 +337,11 @@ export function CorridorCashWorkbench() {
           hasLevers={hasLevers}
         />
 
-        {/* Workspace Tabs (Zero Scroll Bloat!) */}
+        {/* Arrow-Connected 3-Step Workflow Stepper */}
         <div
           role="tablist"
-          aria-label="Simulator views"
-          className="grid grid-cols-1 gap-2 rounded-xl border border-[#d3d9de] bg-white p-1.5 sm:grid-cols-3"
+          aria-label="Simulator workflow steps"
+          className="flex flex-col items-stretch gap-2 rounded-xl border border-[#d3d9de] bg-white p-2 md:flex-row md:items-center"
         >
           <button
             role="tab"
@@ -329,15 +349,30 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'simulate'}
             onClick={() => setActiveTab('simulate')}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
               activeTab === 'simulate'
-                ? 'bg-[#1f7a5c] text-white'
+                ? 'bg-[#ebf4f0] text-[#151f28] ring-1 ring-[#1f7a5c]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
             )}
           >
-            <Globe2 className="h-4 w-4" />
-            1. Corridor &amp; Shocks
+            <span
+              className={cn(
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                activeTab === 'simulate'
+                  ? 'bg-[#1f7a5c] text-white'
+                  : 'bg-[#e2e6e9] text-[#5c6773]'
+              )}
+            >
+              1
+            </span>
+            <Globe2 className="h-4 w-4 text-[#1f7a5c]" />
+            Corridor &amp; Shocks
           </button>
+
+          <ChevronRight
+            className="hidden h-5 w-5 shrink-0 text-[#9aa5b1] md:block"
+            aria-hidden="true"
+          />
 
           <button
             role="tab"
@@ -345,15 +380,30 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'cash'}
             onClick={() => setActiveTab('cash')}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
               activeTab === 'cash'
-                ? 'bg-[#2273c3] text-white'
+                ? 'bg-[#ecf3fa] text-[#151f28] ring-1 ring-[#2273c3]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
             )}
           >
-            <BarChart3 className="h-4 w-4" />
-            2. Cash Flow &amp; Frontier
+            <span
+              className={cn(
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                activeTab === 'cash'
+                  ? 'bg-[#2273c3] text-white'
+                  : 'bg-[#e2e6e9] text-[#5c6773]'
+              )}
+            >
+              2
+            </span>
+            <BarChart3 className="h-4 w-4 text-[#2273c3]" />
+            Cash Flow &amp; Frontier
           </button>
+
+          <ChevronRight
+            className="hidden h-5 w-5 shrink-0 text-[#9aa5b1] md:block"
+            aria-hidden="true"
+          />
 
           <button
             role="tab"
@@ -361,14 +411,24 @@ export function CorridorCashWorkbench() {
             aria-selected={activeTab === 'recovery'}
             onClick={() => setActiveTab('recovery')}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
+              'relative flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors',
               activeTab === 'recovery'
-                ? 'bg-[#1f7a5c] text-white'
+                ? 'bg-[#ebf4f0] text-[#151f28] ring-1 ring-[#1f7a5c]/30'
                 : 'text-[#5c6773] hover:bg-[#f3f5f6] hover:text-[#151f28]'
             )}
           >
-            <Wrench className="h-4 w-4" />
-            3. Recovery &amp; Brief
+            <span
+              className={cn(
+                'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
+                activeTab === 'recovery'
+                  ? 'bg-[#1f7a5c] text-white'
+                  : 'bg-[#e2e6e9] text-[#5c6773]'
+              )}
+            >
+              3
+            </span>
+            <Wrench className="h-4 w-4 text-[#1f7a5c]" />
+            Recovery &amp; Brief
           </button>
         </div>
 
@@ -517,16 +577,39 @@ export function CorridorCashWorkbench() {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-2 rounded-lg border border-[#d3d9de] bg-[#f3f5f6] px-4 py-3">
-                <span className="text-xs font-semibold text-[#151f28]">
-                  Next step: inspect cash &amp; recovery
+              {/* Visual DSCR Covenant Health Gauge */}
+              <div className="mt-5 rounded-xl border border-[#d3d9de] bg-[#f9fafb] p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold uppercase tracking-wide text-[#151f28]">
+                    Live DSCR Health Meter
+                  </span>
+                  <span className="font-mono font-bold text-[#151f28] tabular-nums">
+                    {formatScaled(activeMetrics.dscrX100, 2)}x
+                  </span>
+                </div>
+                <div className="relative mt-2.5 flex h-3 w-full overflow-hidden rounded-full">
+                  <div className="w-[45%] bg-[#dc2828]/80" title="Breach (<1.00x)" />
+                  <div className="w-[12%] bg-[#f59f0a]/90" title="Watchlist (1.00x to 1.24x)" />
+                  <div className="flex-1 bg-[#1f7a5c]" title="Safe (1.25x+)" />
+                  <div
+                    className="absolute top-[-3px] h-[18px] w-1.5 -translate-x-1/2 rounded-full border border-white bg-[#151f28] shadow-xs transition-all duration-200"
+                    style={{ left: `${dscrMeterPct}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 flex justify-between font-mono text-[10px] font-semibold text-[#5c6773]">
+                  <span>0.0x BREACH</span>
+                  <span>1.0x / 1.25x</span>
+                  <span>2.2x+ SAFE</span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#5c6773]">
+                  Step 1 of 3
                 </span>
-                <Button
-                  variant="subtle"
-                  size="sm"
-                  onClick={() => setActiveTab('cash')}
-                >
-                  View Cash Flow
+                <Button size="sm" onClick={() => setActiveTab('cash')}>
+                  Next: Cash Flow &amp; Frontier
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </Card>
@@ -544,11 +627,17 @@ export function CorridorCashWorkbench() {
               activeFreightBps={shock.freightSurgeBps}
             />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d3d9de] bg-white px-5 py-3.5">
-              <span className="text-sm font-medium text-[#43505c]">
-                Ready to test actions that move red cells back into green?
-              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setActiveTab('simulate')}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back: Corridor &amp; Shocks
+              </Button>
               <Button size="sm" onClick={() => setActiveTab('recovery')}>
-                Open Recovery Solver
+                Next: Recovery &amp; Brief
+                <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
