@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'LCRadar — Deterministic LC & FX Shock Simulator',
+  title: 'LCRadar: LC & FX Risk Simulator',
   description:
-    'Institutional-grade Letter of Credit and FX shock stress-testing radar for Indo-Pacific and Gulf mid-market importers. Zero floating-point drift.',
+    'Deterministic Letter of Credit, FX, and freight stress-testing platform for regional trade corridors.',
 };
 
 export default function RootLayout({

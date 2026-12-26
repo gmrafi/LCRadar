@@ -44,10 +44,10 @@ export function buildDeterministicPlaybook(
       : `Engage the issuing bank early to pre-approve a 30-day UPAS tenor extension if FX approaches ${breakevenStr}.`;
 
   const bankerMemoSummary = [
-    `Subject: Proactive LC Covenant Review — ${preset.title} (${country.currencyCode})`,
+    `Subject: Proactive LC Covenant Review for ${preset.title} (${country.currencyCode}).`,
     `Baseline DSCR: ${formatScaled(result.baseline.dscrX100, 2)}x | Post-Shock DSCR: ${shockedDscrStr} (${shocked.covenantStatus}) | Mitigated DSCR: ${mitigatedDscrStr} (${mitigated.covenantStatus}).`,
-    `Verified Landed Cost Delta: ${landedDeltaStr} (${formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)} freight & rate delta USD). Breakeven FX: ${breakevenStr}.`,
-    `Requested Review: ${levers.tenorExtensionDays > 0 ? `+${levers.tenorExtensionDays}-day tenor extension` : 'Contingent 30-day UPAS liquidity line'} backed by deterministic cash-flow waterfall.`,
+    `Landed Cost Impact: ${landedDeltaStr} (${formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)} freight and rate delta USD). Breakeven FX: ${breakevenStr}.`,
+    `Recommended Review: ${levers.tenorExtensionDays > 0 ? `+${levers.tenorExtensionDays} day tenor extension` : 'Contingent 30 day UPAS liquidity line'} supported by cash waterfall projections.`,
   ].join(' ');
 
   return {

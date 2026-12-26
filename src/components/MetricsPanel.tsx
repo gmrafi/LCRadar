@@ -1,6 +1,8 @@
 'use client';
 
 import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { formatFxRate, formatMoneyMinor, formatScaled } from '@/lib/finance-engine';
 import type {
   CountryBaseline,
@@ -25,25 +27,25 @@ function formatCompactLocal(minorUnits: bigint, symbol: string): string {
 export function StatusBadge({ status }: { status: CovenantStatus }) {
   if (status === 'SAFE') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-800">
+      <Badge variant="safe">
         <CheckCircle2 className="h-3.5 w-3.5" />
         SAFE
-      </span>
+      </Badge>
     );
   }
   if (status === 'WATCHLIST') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-800">
+      <Badge variant="watchlist">
         <AlertTriangle className="h-3.5 w-3.5" />
         WATCHLIST
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-red-800">
+    <Badge variant="breach">
       <ShieldAlert className="h-3.5 w-3.5" />
       BREACH
-    </span>
+    </Badge>
   );
 }
 
@@ -68,9 +70,9 @@ export function MetricsPanel({
       aria-label="Key stress-test metrics"
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <Card className="p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          Landed Cost Delta
+          Landed Cost Impact
         </p>
         <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
           {result.landedCostDeltaLocalMinor >= 0n ? '+' : ''}
@@ -84,9 +86,9 @@ export function MetricsPanel({
           {result.landedCostDeltaUsdCents >= 0n ? '+' : ''}
           {formatMoneyMinor(result.landedCostDeltaUsdCents, '$', true)}
         </p>
-      </div>
+      </Card>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <Card className="p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Breakeven FX Rate
         </p>
@@ -97,15 +99,15 @@ export function MetricsPanel({
           </span>
         </p>
         <p className="mt-1 text-xs text-slate-600 tabular-nums">
-          Active FX:{' '}
-          <span className="font-mono font-semibold text-slate-800">
+          Active:{' '}
+          <span className="font-mono font-semibold text-slate-900">
             {formatFxRate(activeMetrics.effectiveFxScaled, 2)}
           </span>{' '}
           (base {formatFxRate(baseline.effectiveFxScaled, 2)})
         </p>
-      </div>
+      </Card>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <Card className="p-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {hasLevers ? 'Mitigated DSCR' : 'Post-Shock DSCR'}
@@ -119,24 +121,24 @@ export function MetricsPanel({
           {hasLevers ? (
             <>
               Shocked:{' '}
-              <span className="font-mono font-medium text-slate-800">
+              <span className="font-mono font-semibold text-slate-900">
                 {formatScaled(shocked.dscrX100, 2)}x
               </span>{' '}
-              · Min {formatScaled(preset.covenantThresholdX100, 2)}x
+              | Target {formatScaled(preset.covenantThresholdX100, 2)}x
             </>
           ) : (
             <>
               Baseline:{' '}
-              <span className="font-mono font-medium text-slate-800">
+              <span className="font-mono font-semibold text-slate-900">
                 {formatScaled(baseline.dscrX100, 2)}x
               </span>{' '}
-              · Covenant {formatScaled(preset.covenantThresholdX100, 2)}x
+              | Target {formatScaled(preset.covenantThresholdX100, 2)}x
             </>
           )}
         </p>
-      </div>
+      </Card>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <Card className="p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Cash Runway
         </p>
@@ -145,18 +147,18 @@ export function MetricsPanel({
           <span className="text-sm font-medium text-slate-500">days</span>
         </p>
         <p className="mt-1 text-xs text-slate-600 tabular-nums">
-          LC cycle: <span className="font-semibold">{activeMetrics.financingDays}d</span>{' '}
+          Cycle: <span className="font-semibold">{activeMetrics.financingDays}d</span>{' '}
           {activeMetrics.cashRunwayDays < activeMetrics.financingDays ? (
             <span className="font-semibold text-red-700">
-              · Shortfall before maturity
+              Shortfall before maturity
             </span>
           ) : (
             <span className="font-semibold text-emerald-700">
-              · Covers maturity
+              Covers maturity
             </span>
           )}
         </p>
-      </div>
+      </Card>
     </section>
   );
 }

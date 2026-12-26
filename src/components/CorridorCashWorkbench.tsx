@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Binary,
   Check,
@@ -11,6 +11,10 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
 import { SME_PRESETS } from '@/data/sme-presets';
 import { formatMoneyMinor, runLcSimulation } from '@/lib/finance-engine';
@@ -29,6 +33,15 @@ import { WaterfallAndFrontier } from './WaterfallAndFrontier';
 
 const TENOR_OPTIONS: LcTenorDays[] = [60, 90, 120, 180];
 const EXTENSION_OPTIONS: Array<0 | 30 | 60> = [0, 30, 60];
+const BUFFER_STEP_LOCAL_MINOR = 150_000_000n;
+
+function isValidTenor(val: number): val is LcTenorDays {
+  return val === 60 || val === 90 || val === 120 || val === 180;
+}
+
+function isValidExtension(val: number): val is 0 | 30 | 60 {
+  return val === 0 || val === 30 || val === 60;
+}
 
 export function CorridorCashWorkbench() {
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
@@ -51,6 +64,48 @@ export function CorridorCashWorkbench() {
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [memoOpen, setMemoOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+
+  // Hydrate shared scenario state from URL query parameters
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const presetParam = params.get('preset');
+    const ccParam = params.get('cc') as CountryCode | null;
+    const fxParam = params.get('fx');
+    const frtParam = params.get('frt');
+    const rateParam = params.get('rate');
+    const tenorParam = params.get('tenor');
+    const passParam = params.get('pass');
+    const bufParam = params.get('buf');
+    const extParam = params.get('ext');
+
+    if (presetParam && SME_PRESETS.some((p) => p.id === presetParam)) {
+      setSelectedPresetId(presetParam);
+    }
+    if (ccParam && ccParam in COUNTRY_BASELINES) {
+      setSelectedCountry(ccParam);
+    }
+    if (fxParam || frtParam || rateParam || tenorParam) {
+      setShock((prev) => {
+        const parsedTenor = tenorParam ? Number(tenorParam) : prev.lcTenorDays;
+        return {
+          fxDepreciationBps: fxParam ? Math.max(0, Math.min(2500, Number(fxParam))) : prev.fxDepreciationBps,
+          freightSurgeBps: frtParam ? Math.max(0, Math.min(8000, Number(frtParam))) : prev.freightSurgeBps,
+          localRateShiftBps: rateParam ? Math.max(0, Math.min(600, Number(rateParam))) : prev.localRateShiftBps,
+          lcTenorDays: isValidTenor(parsedTenor) ? parsedTenor : prev.lcTenorDays,
+        };
+      });
+    }
+    if (passParam || bufParam || extParam) {
+      setLevers((prev) => {
+        const parsedExt = extParam ? Number(extParam) : prev.tenorExtensionDays;
+        return {
+          pricePassThroughBps: passParam ? Math.max(0, Math.min(1500, Number(passParam))) : prev.pricePassThroughBps,
+          cashBufferInjectionLocalMinor: bufParam === '1' ? BUFFER_STEP_LOCAL_MINOR : prev.cashBufferInjectionLocalMinor,
+          tenorExtensionDays: isValidExtension(parsedExt) ? parsedExt : prev.tenorExtensionDays,
+        };
+      });
+    }
+  }, []);
 
   const preset =
     SME_PRESETS.find((p) => p.id === selectedPresetId) ?? SME_PRESETS[0]!;
@@ -105,9 +160,11 @@ export function CorridorCashWorkbench() {
       rate: String(shock.localRateShiftBps),
       tenor: String(shock.lcTenorDays),
       pass: String(levers.pricePassThroughBps),
+      buf: levers.cashBufferInjectionLocalMinor > 0n ? '1' : '0',
       ext: String(levers.tenorExtensionDays),
     });
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState(null, '', url);
     try {
       await navigator.clipboard.writeText(url);
       setCopiedUrl(true);
@@ -118,44 +175,31 @@ export function CorridorCashWorkbench() {
   }
 
   const activeMetrics = hasLevers ? result.mitigated : result.shocked;
-  const bufferStepLocalMinor = 150_000_000n; // 1.5M local units
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] pb-12">
-      {/* Top Institutional Header */}
+    <div className="min-h-screen bg-[#f4f6fa] pb-12">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f4c5c] text-white">
-              <Radar className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-white shadow-xs">
+              <Radar className="h-4.5 w-4.5" />
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900">
                 LCRadar
               </h1>
-              <p className="text-[11px] text-slate-500">
-                Deterministic LC &amp; FX Shock Simulator · Zero Auth Demo
+              <p className="text-[11px] font-medium text-slate-500">
+                LC, FX &amp; Freight Risk Simulator
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 sm:inline-block">
-              BigInt Minor-Unit Engine
-            </span>
-            <button
-              type="button"
-              onClick={() => setLedgerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Binary className="h-3.5 w-3.5 text-[#0f4c5c]" />
-              Math Proof
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyShareLink}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3b47]"
-            >
+            <Button variant="secondary" size="sm" onClick={() => setLedgerOpen(true)}>
+              <Binary className="h-3.5 w-3.5 text-blue-700" />
+              Audit Ledger
+            </Button>
+            <Button size="sm" onClick={handleCopyShareLink}>
               {copiedUrl ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
@@ -167,26 +211,33 @@ export function CorridorCashWorkbench() {
                   Share Scenario
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 pt-5 sm:px-6">
-        {/* 1-Click SME Presets */}
-        <section
-          aria-label="1-Click SME Importer Presets"
-          className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
-        >
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              1-Click SME Presets (No Login Required)
-            </span>
-            <span className="text-[11px] text-slate-500">
-              Benchmark data for simulation only — not live bank FX quotes
-            </span>
+        {/* Crisp Orientation Header */}
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900">
+              Stress-test any USD Letter of Credit in seconds
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Pick a trade corridor, adjust FX or freight shocks, and test recovery levers before maturity.
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <Badge variant="default" className="w-fit">
+            9 Regional Trade Hubs
+          </Badge>
+        </div>
+
+        {/* 1-Click Presets */}
+        <Card className="p-4">
+          <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Quick Load Scenarios
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {SME_PRESETS.map((p) => {
               const isSelected = p.id === preset.id;
               return (
@@ -194,28 +245,28 @@ export function CorridorCashWorkbench() {
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectPreset(p.id)}
-                  className={`flex flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-all ${
+                  className={`flex cursor-pointer flex-col items-start rounded-lg border px-3.5 py-2.5 text-left transition-all ${
                     isSelected
-                      ? 'border-[#0f4c5c] bg-[#0f4c5c]/5 ring-1 ring-[#0f4c5c]'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
+                      : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'
                   }`}
                 >
                   <span className="text-xs font-semibold text-slate-900">
                     {p.title}
                   </span>
-                  <span className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  <span className="mt-0.5 font-mono text-[11px] font-medium text-blue-800">
                     {p.subtitle}
                   </span>
-                  <span className="mt-1 text-[10px] text-slate-500">
+                  <span className="mt-1 text-[11px] text-slate-500">
                     {p.sector}
                   </span>
                 </button>
               );
             })}
           </div>
-        </section>
+        </Card>
 
-        {/* Map + Shock Sliders */}
+        {/* Map + Shock Controls */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <CountryRiskAtlas
@@ -224,17 +275,17 @@ export function CorridorCashWorkbench() {
             />
           </div>
 
-          <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <Card className="flex flex-col justify-between p-5 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[#0f4c5c]" />
+                  <SlidersHorizontal className="h-4 w-4 text-blue-700" />
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Macro &amp; Corridor Shock Inputs
+                    Shock Inputs
                   </h2>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="link"
                   onClick={() =>
                     setShock({
                       fxDepreciationBps: 0,
@@ -243,109 +294,89 @@ export function CorridorCashWorkbench() {
                       lcTenorDays: preset.defaultTenorDays,
                     })
                   }
-                  className="text-xs font-medium text-[#0f4c5c] hover:underline"
                 >
-                  Reset shocks
-                </button>
+                  Reset
+                </Button>
               </div>
 
-              <div className="mt-4 space-y-5">
-                {/* FX Depreciation */}
+              <div className="mt-5 space-y-6">
                 <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label
-                      htmlFor="fx-slider"
-                      className="font-semibold text-slate-800"
-                    >
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-800">
                       FX Depreciation ({country.currencyCode} vs USD)
-                    </label>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    </span>
+                    <span className="font-mono font-bold text-blue-800 tabular-nums">
                       +{(shock.fxDepreciationBps / 100).toFixed(1)}%
                     </span>
                   </div>
-                  <input
-                    id="fx-slider"
-                    type="range"
+                  <Slider
                     min={0}
                     max={2500}
                     step={50}
-                    value={shock.fxDepreciationBps}
-                    onChange={(e) =>
+                    value={[shock.fxDepreciationBps]}
+                    onValueChange={(vals) =>
                       setShock((prev) => ({
                         ...prev,
-                        fxDepreciationBps: Number(e.target.value),
+                        fxDepreciationBps: vals[0] ?? prev.fxDepreciationBps,
                       }))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer accent-[#0f4c5c]"
+                    aria-label="FX Depreciation"
                   />
                 </div>
 
-                {/* Freight Surge */}
                 <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label
-                      htmlFor="freight-slider"
-                      className="font-semibold text-slate-800"
-                    >
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-800">
                       Maritime Freight Surge
-                    </label>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    </span>
+                    <span className="font-mono font-bold text-blue-800 tabular-nums">
                       +{(shock.freightSurgeBps / 100).toFixed(0)}%
                     </span>
                   </div>
-                  <input
-                    id="freight-slider"
-                    type="range"
+                  <Slider
                     min={0}
                     max={8000}
                     step={250}
-                    value={shock.freightSurgeBps}
-                    onChange={(e) =>
+                    value={[shock.freightSurgeBps]}
+                    onValueChange={(vals) =>
                       setShock((prev) => ({
                         ...prev,
-                        freightSurgeBps: Number(e.target.value),
+                        freightSurgeBps: vals[0] ?? prev.freightSurgeBps,
                       }))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer accent-[#0f4c5c]"
+                    aria-label="Maritime Freight Surge"
                   />
                 </div>
 
-                {/* Local Rate Shift */}
                 <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label
-                      htmlFor="rate-slider"
-                      className="font-semibold text-slate-800"
-                    >
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-800">
                       Local Borrowing Rate Shift
-                    </label>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    </span>
+                    <span className="font-mono font-bold text-blue-800 tabular-nums">
                       +{shock.localRateShiftBps} bps
                     </span>
                   </div>
-                  <input
-                    id="rate-slider"
-                    type="range"
+                  <Slider
                     min={0}
                     max={600}
                     step={25}
-                    value={shock.localRateShiftBps}
-                    onChange={(e) =>
+                    value={[shock.localRateShiftBps]}
+                    onValueChange={(vals) =>
                       setShock((prev) => ({
                         ...prev,
-                        localRateShiftBps: Number(e.target.value),
+                        localRateShiftBps: vals[0] ?? prev.localRateShiftBps,
                       }))
                     }
-                    className="mt-2 h-2 w-full cursor-pointer accent-[#0f4c5c]"
+                    aria-label="Local Borrowing Rate Shift"
                   />
                 </div>
 
-                {/* LC Tenor */}
                 <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    LC Tenor (Days)
+                  <p className="mb-2 text-xs font-semibold text-slate-800">
+                    LC Tenor
                   </p>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-4 gap-2">
                     {TENOR_OPTIONS.map((t) => (
                       <button
                         key={t}
@@ -353,10 +384,10 @@ export function CorridorCashWorkbench() {
                         onClick={() =>
                           setShock((prev) => ({ ...prev, lcTenorDays: t }))
                         }
-                        className={`rounded-md border py-1.5 font-mono text-xs font-semibold transition-colors ${
+                        className={`cursor-pointer rounded-lg border py-1.5 font-mono text-xs font-semibold transition-all ${
                           shock.lcTenorDays === t
-                            ? 'border-[#0f4c5c] bg-[#0f4c5c] text-white'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-blue-700 bg-blue-700 text-white shadow-xs'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
                         }`}
                       >
                         {t}d
@@ -367,21 +398,16 @@ export function CorridorCashWorkbench() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-slate-700">
-                  Shocked Covenant Status
-                </span>
-                <StatusBadge status={result.shocked.covenantStatus} />
-              </div>
-              <p className="mt-1 font-mono text-[11px] text-slate-500">
-                CIF + Duty compounds FX × Freight multiplicatively.
-              </p>
+            <div className="mt-6 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+              <span className="font-medium text-slate-700">
+                Shocked Covenant Status
+              </span>
+              <StatusBadge status={result.shocked.covenantStatus} />
             </div>
-          </section>
+          </Card>
         </div>
 
-        {/* KPI Strip */}
+        {/* KPI Cards */}
         <MetricsPanel
           country={country}
           preset={preset}
@@ -389,7 +415,7 @@ export function CorridorCashWorkbench() {
           hasLevers={hasLevers}
         />
 
-        {/* Waterfall + 2D Safe Operating Frontier */}
+        {/* Waterfall + 2D Frontier */}
         <WaterfallAndFrontier
           country={country}
           activeMetrics={activeMetrics}
@@ -399,90 +425,85 @@ export function CorridorCashWorkbench() {
         />
 
         {/* Interactive Recovery Solver */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-[#0f4c5c]" />
+              <Wrench className="h-4 w-4 text-blue-700" />
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Interactive Recovery Solver
+                  Recovery Solver
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Test real treasury countermeasures and watch DSCR move live
+                  Combine pricing, liquidity, and tenor levers to restore covenant headroom
                 </p>
               </div>
             </div>
             {result.covenantRecovered && (
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-                Recovered: {result.shocked.covenantStatus} → SAFE
-              </span>
+              <Badge variant="safe">
+                Recovered: {result.shocked.covenantStatus} to SAFE
+              </Badge>
             )}
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-              <div className="flex items-center justify-between text-xs">
-                <label
-                  htmlFor="pass-through-slider"
-                  className="font-semibold text-slate-800"
-                >
-                  Domestic Price Pass-Through
-                </label>
-                <span className="font-mono font-bold text-slate-900 tabular-nums">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+              <div className="mb-3 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-800">
+                  Price Pass-Through
+                </span>
+                <span className="font-mono font-bold text-blue-800 tabular-nums">
                   +{(levers.pricePassThroughBps / 100).toFixed(0)}%
                 </span>
               </div>
-              <input
-                id="pass-through-slider"
-                type="range"
+              <Slider
                 min={0}
                 max={1500}
                 step={100}
-                value={levers.pricePassThroughBps}
-                onChange={(e) =>
+                value={[levers.pricePassThroughBps]}
+                onValueChange={(vals) =>
                   setLevers((prev) => ({
                     ...prev,
-                    pricePassThroughBps: Number(e.target.value),
+                    pricePassThroughBps: vals[0] ?? prev.pricePassThroughBps,
                   }))
                 }
-                className="mt-2.5 h-2 w-full cursor-pointer accent-[#0f4c5c]"
+                aria-label="Domestic Price Pass-Through"
               />
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                Phased wholesale repricing to protect gross margin.
+              <p className="mt-2.5 text-[11px] text-slate-500">
+                Phased wholesale repricing to defend gross margin.
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
               <p className="text-xs font-semibold text-slate-800">
-                Working-Capital Cash Buffer
+                Cash Buffer Reserve
               </p>
-              <button
-                type="button"
+              <Button
+                variant={
+                  levers.cashBufferInjectionLocalMinor > 0n
+                    ? 'default'
+                    : 'secondary'
+                }
+                className="mt-2.5 w-full font-mono"
                 onClick={() =>
                   setLevers((prev) => ({
                     ...prev,
                     cashBufferInjectionLocalMinor:
                       prev.cashBufferInjectionLocalMinor > 0n
                         ? 0n
-                        : bufferStepLocalMinor,
+                        : BUFFER_STEP_LOCAL_MINOR,
                   }))
                 }
-                className={`mt-2.5 w-full rounded-md border py-1.5 font-mono text-xs font-semibold transition-colors ${
-                  levers.cashBufferInjectionLocalMinor > 0n
-                    ? 'border-[#0f4c5c] bg-[#0f4c5c] text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                }`}
               >
                 {levers.cashBufferInjectionLocalMinor > 0n
-                  ? `Active: +${formatMoneyMinor(bufferStepLocalMinor, country.currencySymbol, false)}`
-                  : `Add +${formatMoneyMinor(bufferStepLocalMinor, country.currencySymbol, false)} Buffer`}
-              </button>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                Extends cash runway before customs duty triggers.
+                  ? `Active: +${formatMoneyMinor(BUFFER_STEP_LOCAL_MINOR, country.currencySymbol, false)}`
+                  : `Add +${formatMoneyMinor(BUFFER_STEP_LOCAL_MINOR, country.currencySymbol, false)}`}
+              </Button>
+              <p className="mt-2 text-[11px] text-slate-500">
+                Adds liquidity prior to customs duty settlement.
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
               <p className="text-xs font-semibold text-slate-800">
                 UPAS / LC Tenor Extension
               </p>
@@ -497,52 +518,45 @@ export function CorridorCashWorkbench() {
                         tenorExtensionDays: ext,
                       }))
                     }
-                    className={`rounded-md border py-1.5 font-mono text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-lg border py-1.5 font-mono text-xs font-semibold transition-all ${
                       levers.tenorExtensionDays === ext
-                        ? 'border-[#0f4c5c] bg-[#0f4c5c] text-white'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        ? 'border-blue-700 bg-blue-700 text-white shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
                     }`}
                   >
                     {ext === 0 ? 'None' : `+${ext}d`}
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                Shows interest cost vs. maturity alignment trade-off.
+              <p className="mt-2 text-[11px] text-slate-500">
+                Aligns repayment with domestic receivables.
               </p>
             </div>
           </div>
-        </section>
+        </Card>
 
-        {/* CFO Playbook + Banker Memo CTA */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        {/* Action Playbook */}
+        <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#0f4c5c]" />
+              <Sparkles className="h-4 w-4 text-blue-700" />
               <h3 className="text-sm font-semibold text-slate-900">
                 CFO Action Playbook
               </h3>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                Deterministic Rule Engine (Bedrock Hook Ready)
-              </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setLedgerOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 <Binary className="h-3.5 w-3.5" />
-                Inspect Math Proof
-              </button>
-              <button
-                type="button"
-                onClick={() => setMemoOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0b3b47]"
-              >
+                Audit Ledger
+              </Button>
+              <Button size="sm" onClick={() => setMemoOpen(true)}>
                 <FileText className="h-3.5 w-3.5" />
-                Generate Banker Memo
-              </button>
+                Banker Brief
+              </Button>
             </div>
           </div>
 
@@ -554,28 +568,27 @@ export function CorridorCashWorkbench() {
             {playbook.bullets.map((b) => (
               <div
                 key={b.title}
-                className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5"
+                className="rounded-lg border border-slate-200 bg-slate-50/60 p-4"
               >
                 <p className="text-xs font-semibold text-slate-900">{b.title}</p>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                   {b.action}
                 </p>
-                <p className="mt-2 inline-block rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0f4c5c] ring-1 ring-slate-200">
+                <Badge variant="default" className="mt-2.5 font-mono">
                   {b.metricImpact}
-                </p>
+                </Badge>
               </div>
             ))}
           </div>
-        </section>
+        </Card>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
+          <span className="font-semibold text-slate-800">LCRadar</span>
           <span>
-            LCRadar · MIT Open Source · Built for AWS Amplify your Ideas
-            Competition (#commercial-potential)
-          </span>
-          <span>
-            Illustrative benchmark simulations — not live banking quotes or
-            financial advice.
+            Designed and Developed by{' '}
+            <strong className="font-semibold text-slate-900">
+              Md Golam Mubasshir Rafi
+            </strong>
           </span>
         </footer>
       </main>
