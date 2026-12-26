@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { COUNTRY_BASELINES } from '@/data/country-baselines';
+import { CRISIS_SCENARIOS } from '@/data/crisis-scenarios';
 import { SME_PRESETS } from '@/data/sme-presets';
 import { formatFxRate, formatMoneyMinor, formatScaled, runLcSimulation } from '@/lib/finance-engine';
 import { buildDeterministicPlaybook } from '@/lib/playbook-fallback';
@@ -481,7 +482,50 @@ export function CorridorCashWorkbench() {
                   </Button>
                 </div>
 
-                <div className="mt-5 space-y-5">
+                <div className="mt-3.5">
+                  <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5c6773]">
+                    {lang === 'bn' ? 'ক্রাইসিস রিপ্লে (১-ক্লিক)' : 'Crisis Replay'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
+                    {CRISIS_SCENARIOS.map((sc) => {
+                      const active =
+                        shock.fxDepreciationBps === sc.fxDepreciationBps &&
+                        shock.freightSurgeBps === sc.freightSurgeBps &&
+                        shock.localRateShiftBps === sc.localRateShiftBps;
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          title={sc.summary}
+                          onClick={() =>
+                            setShock((prev) => ({
+                              ...prev,
+                              fxDepreciationBps: sc.fxDepreciationBps,
+                              freightSurgeBps: sc.freightSurgeBps,
+                              localRateShiftBps: sc.localRateShiftBps,
+                            }))
+                          }
+                          className={cn(
+                            'cursor-pointer rounded-md border px-2.5 py-1.5 text-left transition-colors',
+                            active
+                              ? 'border-[#1f7a5c] bg-[#ebf4f0] text-[#1f7a5c] ring-1 ring-[#1f7a5c]/30'
+                              : 'border-[#d3d9de] bg-[#f9fafb] text-[#151f28] hover:border-[#2273c3] hover:bg-[#ecf3fa]'
+                          )}
+                        >
+                          <span className="block text-[11px] font-bold">
+                            {lang === 'bn' ? sc.bnLabel : sc.label}
+                          </span>
+                          <span className="block truncate font-mono text-[10px] text-[#5c6773]">
+                            FX +{(sc.fxDepreciationBps / 100).toFixed(0)}% · Frt +
+                            {(sc.freightSurgeBps / 100).toFixed(0)}%
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-4">
                   <div>
                     <div className="mb-1.5 flex items-center justify-between text-sm">
                       <span className="font-semibold text-[#151f28]">

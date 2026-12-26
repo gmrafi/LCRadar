@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRY_BASELINES } from '../src/data/country-baselines';
+import { CRISIS_SCENARIOS } from '../src/data/crisis-scenarios';
 import { SME_PRESETS } from '../src/data/sme-presets';
 import {
   classifyCovenant,
@@ -212,6 +213,28 @@ describe('Recovery solver, frontier matrix & fallback playbook', () => {
       expect(result.shocked.cashRunwayDays).toBeGreaterThanOrEqual(0);
       expect(result.shocked.cashRunwayDays).toBeLessThanOrEqual(365);
       expect(result.baseline.totalLandedCostLocalMinor > 0n).toBe(true);
+    }
+  });
+
+  it('produces strictly higher landed cost for severe crisis replay presets vs baseline', () => {
+    const base = CRISIS_SCENARIOS.find((s) => s.id === 'baseline')!;
+    const severe = CRISIS_SCENARIOS.filter((s) => s.id !== 'baseline');
+
+    const baseRes = runLcSimulation(bd, dhakaPreset, {
+      ...base,
+      lcTenorDays: dhakaPreset.defaultTenorDays,
+    });
+
+    for (const sc of severe) {
+      const res = runLcSimulation(bd, dhakaPreset, {
+        ...sc,
+        lcTenorDays: dhakaPreset.defaultTenorDays,
+      });
+      expect(
+        res.shocked.totalLandedCostLocalMinor >
+          baseRes.shocked.totalLandedCostLocalMinor
+      ).toBe(true);
+      expect(res.shocked.dscrX100 < baseRes.shocked.dscrX100).toBe(true);
     }
   });
 });

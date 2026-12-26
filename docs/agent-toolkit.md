@@ -1,6 +1,6 @@
 # AWS Agent Toolkit Usage Log
 
-This file records the exact, honest record of installing and using the **AWS Agent Toolkit** skills for **LCRadar** (Amplify Your Ideas Competition — `#commercial-potential`).
+This file records the exact, honest record of installing and using the **AWS Agent Toolkit** skills for **LCRadar** (Amplify Your Ideas Competition, `#commercial-potential`).
 
 ## Environment & Installation (2026-12-26)
 
@@ -22,10 +22,21 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
 3. **Database & RLS Discipline (Planned for Phase 2):** When adding shared scenario persistence via Amplify Gen 3 managed PostgreSQL, all tables will live in `public`, be created via new files in `migrations/`, and include explicit grants, Row Level Security (RLS), and policies.
 4. **Local-First Before Cloud Deploy:** Core deterministic finance engine and UI are developed and verified locally before cloud account activation and `preview` -> `production` deployment.
 
+## Amplify Gen 3 Cloud Setup (2026-12-26)
+
+* Executed `aws amplifygen3 create --name lcradar --region us-east-1` (generated `amplify.jsonc` with `npx @aws-amplifygen3/adapter-nextjs` and `.amplify` output directory).
+* Environments created: `preview` (default) and `production`.
+* First `preview` deployment (`aws amplifygen3 deploy --region us-east-1`):
+  * **Deployment ID:** `xyf71rkz3a`
+  * **Build Status:** `SUCCEEDED` (`15:42:18` to `15:42:37`)
+  * **Deploy Status:** `SUCCEEDED` (`15:42:37` to `15:42:46`)
+  * **Live Preview URL:** `https://preview-7zyn--lcradar.amplify.app`
+  * **Monitor:** `https://us-east-1.console.aws.amazon.com/amplifygen3/apps/lcradar/deployments/preview/xyf71rkz3a`
+
 ## Pending Milestones (To Be Recorded Honestly as Completed)
 
-* [ ] Initialize `amplify.jsonc` and local/cloud `preview` environment via `aws amplifygen3`.
-* [ ] Add PostgreSQL migration for `country_baselines` and `saved_scenarios` with RLS.
+* [x] Initialize `amplify.jsonc` and cloud app `lcradar` via `aws amplifygen3 create`.
+* [x] Complete and verify first `preview` deployment URL via `aws amplifygen3 deploy`.
+* [ ] Add PostgreSQL migration for `saved_scenarios` with explicit grants and RLS.
 * [ ] Attach Amazon Bedrock integration server-side (no hardcoded credentials).
-* [ ] Verify live `production` URL in an incognito browser (check env vars & branch name).
-* [ ] Capture exact `aws amplifygen3 deploy` output and live `*.amplifyapp.com` URL here.
+* [ ] Verify live `production` URL in an incognito browser after explicit confirmation.
