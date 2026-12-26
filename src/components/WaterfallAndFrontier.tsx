@@ -25,12 +25,12 @@ function formatShortLocal(minorUnits: bigint, symbol: string): string {
 
 function cellColors(status: CovenantStatus): string {
   if (status === 'SAFE') {
-    return 'bg-emerald-50 text-emerald-900 border-emerald-200';
+    return 'bg-emerald-50 text-emerald-950 border-emerald-300';
   }
   if (status === 'WATCHLIST') {
-    return 'bg-amber-50 text-amber-900 border-amber-200';
+    return 'bg-amber-50 text-amber-950 border-amber-300';
   }
-  return 'bg-red-50 text-red-900 border-red-200';
+  return 'bg-red-50 text-red-950 border-red-300';
 }
 
 interface WaterfallAndFrontierProps {
@@ -60,46 +60,49 @@ export function WaterfallAndFrontier({
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <Card className="p-5">
-        <div className="flex items-center justify-between gap-2">
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-blue-700" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              LC Lifecycle Cash Waterfall
+            <h3 className="text-base font-bold text-slate-950">
+              Cash Balance Over the LC Cycle
             </h3>
           </div>
-          <span className="text-[11px] font-medium text-slate-500">
-            Cumulative ({country.currencyCode})
+          <span className="text-xs font-semibold text-slate-600">
+            {country.currencyCode}
           </span>
         </div>
+        <p className="mt-1 text-sm text-slate-600">
+          See how cash moves from opening the LC to final debt repayment.
+        </p>
 
-        <div className="mt-4 space-y-4">
+        <div className="mt-5 space-y-4">
           {activeMetrics.waterfall.map((pt) => {
             const isNeg = pt.cumulativeCashLocalMinor < 0n;
             const absVal = isNeg
               ? -pt.cumulativeCashLocalMinor
               : pt.cumulativeCashLocalMinor;
             const widthPct = Math.max(
-              6,
+              8,
               Math.min(100, Number((absVal * 100n) / maxAbsCash))
             );
             return (
               <div key={`${pt.day}-${pt.label}`}>
-                <div className="flex items-baseline justify-between gap-2 text-xs">
-                  <div>
-                    <span className="font-mono font-semibold text-blue-700">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-blue-700">
                       Day {pt.day}
                     </span>{' '}
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-slate-950">
                       {pt.label}
                     </span>
-                    <span className="ml-1.5 hidden text-slate-500 sm:inline">
+                    <span className="ml-1.5 hidden text-xs text-slate-600 xl:inline">
                       ({pt.event})
                     </span>
                   </div>
                   <span
-                    className={`font-mono font-bold tabular-nums ${
-                      isNeg ? 'text-red-700' : 'text-slate-900'
+                    className={`shrink-0 font-mono text-sm font-bold tabular-nums ${
+                      isNeg ? 'text-red-700' : 'text-slate-950'
                     }`}
                   >
                     {formatShortLocal(
@@ -108,10 +111,10 @@ export function WaterfallAndFrontier({
                     )}
                   </span>
                 </div>
-                <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-1.5 h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
                     className={`h-full rounded-full transition-all duration-200 ${
-                      isNeg ? 'bg-red-500' : 'bg-blue-700'
+                      isNeg ? 'bg-red-600' : 'bg-blue-700'
                     }`}
                     style={{ width: `${widthPct}%` }}
                   />
@@ -122,30 +125,33 @@ export function WaterfallAndFrontier({
         </div>
       </Card>
 
-      <Card className="p-5">
-        <div className="flex items-center justify-between gap-2">
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Grid3x3 className="h-4 w-4 text-blue-700" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Safe Operating Frontier (DSCR)
+            <h3 className="text-base font-bold text-slate-950">
+              Safe Operating Frontier
             </h3>
           </div>
-          <span className="text-[11px] font-medium text-slate-500">
-            FX vs. Freight
+          <span className="text-xs font-semibold text-slate-600">
+            DSCR Matrix
           </span>
         </div>
+        <p className="mt-1 text-sm text-slate-600">
+          Green cells stay healthy. Red cells breach your bank covenant.
+        </p>
 
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-separate border-spacing-1 text-center text-[11px]">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full border-separate border-spacing-1.5 text-center text-xs">
             <thead>
               <tr>
-                <th className="px-1 py-1 text-left font-medium text-slate-500">
+                <th className="px-1 py-1 text-left font-semibold text-slate-600">
                   FX \ Frt
                 </th>
                 {freightLabels.map((lbl) => (
                   <th
                     key={lbl}
-                    className="px-1 py-1 font-mono font-medium text-slate-500"
+                    className="px-1 py-1 font-mono font-semibold text-slate-700"
                   >
                     {lbl}
                   </th>
@@ -157,7 +163,7 @@ export function WaterfallAndFrontier({
                 const fxBps = row[0]?.fxDepreciationBps ?? 0;
                 return (
                   <tr key={fxBps}>
-                    <td className="pr-1.5 text-left font-mono font-semibold text-slate-600">
+                    <td className="pr-1.5 text-left font-mono font-bold text-slate-700">
                       +{fxBps / 100}%
                     </td>
                     {row.map((cell) => {
@@ -167,7 +173,7 @@ export function WaterfallAndFrontier({
                       return (
                         <td
                           key={`${cell.fxDepreciationBps}-${cell.freightSurgeBps}`}
-                          className={`rounded-md border px-1.5 py-2 font-mono font-semibold tabular-nums transition-all ${cellColors(
+                          className={`rounded-md border px-2 py-2.5 font-mono text-xs font-bold tabular-nums transition-all ${cellColors(
                             cell.covenantStatus
                           )} ${isNearest ? 'ring-2 ring-blue-700 ring-offset-1' : ''}`}
                         >
@@ -181,17 +187,17 @@ export function WaterfallAndFrontier({
             </tbody>
           </table>
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-xs border border-emerald-300 bg-emerald-100" />
+        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-xs border border-emerald-400 bg-emerald-100" />
             SAFE (1.25x+)
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-xs border border-amber-300 bg-amber-100" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-xs border border-amber-400 bg-amber-100" />
             WATCHLIST (1.00 to 1.24x)
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-xs border border-red-300 bg-red-100" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-xs border border-red-400 bg-red-100" />
             BREACH (below 1.00x)
           </span>
         </div>
