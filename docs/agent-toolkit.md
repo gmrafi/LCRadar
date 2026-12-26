@@ -47,11 +47,39 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
   * **Build Command:** `npx @aws-amplifygen3/adapter-nextjs` (`npm ci`, output `.amplify`)
   * **Firewall:** `Secured by default`
 
+## Amplify Gen 3 Managed Postgres 17, RLS & Bedrock Connections (2026-12-26)
+
+* Disabled fork PR deployments on `preview` (`aws amplifygen3 env edit --app lcradar --env preview --deploy-on-fork-pull-request disable --region us-east-1`) as required before attaching a backend.
+* Added Amplify Gen 3 fullstack backend via `aws amplifygen3 local backend add` (`amplify.jsonc` updated; installed `@aws-amplifygen3/backend-client-js`, `@aws-amplifygen3/auth-js`, `@aws-amplifygen3/postgrest-js`, `@aws-amplifygen3/db-js`, and `@aws-amplifygen3/adapter-nextjs@^1.1.1`).
+* Connected **two least-privilege pinned Amazon Bedrock integrations** to `preview`:
+  * `bedrock_text` -> `arn:aws:bedrock:us-east-1:004792417351:inference-profile/us.amazon.nova-micro-v1:0` (`TEXT_BEDROCK_REGION`, `TEXT_BEDROCK_MODEL_ID`).
+  * `bedrock_vision` -> `arn:aws:bedrock:us-east-1:004792417351:inference-profile/us.amazon.nova-lite-v1:0` (`VISION_BEDROCK_REGION`, `VISION_BEDROCK_MODEL_ID`).
+* First fullstack `preview` deployment (`aws amplifygen3 deploy --env preview --region us-east-1`):
+  * **Deployment ID:** `2bdf8vrc1b`
+  * **Migrations Applied:** `2 applied` (`20261226180000_create_lcradar_rls.sql`, `20261226180100_seed_demo_deal_rooms.sql`) in `23s`
+  * **Backend Status:** `READY` (`/health` HTTP `200`, `MonthlyBackendCapacityUnitHours: 0.0`)
+  * **Live Preview URL:** `https://preview-7zyn--lcradar.amplify.app` (all 6 routes HTTP `200`)
+* **Verified Live Security & Integrity Checks on `preview`:**
+  * Deal Room mode: `LIVE_POSTGRES_RLS` (`bankerAllowed: true`, `rows: 1`, `private_column_leak_count: 0`).
+  * Direct unprivileged `anon` table probe (`GET /rest/lc_simulations?select=private_gross_margin_bps`): **`HTTP 401`, code `42501` (`permission denied for table lc_simulations`)**.
+  * SHA-256 Proof Seal verification (`POST /api/deal-room/demo-dhaka-textile-upas/verify`): **`verified: true`, `source: POSTGRES_RECOMPUTED`** (`bf51b08162b704423db2878969b1a8cd62dafecf407294d172b5c0886284cfb9`).
+  * Live revocation test (`demo-mumbai-api-breach`): `revoked: true` -> **`afterRevokeAllowed: false`, `afterRevokeRows: 0`** -> `restored: true`.
+  * Portfolio persistence (`GET /api/portfolio`): **`persisted: true`, `itemCount: 4`**.
+  * Live FX feed (`GET /api/fx-rates`): **`ecb-live` (`2026-12-24`)**.
+* **Honest Account Finding (Amazon Bedrock):**
+  * Both live runtime calls and direct AWS CLI `aws bedrock-runtime converse` tests for `us.amazon.nova-micro-v1:0` and `us.amazon.nova-lite-v1:0` returned `ValidationException: Error 002: Access to Bedrock models is not allowed for this account`.
+  * Deterministic Tier 1 SWIFT MT700 parser and SWIFT MT707 fallback handled the restriction gracefully with zero HTTP 500 errors. Next action: request AWS Support account unlock for Bedrock model access on account `004792417351`.
+* **Local Environment Note:** Docker and `psql` are not installed on the local workstation, so `aws amplifygen3 db lint --env preview` was deferred until run in AWS CloudShell or a workstation with `psql 16+`.
+
 ## Pending Milestones (To Be Recorded Honestly as Completed)
 
 * [x] Initialize `amplify.jsonc` and cloud app `lcradar` via `aws amplifygen3 create`.
 * [x] Complete and verify first `preview` deployment URL via `aws amplifygen3 deploy`.
 * [x] Complete and verify live `production` URL (`https://lcradar.amplify.app`) after explicit user approval.
 * [x] Connect GitHub repository (`gmrafi/LCRadar`) for automatic branch deployments on push.
-* [ ] Add PostgreSQL migration for `saved_scenarios` with explicit grants and RLS.
-* [ ] Attach Amazon Bedrock integration server-side (no hardcoded credentials).
+* [x] Add PostgreSQL 17 migrations with explicit grants, RLS, `private` SECURITY DEFINER RPC, and SHA-256 demo seals (`preview` live & verified).
+* [x] Attach two least-privilege pinned Amazon Bedrock integrations (`bedrock_text`, `bedrock_vision`) server-side to `preview`.
+* [ ] Unlock account-level Bedrock model access (`Error 002`) via AWS Support / Console and verify live `BEDROCK_LIVE` + `BEDROCK_CACHED` calls.
+* [ ] Connect `bedrock_text` + `bedrock_vision` to `production` and deploy verified Postgres 17 backend to `production` (`https://lcradar.amplify.app`).
+* [ ] Run `aws amplifygen3 db lint --env preview` (from CloudShell or psql 16+).
+* [ ] Update `README.md` screenshots and finalize AWS Builder Center article + demo video.

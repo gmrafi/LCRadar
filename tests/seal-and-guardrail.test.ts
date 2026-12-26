@@ -143,9 +143,9 @@ describe('SHA-256 Proof Seal & Bedrock Numeric Hallucination Guardrail', () => {
     expect(audit.status).toBe('FALLBACK_ENFORCED');
   });
 
-  it('ignores SWIFT field tags (:20:, :39A:, :47A:) and ISO dates safely', () => {
+  it('ignores SWIFT field tags (:20:, :30:YYMMDD, :39A:, :47A:) and ISO dates safely', () => {
     const allowlist = buildMetricAllowlist(country, preset, result, levers);
-    const swift = `:20:LCBD2027-88412 :39A: :47A: :79: DATE 2027-01-15 DSCR ${formatScaled(result.shocked.dscrX100, 2)}x`;
+    const swift = `:20:AMD-LCBD2027-884 :21:LCBD2027-88412 :30:261226 :39A: :47A: :79: DATE 2027-01-15 SHA256-BF51B08162B7 DSCR ${formatScaled(result.shocked.dscrX100, 2)}x`;
     const audit = verifyGeneratedNumbers(swift, allowlist);
     expect(audit.ungroundedNumbersCaught).toBe(0);
     expect(audit.status).toBe('VERIFIED_ZERO_DRIFT');
