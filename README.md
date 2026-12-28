@@ -139,6 +139,25 @@ flowchart LR
 
 ---
 
+## Screenshots (Live Production · Swiss Private Bank Theme)
+
+### 1. Calm Story Home (`/`)
+![LCRadar Story Home](./docs/screenshots/01-home-story.png)
+
+### 2. Focused 18-Hub Simulator & Risk Heat Map (`/simulator`)
+![LCRadar 18-Hub Maritime Risk Atlas](./docs/screenshots/02-simulator-atlas.png)
+
+### 3. Chokepoint Impact, Diverging Cash Waterfall & 5x5 DSCR Matrix (`/simulator` Step 2)
+![LCRadar Cash Waterfall and DSCR Frontier](./docs/screenshots/03-simulator-cash-frontier.png)
+
+### 4. Multi-LC Maturity Collision Radar (`/portfolio`)
+![LCRadar Multi-LC Portfolio Collision Radar](./docs/screenshots/04-portfolio-collision.png)
+
+### 5. Zero-Trust Banker Deal Room (`LIVE POSTGRES 17 RLS` & `401 / 42501`)
+![LCRadar Zero-Trust Banker Deal Room](./docs/screenshots/05-deal-room-rls.png)
+
+---
+
 ## Automated Verification Suite (84/84 Passed)
 
 | Test Suite | Tests | What It Proves |
