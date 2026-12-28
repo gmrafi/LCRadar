@@ -76,7 +76,16 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
   * SHA-256 Proof Seal verification: `verified: true` (`POSTGRES_RECOMPUTED`).
   * Portfolio persistence: `persisted: true` (`4` seeded items).
   * FX feed: `ecb-live` (`2026-12-24`).
-  * Numeric guardrail fix (`9cf4abe`): strips SWIFT `:30:YYMMDD` dates and `SHA256-...` prefixes before extraction (`67/67` Vitest tests passing).
+  * Numeric guardrail fix (`9cf4abe`): strips SWIFT `:30:YYMMDD` dates and `SHA256-...` prefixes before extraction.
+* **Verified Live Production Checks (`2026-12-28`, commit `4f96d91`):**
+  * All 7 routes HTTP `200`: `/`, `/simulator`, `/portfolio`, `/corridors`, `/methodology`, `/deal-room/demo-dhaka-textile-upas`, `/api/global-intel`.
+  * `/api/global-intel`: `openErLive=True` (`18` FX rates), `ecbLive=True`, `wbCpi=False`, `wbTariff=False` (fallback used cleanly during that live probe).
+  * Deal Room RLS: `mode=LIVE_POSTGRES_RLS`, `allowed=True`, `rows=1`, `directProbe=401/42501`.
+  * SHA-256 Verify & 1-Cent Tamper: `verified=True` (`POSTGRES_RECOMPUTED`, `bf51b08162b70442...`) and `?tamper=1` -> `verified=False` (`tamperSimulated=True`).
+  * 18-Hub `/api/simulate`: `BD` (`0.09x`, be `146.7715`), `DE` (`0.22x`, be `1.1427`), `JP` (`0.31x`, be `191.9249`), `NG` (`-0.01x`, be `1689.6070`).
+  * Portfolio persistence: `persisted=True` (`4` items).
+  * Bedrock status (`/api/ai/brief`): `DETERMINISTIC_FALLBACK` (`Error 002: Access to Bedrock models is not allowed for this account`).
+  * Automated tests: `84 / 84` Vitest invariants passed across `7` test files.
 * **Local Environment Note:** Docker and `psql` are not installed on the local workstation, so `aws amplifygen3 db lint --env preview` was deferred until run in AWS CloudShell or a workstation with `psql 16+`.
 
 ## Pending Milestones (To Be Recorded Honestly as Completed)

@@ -5,29 +5,30 @@
 <h1 align="center">LCRadar</h1>
 
 <p align="center">
-  <strong>Zero-Trust Letter of Credit, FX, and Freight Risk Engine on AWS Amplify Gen 3</strong>
+  <strong>Global Trade Finance & Zero-Trust Letter of Credit Risk Engine on AWS Amplify Gen 3</strong>
 </p>
 
 <p align="center">
-  <a href="https://lcradar.amplify.app"><strong>Live App: https://lcradar.amplify.app</strong></a> ·
+  <a href="https://lcradar.amplify.app"><strong>Story Home: lcradar.amplify.app</strong></a> ·
+  <a href="https://lcradar.amplify.app/simulator"><strong>Live Simulator</strong></a> ·
   <a href="https://lcradar.amplify.app/deal-room/demo-dhaka-textile-upas"><strong>Live RLS Deal Room</strong></a> ·
-  <a href="https://lcradar.amplify.app/portfolio"><strong>Portfolio Collision Radar</strong></a>
+  <a href="https://lcradar.amplify.app/portfolio"><strong>Portfolio Radar</strong></a>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f766e.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-0f172a.svg" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/TypeScript-5-0f766e.svg" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/tests-67%20passed-0f766e.svg" alt="Vitest 67 passed" />
+  <img src="https://img.shields.io/badge/tests-84%20passed-0f766e.svg" alt="Vitest 84 passed" />
+  <img src="https://img.shields.io/badge/hubs-18%20global-1d4ed8.svg" alt="18 Global Hubs" />
   <img src="https://img.shields.io/badge/Postgres%2017-RLS%20Active-0f766e.svg" alt="Postgres 17 RLS Active" />
-  <img src="https://img.shields.io/badge/FX%20Feed-ECB%20Live-0f172a.svg" alt="ECB Live FX" />
   <img src="https://img.shields.io/badge/hosted%20on-AWS%20Amplify%20Gen%203-0f766e.svg" alt="AWS Amplify Gen 3" />
 </p>
 
 <p align="center">
   <a href="#live-capabilities">Capabilities</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#screenshots">Screenshots</a> ·
+  <a href="#global-trade-hubs-18-corridors">18 Hubs</a> ·
   <a href="#live-environments--cicd">Live & CI/CD</a> ·
   <a href="#local-setup--verification">Local Setup</a> ·
   <a href="#running-cost">Cost</a>
@@ -37,9 +38,9 @@
 
 ## Overview
 
-**LCRadar** helps mid-market importers, finance managers, and trade-finance teams stress-test **60- to 180-day USD Letters of Credit (LCs)** against exchange-rate shocks, ocean freight surges, port congestion delays, and hidden SWIFT MT700 clauses before maturity.
+**LCRadar** helps mid-market importers, CFOs, credit officers, and trade advisors stress-test **60- to 180-day USD Letters of Credit (LCs)** against exchange-rate shocks, ocean freight surges, maritime chokepoint delays, and hidden SWIFT MT700 clauses before maturity.
 
-Its core engineering thesis is simple: **AI reads messy real-world documents; deterministic `BigInt` math decides every number; PostgreSQL 17 Row-Level Security protects commercial secrets.**
+Its core engineering principle is simple: **AI reads messy real-world documents; deterministic `BigInt` math decides every number; PostgreSQL 17 Row-Level Security protects commercial secrets.**
 
 Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`), with zero login wall for judges and reviewers.
 
@@ -47,34 +48,39 @@ Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`), 
 
 ## Live Capabilities
 
-1. **Unified 3-Step Simulator (`/`)**
-   * Slim **sticky 4-KPI telemetry strip** (`Cost Delta`, `Breakeven FX`, `DSCR + smart SAFE · LIQ GAP badge`, `Cash Runway`) that stays visible while dragging controls.
-   * **Step 1 (Corridor & Shocks):** Side-by-side interactive **D3-geo + TopoJSON** map (9 trade hubs, offline Natural Earth 110m), 1-click shipment presets, 1-click **Crisis Replay** scenarios (`Baseline`, `Mild Stress`, `Red Sea Shock`, `USD Squeeze`), live sliders, and DSCR Health Meter.
-   * **Step 2 (Cash Flow & Frontier):** True **zero-baseline diverging waterfall** (`Day 0 Open -> Shipment -> Customs -> Maturity`) clearly highlighting negative liquidity dips, plus a **clickable 5×5 FX × Freight DSCR matrix**.
-   * **Step 3 (Recovery & Brief):** Interactive **Recovery Solver** (price pass-through, cash buffer presets, UPAS tenor extension), **segmented Action Desk** (`CFO Brief EN/বাংলা` | `SWIFT MT707 Draft` | `Audit Ledger BigInt`), printable **Executive Covenant Brief**, and **1-click 24h Banker Deal Room** creation.
+1. **Calm Story Home (`/`) with Live Interactive Preview**
+   * Introduces LCRadar in 5 seconds with an interactive **`Normal` | `Red Sea +14d` | `Auto-Fix Applied`** `BigInt` example card, a clear 3-step workflow (`Ingest -> Stress & Solve -> Verify & Send`), and direct links to `/simulator`, `/corridors`, `/portfolio`, and `/methodology`.
+   * Legacy query links (`/?cc=DE`) redirect seamlessly (`307`) to `/simulator?cc=DE`.
 
-2. **SWIFT MT700 & Proforma Invoice Scanner (Slide-Over Drawer)**
-   * 3-tier extraction cascade (`POST /api/lc/extract`): Tier 1 deterministic SWIFT MT700 parser (`:20:`, `:32B:` straight to `BigInt`, `:39A:` tolerance surge, `:42C:` tenor, `:44E:`/`:44F:` port detection, `:44C:`, `:47A:`, `:71D:`), Tier 2 **Amazon Bedrock Nova Lite** multimodal (`PDF/PNG/JPG` + unstructured clauses) with SHA-256 caching, Tier 3 Zod validation and deterministic fallback.
-   * Includes **3 one-click authentic LC/Invoice fixtures** and injects `:39A:` tolerance exposure and `:47A:` discrepancy/demurrage costs directly into the `BigInt` engine.
+2. **Focused 3-Step LC & FX Simulator (`/simulator`)**
+   * **Slim 4-KPI Telemetry Strip:** `Cost Delta`, `Breakeven FX`, `DSCR + SAFE · LIQ GAP badge`, and `Cash Runway`, with expandable `CIF & Duty` breakdown and an active chokepoint detour badge.
+   * **Step 1 (Ingest & Shocks):** Light cartographic **18-hub D3-geo + TopoJSON** world atlas (`Route View` vs `Risk Heat`, zoom/pan/fullscreen, clickable `SUEZ` / `PANAMA` / `MALACCA` chokepoint beacons), **18 FX-calibrated regional presets**, **`Edit My LC`** custom shipment drawer, **Side-by-Side Scenario Comparator**, **1-Click Auto-Fix Solver**, and **Welcome Role Guide (`Guide` button: `Importer / CFO`, `Banker / Credit`, `Trade Advisor`)**.
+   * **Step 2 (Cash & Solve):** 4-route **Chokepoint Comparison** cards, **zero-baseline diverging cash-flow waterfall** highlighting negative liquidity dips, and a **clickable 5x5 FX x Freight DSCR matrix**.
+   * **Step 3 (Verify & Send):** Interactive **Recovery Solver** (price pass-through, cash buffer, UPAS tenor extension), **SWIFT MT707 Action Desk** (`CFO Brief` | `MT707 Draft` | `Audit Ledger BigInt`), printable **A4 Executive Covenant Brief** with live FX/World Bank snapshot, and **1-click 24h Banker Deal Room** creation.
 
-3. **Zero-Trust Importer ↔ Banker Deal Room (`/deal-room/[token]`)**
+3. **Global Risk Leaderboard (`/corridors`) & Live Telemetry (`/methodology`)**
+   * **`/corridors`:** Ranks all 18 global corridors dynamically by composite risk score, LC borrowing rate, customs duty, or maritime transit days with regional filters.
+   * **`/methodology`:** Documents the 4-stage pipeline, core `BigInt` formulas, transparent running cost table, and a **Live System Health Strip** pinging `/api/global-intel`, Postgres 17 RLS, SHA-256 verification, and Bedrock status.
+
+4. **SWIFT MT700 & Proforma Invoice Scanner (Slide-Over Drawer)**
+   * 3-tier extraction cascade (`POST /api/lc/extract`): Tier 1 deterministic SWIFT MT700 parser (`:20:`, `:32B:` straight to `BigInt`, `:39A:` tolerance surge, `:42C:` tenor, `:44E:`/`:44F:` port detection across all 18 hubs, `:44C:`, `:47A:`, `:71D:`), Tier 2 **Amazon Bedrock Nova Lite** multimodal (`PDF/PNG/JPG`) with SHA-256 caching, Tier 3 Zod validation and deterministic fallback.
+
+5. **Zero-Trust Importer / Banker Deal Room (`/deal-room/[token]`)**
    * Backed by **AWS Amplify Gen 3 Managed PostgreSQL 17 + Row-Level Security** (`migrations/20261226180000_create_lcradar_rls.sql`).
-   * **Verified Live Proof:** Direct unprivileged `anon` PostgREST probes to `GET /rest/lc_simulations?select=private_gross_margin_bps` return **`HTTP 401`, code `42501` (`permission denied for table lc_simulations`)**.
-   * Banker access routes strictly through `public.get_banker_deal_room(token)` -> `private.fetch_redacted_deal_room(token)` (non-exposed schema, `SECURITY DEFINER`, `search_path = ''`), physically omitting `private_gross_margin_bps`, `private_cash_reserve_minor`, `private_supplier_unit_cost_minor`, and `private_internal_notes` (`0` leaks verified live).
-   * Interactive **Live Revoke -> 0 Rows -> Restore**, **SHA-256 Proof Seal verification** (`POSTGRES_RECOMPUTED`), and **breach auto-escalation** (`auto_escalate_on_breach = true` when `BREACH`).
+   * **Verified Live Proof (`2026-12-28`):** Direct unprivileged `anon` PostgREST probes to `GET /rest/lc_simulations?select=private_gross_margin_bps` return **`HTTP 401`, code `42501` (`permission denied for table lc_simulations`)**.
+   * Interactive **SHA-256 Verify (`verified=True`)**, **1-Cent Tamper Test (`verified=False`)**, **Live Revoke -> 0 Rows -> Restore**, **Copy Link**, and **Banker Request Email** generator (`mailto:` + copyable draft).
 
-4. **Multi-LC Maturity Collision Radar (`/portfolio`)**
-   * Pre-seeded **4-LC portfolio** persisted in PostgreSQL 17 (`lc_portfolio_items`) per anonymous `HttpOnly` session cookie (`lcradar_sid`).
-   * **Port Congestion / Maritime Delay slider (`+0` to `+30d`)** reveals overlapping LC cash crunches on a **180-day Before vs. After SVG curve**.
-   * **Deterministic Minimum-Cost UPAS Rollover Optimizer** (`src/lib/portfolio-engine.ts`) evaluates extension combos in pure `BigInt` and picks the lowest-interest plan to clear negative cash troughs.
+6. **Multi-LC Maturity Collision Radar (`/portfolio`)**
+   * Pre-seeded **4-LC portfolio** persisted in PostgreSQL 17 (`lc_portfolio_items`) per anonymous `HttpOnly` session cookie.
+   * Includes **Port Delay slider (`+0` to `+30d`)**, 1-click **`Red Sea +24d`** crisis preset, **Before vs. After SVG curve**, deterministic minimum-cost UPAS rollover optimizer, **CSV export** (with recommended extension days and extra interest), and **Print** output.
 
-5. **SWIFT MT707 Action Desk & Numeric Hallucination Guardrail (`POST /api/ai/brief`)**
-   * Generates a formal bank-ready **SWIFT MT707 amendment request** and bilingual **EN/বাংলা CFO brief**, wired server-side to **Amazon Bedrock (`us.amazon.nova-micro-v1:0`)** with SHA-256 response caching in PostgreSQL `ai_audit_cache`, rate limiting, and explicit `maxTokens`.
-   * **Post-Generation Numeric Guardrail (`src/lib/numeric-guardrail.ts`):** Audits every numeric literal emitted by AI against the canonical `BigInt` allowlist, catching ungrounded hallucinations automatically.
-   * *Transparent Status Note:* Both pinned Bedrock integrations (`bedrock_text`, `bedrock_vision`) are connected server-side with least-privilege IAM on `preview` and `production`. At the time of testing, AWS account `004792417351` returned `ValidationException: Error 002: Access to Bedrock models is not allowed for this account` (pending AWS Support unlock). LCRadar's deterministic Tier 1 MT700 parser and MT707 generator handle this gracefully with zero HTTP 500 errors.
+7. **Extensible Multi-Language Support (`English | বাংলা | हिन्दी`)**
+   * Persistent header language switcher (`src/lib/i18n.ts` + `LanguageProvider.tsx`) synced across all routes and backed by `Plus Jakarta Sans`, `Noto Sans Bengali`, and `Noto Sans Devanagari`. Additional languages plug in via a single registry entry with automatic English fallback.
+   * Deterministic MT707 brief templates support `en`, `bn`, and `hi`.
 
-6. **Live ECB Market Rates & Bilingual UI (`EN | বাংলা`)**
-   * Cached European Central Bank reference rates via [Frankfurter API](https://www.frankfurter.app/) (`/api/fx-rates`, 1h revalidation) with deterministic fallback across **9 regional trade hubs** (`BD, IN, SG, VN, TH, KR, AE, JP, DE`).
+8. **Live Global Macro Aggregator (`/api/global-intel`)**
+   * Combines **OpenER 18-FX live spot rates** (1h cached), **Frankfurter ECB 30-day realized FX volatility** (24h cached), and **World Bank CPI inflation & tariff APIs** (24h cached with graceful fallback when upstream times out).
+   * *Transparent Bedrock Status Note:* Both pinned Bedrock integrations (`bedrock_text` -> `us.amazon.nova-micro-v1:0`, `bedrock_vision` -> `us.amazon.nova-lite-v1:0`) are connected server-side with least-privilege IAM on `preview` and `production`. As of `2026-12-28`, AWS account `004792417351` still returns `ValidationException: Error 002: Access to Bedrock models is not allowed for this account` (pending AWS Support unlock). LCRadar's deterministic Tier 1 MT700 parser and MT707 generator guarantee zero HTTP 500 errors.
 
 ---
 
@@ -82,19 +88,20 @@ Built for the **AWS Amplify your Ideas Competition** (`#commercial-potential`), 
 
 ```mermaid
 flowchart LR
-    U["User / Judge (Zero Login Wall)"] --> APP["Next.js 16 on AWS Amplify Gen 3"]
-    APP --> FX["/api/fx-rates (ECB Frankfurter + Fallback)"]
-    APP --> EXT["/api/lc/extract (MT700 Parser + Bedrock Nova Lite)"]
-    APP --> BRIEF["/api/ai/brief (BigInt + Bedrock Nova Micro + Guardrail)"]
-    APP --> PORT["/api/portfolio (BigInt Collision Optimizer)"]
-    APP --> DR["/api/deal-room/[token] (SHA-256 Seal + Verify + Revoke)"]
-    EXT --> ENG["Pure TypeScript BigInt Engine"]
+    U["User / Judge (Zero Login Wall)"] --> HOME["/ Story Home"]
+    HOME --> SIM["/simulator (3-Step Workbench)"]
+    SIM --> INTEL["/api/global-intel (OpenER 18-FX + ECB 30d Vol + World Bank)"]
+    SIM --> EXT["/api/lc/extract (MT700 Parser + Bedrock Nova Lite)"]
+    SIM --> BRIEF["/api/ai/brief (BigInt + Auto-Solver + Bedrock Nova Micro + Guardrail)"]
+    SIM --> PORT["/api/portfolio (BigInt Collision Optimizer + CSV)"]
+    SIM --> DR["/api/deal-room/[token] (SHA-256 Seal + 1c Tamper + Revoke)"]
+    EXT --> ENG["Pure TypeScript BigInt Engine (18 FX-Calibrated Hubs)"]
     BRIEF --> ENG
     ENG --> SEAL["SHA-256 Canonical Proof Seal"]
     PORT --> PG["Amplify Gen 3 Managed Postgres 17 + RLS"]
     DR --> PG
     PG --> API["PostgREST Data API (anon): /rest/lc_simulations -> 401/42501 DENIED"]
-    PG --> RPC["/rest/rpc/get_banker_deal_room -> Redacted View (0 private leaks)"]
+    PG --> RPC["/rest/rpc/get_banker_deal_room -> Redacted View"]
 ```
 
 ---
@@ -108,51 +115,41 @@ flowchart LR
 | **Production** | `main` | https://lcradar.amplify.app | Managed Postgres 17 RLS (`2 migrations applied`) + `bedrock_text` + `bedrock_vision` | Secured by default |
 | **Preview** | `*, !main` | https://preview-7zyn--lcradar.amplify.app | Managed Postgres 17 RLS (`2 migrations applied`) + `bedrock_text` + `bedrock_vision` | Secured by default |
 
-* **Verified Production Checks (`2026-12-26`):** All 6 routes `HTTP 200`, `mode=LIVE_POSTGRES_RLS`, `probe=401/42501`, `leaks=0`, `SHA256_VERIFY: verified=True (POSTGRES_RECOMPUTED)`, `PORTFOLIO: persisted=True (4 items)`, `FX: ecb-live`.
+* **Verified Production Checks (`2026-12-28`, commit `4f96d91`):**
+  * All 7 page/API routes `HTTP 200` (`/`, `/simulator`, `/portfolio`, `/corridors`, `/methodology`, `/deal-room/demo-dhaka-textile-upas`, `/api/global-intel`).
+  * `/api/global-intel`: `openErLive=True` (`18` FX rates), `ecbLive=True` (World Bank upstream returned fallback during that live probe).
+  * Deal Room RLS: `mode=LIVE_POSTGRES_RLS`, `allowed=True`, `directProbe=401/42501`.
+  * SHA-256 Proof Seal: `verified=True (POSTGRES_RECOMPUTED, bf51b08162b70442...)` and **1-cent tamper**: `verified=False (tamperSimulated=True)`.
+  * 18-hub `/api/simulate`: `BD` (`0.09x`, be `146.7715`), `DE` (`0.22x`, be `1.1427`), `JP` (`0.31x`, be `191.9249`), `NG` (`-0.01x`, be `1689.6070`).
+  * Portfolio persistence: `persisted=True` (`4` items).
 
 ---
 
-## Trade Corridors Covered (9 Hubs)
+## Global Trade Hubs (18 Corridors)
 
-| Hub | Currency | Precision | Primary Port | Volatility Band | LC Rate | Duty & VAT |
-| --- | --- | --- | --- | --- | ---: | ---: |
-| **Bangladesh (`BD`)** | `BDT` | 2-dec | Chattogram Port | Medium-High (8% to 14%) | 13.50% | 25.00% |
-| **India (`IN`)** | `INR` | 2-dec | Nhava Sheva / Mundra | Low-Medium (3% to 6%) | 9.80% | 18.00% |
-| **Singapore (`SG`)** | `SGD` | 2-dec | Port of Singapore | Low (2% to 4%) | 4.60% | 9.00% |
-| **Vietnam (`VN`)** | `VND` | 0-dec | Cat Lai (HCMC) | Low-Medium (3% to 6%) | 8.20% | 10.00% |
-| **Thailand (`TH`)** | `THB` | 2-dec | Laem Chabang | Medium (4% to 8%) | 6.50% | 12.00% |
-| **South Korea (`KR`)** | `KRW` | 0-dec | Busan Port | Medium (5% to 9%) | 5.10% | 10.00% |
-| **UAE (`AE`)** | `AED` | 2-dec | Jebel Ali Port | Pegged (<0.5%) | 6.20% | 10.00% |
-| **Japan (`JP`)** | `JPY` | 0-dec | Yokohama / Tokyo | Medium (6% to 10%) | 1.80% | 10.00% |
-| **Germany (`DE`)** | `EUR` | 2-dec | Port of Hamburg | Low-Medium (4% to 7%) | 4.20% | 19.00% |
+| Region | Hubs Included | Currencies |
+| --- | --- | --- |
+| **South Asia** | Bangladesh (`BD`), India (`IN`), Sri Lanka (`LK`), Pakistan (`PK`) | `BDT`, `INR`, `LKR`, `PKR` |
+| **Asia-Pacific** | Singapore (`SG`), Vietnam (`VN`), Thailand (`TH`), South Korea (`KR`), Japan (`JP`) | `SGD`, `VND`, `THB`, `KRW`, `JPY` |
+| **MENA & Africa** | UAE (`AE`), Egypt (`EG`), Kenya (`KE`), Nigeria (`NG`), South Africa (`ZA`) | `AED`, `EGP`, `KES`, `NGN`, `ZAR` |
+| **Europe** | Germany (`DE`), Turkiye (`TR`) | `EUR`, `TRY` |
+| **Americas** | Brazil (`BR`), Mexico (`MX`) | `BRL`, `MXN` |
+
+*(The 4 original canonical presets `BD`, `IN`, `SG`, `VN` remain byte-exact for live PostgreSQL SHA-256 seed continuity; the other 14 hubs use exact `BigInt` FX-calibrated presets with healthy `SAFE` baselines between `1.58x` and `1.66x`.)*
 
 ---
 
-## Screenshots
-
-### Recovery Solver & Action Plan
-![LCRadar Recovery Solver and Action Plan](./docs/screenshots/recovery-and-brief.png)
-
-### Printable Executive Covenant Brief Report
-![LCRadar Executive Covenant Brief Report](./docs/screenshots/covenant-brief-report.png)
-
----
-
-## Demo Video
-
-* **Status:** Script & shot list ready; YouTube video (`< 2:45`) will be published before submission with `#AWSAmplifyCompetition` at the start of the description.
-
----
-
-## Automated Verification Suite (67/67 Passed)
+## Automated Verification Suite (84/84 Passed)
 
 | Test Suite | Tests | What It Proves |
 | --- | ---: | --- |
-| `tests/finance-engine.test.ts` | 29 | Additive `BigInt` identities across all 9 hubs, 0-dec vs 2-dec formatting, `:39A:` tolerance surge, `:47A:` clause fees, waterfall conservation, extreme shocks, MT707 EN/BN |
-| `tests/mt700-parser.test.ts` | 12 | Direct `BigInt` SWIFT amount parsing (`185000,00` -> `18500000n`), all 3 fixtures, 9-port corridor detection, discharge-port priority |
-| `tests/portfolio-engine.test.ts` | 10 | 180-day 37-milestone curves, port-delay collision windows, minimum-cost UPAS rollover optimizer |
-| `tests/seal-and-guardrail.test.ts` | 10 | SHA-256 key-order determinism, 1-cent tamper detection, SWIFT `:30:`/`SHA256-` scrubbing, hallucination interception (`3.97x`, `$999,999`) |
-| `tests/rls-policy.test.ts` | 6 | Explicit RLS on all 4 tables, zero `USING (true)`, zero `anon` raw-table grants, `private_*` exclusion from view & RPC, `(select auth.uid())` |
+| `tests/finance-engine.test.ts` | 38 | Additive `BigInt` identities across hubs, 0-dec vs 2-dec formatting, `:39A:` tolerance surge, `:47A:` clause fees, waterfall conservation, extreme shocks, MT707 |
+| `tests/mt700-parser.test.ts` | 12 | Direct `BigInt` SWIFT amount parsing, all 3 fixtures, 18-port corridor detection, discharge-port priority |
+| `tests/portfolio-engine.test.ts` | 10 | 180-day curves, port-delay collision windows, minimum-cost UPAS rollover optimizer |
+| `tests/seal-and-guardrail.test.ts` | 10 | SHA-256 key-order determinism, 1-cent tamper detection, SWIFT date scrubbing, hallucination interception |
+| `tests/rls-policy.test.ts` | 6 | Explicit RLS on all 4 tables, zero `USING (true)`, zero `anon` raw-table grants, `private_*` exclusion |
+| `tests/hub-presets-and-i18n.test.ts` | 5 | Exact matching preset for all 18 hubs, `SAFE` baseline range on calibrated hubs, EN/BN/HI key completeness & MT707 generation |
+| `tests/auto-solver.test.ts` | 3 | Minimum-cost covenant recovery invariants in pure `BigInt` |
 
 ---
 
@@ -160,30 +157,25 @@ flowchart LR
 
 ```text
 migrations/
-├── 20261226180000_create_lcradar_rls.sql   # Postgres 17 schema, RLS, grants, private RPC
-└── 20261226180100_seed_demo_deal_rooms.sql # 2 demo Deal Rooms with byte-exact SHA-256 seals
+├── 20261226180000_create_lcradar_rls.sql    # Postgres 17 schema, RLS, grants, private RPC
+└── 20261226180100_seed_demo_deal_rooms.sql  # 2 demo Deal Rooms with byte-exact SHA-256 seals
 src/
 ├── app/
-│   ├── api/
-│   │   ├── ai/brief/route.ts       # Bedrock Nova Micro + numeric guardrail + cache
-│   │   ├── deal-room/              # Create, inspect (Data API RLS), verify, revoke
-│   │   ├── fx-rates/route.ts       # Cached ECB FX rates + baseline fallback
-│   │   ├── lc/extract/route.ts     # 3-tier MT700 / PDF extractor (Bedrock Nova Lite)
-│   │   ├── portfolio/route.ts      # Multi-LC Postgres persistence API
-│   │   └── simulate/route.ts       # Deterministic simulation endpoint
-│   ├── corridors/page.tsx          # 9-hub comparative table & archetypes
-│   ├── deal-room/[token]/page.tsx  # Zero-Trust Importer/Banker RLS Inspector
-│   ├── methodology/page.tsx        # Architecture, formulas & cost breakdown
-│   ├── portfolio/page.tsx          # Multi-LC Maturity Collision Radar
-│   └── page.tsx                    # Main 3-step LC & FX Simulator
-├── components/                     # Sticky KPI strip, D3 map, Diverging Waterfall, MT700 Drawer, Deal Room, Portfolio
-├── data/                           # 9 baselines, 4 crisis scenarios, 4 SME presets
-└── lib/                            # finance-engine, portfolio-engine, mt700-parser, mt707-fallback, numeric-guardrail, seal, db, bedrock
-tests/                              # 67 automated Vitest invariants
+│   ├── api/                                 # global-intel, simulate, ai/brief, lc/extract, portfolio, deal-room, fx-rates
+│   ├── corridors/page.tsx                   # 18-hub live risk leaderboard
+│   ├── deal-room/[token]/page.tsx           # Zero-Trust Importer/Banker RLS inspector
+│   ├── methodology/page.tsx                 # Live health strip, architecture, formulas & cost
+│   ├── portfolio/page.tsx                   # Multi-LC Maturity Collision Radar + CSV/Print
+│   ├── simulator/page.tsx                   # Focused 3-step LC & FX Shock Simulator
+│   └── page.tsx                             # Calm Story Home (redirects legacy /?cc= to /simulator)
+├── components/                              # StoryHeroSection, CountryRiskAtlas, CustomLcDrawer, ScenarioCompareModal, WelcomeOnboardingModal, etc.
+├── data/                                    # 18 country baselines, 4 chokepoints, 4 crisis presets, 18 FX-calibrated hub presets
+└── lib/                                     # finance-engine, auto-solver, portfolio-engine, i18n, mt700-parser, mt707-fallback, numeric-guardrail, seal, db, bedrock
+tests/                                       # 84 automated Vitest invariants across 7 suites
 docs/
-├── agent-toolkit.md                # Verifiable AWS Agent Toolkit & live QA log
-└── screenshots/                    # Verified UI captures
-amplify.jsonc                       # AWS Amplify Gen 3 fullstack config
+├── agent-toolkit.md                         # Verifiable AWS Agent Toolkit & live QA log
+└── screenshots/                             # UI captures
+amplify.jsonc                                # AWS Amplify Gen 3 fullstack config
 ```
 
 ---
@@ -200,7 +192,7 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:3000`. Without `.env.local` Postgres variables, the app runs seamlessly with deterministic local previews; deployed Amplify Gen 3 environments automatically inject `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY`, and Postgres relay variables.
+Open `http://localhost:3000` (Story Home) or `http://localhost:3000/simulator` (Workbench).
 
 ---
 
@@ -209,8 +201,8 @@ Open `http://localhost:3000`. Without `.env.local` Postgres variables, the app r
 | Component | Tier / Safeguard | Cost |
 | --- | --- | ---: |
 | **AWS Amplify Gen 3 Hosting & WAF** | Basic Free Plan | `$0.00 / mo` |
-| **AWS Amplify Gen 3 Managed PostgreSQL 17 + RLS** | Basic Free Allowance (`0.0` BCU-h used during QA) | `$0.00 / mo` |
-| **Frankfurter ECB FX API** | Public unauthenticated (1h cached) | `$0.00 / mo` |
+| **AWS Amplify Gen 3 Managed PostgreSQL 17 + RLS** | Basic Free Allowance | `$0.00 / mo` |
+| **OpenER 18-FX, Frankfurter ECB & World Bank APIs** | Public unauthenticated (1h/24h cached) | `$0.00 / mo` |
 | **Amazon Bedrock Nova Micro / Lite** | SHA-256 cached, rate-limited, `maxTokens` capped | `~$0.0002 to $0.0006 / uncached call` |
 | **Total Expected Demo Cost** | Free Plan + deterministic fallback | **`$0.00 to $0.25 / mo`** |
 
