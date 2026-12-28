@@ -12,7 +12,8 @@
   <a href="https://lcradar.amplify.app"><strong>Story Home: lcradar.amplify.app</strong></a> ·
   <a href="https://lcradar.amplify.app/simulator"><strong>Live Simulator</strong></a> ·
   <a href="https://lcradar.amplify.app/deal-room/demo-dhaka-textile-upas"><strong>Live RLS Deal Room</strong></a> ·
-  <a href="https://lcradar.amplify.app/portfolio"><strong>Portfolio Radar</strong></a>
+  <a href="https://lcradar.amplify.app/portfolio"><strong>Portfolio Radar</strong></a> ·
+  <a href="https://youtu.be/MURbwmt2fbw"><strong>Demo Video (2:11)</strong></a>
 </p>
 
 <p align="center">
@@ -136,6 +137,12 @@ flowchart LR
 | **Americas** | Brazil (`BR`), Mexico (`MX`) | `BRL`, `MXN` |
 
 *(The 4 original canonical presets `BD`, `IN`, `SG`, `VN` remain byte-exact for live PostgreSQL SHA-256 seed continuity; the other 14 hubs use exact `BigInt` FX-calibrated presets with healthy `SAFE` baselines between `1.58x` and `1.66x`.)*
+
+---
+
+## Demo Video (2:11 · Full HD 1080p)
+
+Watch the complete walkthrough on YouTube: **https://youtu.be/MURbwmt2fbw**
 
 ---
 
