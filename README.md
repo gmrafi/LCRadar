@@ -13,17 +13,18 @@
   <a href="https://lcradar.amplify.app/simulator"><strong>Live Simulator</strong></a> ·
   <a href="https://lcradar.amplify.app/deal-room/demo-dhaka-textile-upas"><strong>Live RLS Deal Room</strong></a> ·
   <a href="https://lcradar.amplify.app/portfolio"><strong>Portfolio Radar</strong></a> ·
-  <a href="https://youtu.be/MURbwmt2fbw"><strong>Demo Video (2:11)</strong></a>
+  <a href="https://youtu.be/MURbwmt2fbw"><strong>Demo Video (2:10)</strong></a> ·
+  <a href="https://builder.aws.com/content/3O6nUAv9LEJq8z0ov4E0YTzUs6f/lcradar-global-trade-finance-and-zero-trust-lc-risk-engine"><strong>Builder Center Article</strong></a>
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f766e.svg" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Next.js-16-0f172a.svg" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/TypeScript-5-0f766e.svg" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/tests-84%20passed-0f766e.svg" alt="Vitest 84 passed" />
-  <img src="https://img.shields.io/badge/hubs-18%20global-1d4ed8.svg" alt="18 Global Hubs" />
-  <img src="https://img.shields.io/badge/Postgres%2017-RLS%20Active-0f766e.svg" alt="Postgres 17 RLS Active" />
-  <img src="https://img.shields.io/badge/hosted%20on-AWS%20Amplify%20Gen%203-0f766e.svg" alt="AWS Amplify Gen 3" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-14532d.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-111827.svg" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5-14532d.svg" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/tests-84%20passed-14532d.svg" alt="Vitest 84 passed" />
+  <img src="https://img.shields.io/badge/hubs-18%20global-111827.svg" alt="18 Global Hubs" />
+  <img src="https://img.shields.io/badge/Postgres%2017-RLS%20Active-14532d.svg" alt="Postgres 17 RLS Active" />
+  <img src="https://img.shields.io/badge/hosted%20on-AWS%20Amplify%20Gen%203-14532d.svg" alt="AWS Amplify Gen 3" />
 </p>
 
 <p align="center">
@@ -116,9 +117,9 @@ flowchart LR
 | **Production** | `main` | https://lcradar.amplify.app | Managed Postgres 17 RLS (`2 migrations applied`) + `bedrock_text` + `bedrock_vision` | Secured by default |
 | **Preview** | `*, !main` | https://preview-7zyn--lcradar.amplify.app | Managed Postgres 17 RLS (`2 migrations applied`) + `bedrock_text` + `bedrock_vision` | Secured by default |
 
-* **Verified Production Checks (`2026-12-28`, commit `4f96d91`):**
-  * All 7 page/API routes `HTTP 200` (`/`, `/simulator`, `/portfolio`, `/corridors`, `/methodology`, `/deal-room/demo-dhaka-textile-upas`, `/api/global-intel`).
-  * `/api/global-intel`: `openErLive=True` (`18` FX rates), `ecbLive=True` (World Bank upstream returned fallback during that live probe).
+* **Verified Production Checks (`2026-12-28`, Swiss Private Bank theme, commit `636faec` / `c3b73d6`):**
+  * All 7 page/API routes `HTTP 200` (`/`, `/simulator`, `/portfolio`, `/corridors`, `/methodology`, `/deal-room/demo-dhaka-textile-upas`, `/api/global-intel`), plus `/?cc=DE -> 307 /simulator?cc=DE`.
+  * `/api/global-intel`: `openEr=True` (`18` FX rates), `ecb=True`, `wbCpi=True`, `wbTariff=True`.
   * Deal Room RLS: `mode=LIVE_POSTGRES_RLS`, `allowed=True`, `directProbe=401/42501`.
   * SHA-256 Proof Seal: `verified=True (POSTGRES_RECOMPUTED, bf51b08162b70442...)` and **1-cent tamper**: `verified=False (tamperSimulated=True)`.
   * 18-hub `/api/simulate`: `BD` (`0.09x`, be `146.7715`), `DE` (`0.22x`, be `1.1427`), `JP` (`0.31x`, be `191.9249`), `NG` (`-0.01x`, be `1689.6070`).
@@ -140,9 +141,10 @@ flowchart LR
 
 ---
 
-## Demo Video (2:11 · Full HD 1080p)
+## Demo Video (2:10 · Full HD 1080p) & Submission Write-Up
 
-Watch the complete walkthrough on YouTube: **https://youtu.be/MURbwmt2fbw**
+* **YouTube Walkthrough (`#AWSAmplifyCompetition`):** https://youtu.be/MURbwmt2fbw
+* **AWS Builder Center Article (`#commercial-potential`):** https://builder.aws.com/content/3O6nUAv9LEJq8z0ov4E0YTzUs6f/lcradar-global-trade-finance-and-zero-trust-lc-risk-engine
 
 ---
 

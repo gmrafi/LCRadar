@@ -79,16 +79,26 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
   * Numeric guardrail fix (`9cf4abe`): strips SWIFT `:30:YYMMDD` dates and `SHA256-...` prefixes before extraction.
 * **Verified Live Production Checks (`2026-12-28`, commit `4f96d91`):**
   * All 7 routes HTTP `200`: `/`, `/simulator`, `/portfolio`, `/corridors`, `/methodology`, `/deal-room/demo-dhaka-textile-upas`, `/api/global-intel`.
-  * `/api/global-intel`: `openErLive=True` (`18` FX rates), `ecbLive=True`, `wbCpi=False`, `wbTariff=False` (fallback used cleanly during that live probe).
+  * `/api/global-intel`: `openErLive=True` (`18` FX rates), `ecbLive=True`, `wbCpi=False`, `wbTariff=False` (fallback used cleanly during that earlier probe).
   * Deal Room RLS: `mode=LIVE_POSTGRES_RLS`, `allowed=True`, `rows=1`, `directProbe=401/42501`.
   * SHA-256 Verify & 1-Cent Tamper: `verified=True` (`POSTGRES_RECOMPUTED`, `bf51b08162b70442...`) and `?tamper=1` -> `verified=False` (`tamperSimulated=True`).
   * 18-Hub `/api/simulate`: `BD` (`0.09x`, be `146.7715`), `DE` (`0.22x`, be `1.1427`), `JP` (`0.31x`, be `191.9249`), `NG` (`-0.01x`, be `1689.6070`).
   * Portfolio persistence: `persisted=True` (`4` items).
   * Bedrock status (`/api/ai/brief`): `DETERMINISTIC_FALLBACK` (`Error 002: Access to Bedrock models is not allowed for this account`).
   * Automated tests: `84 / 84` Vitest invariants passed across `7` test files.
-* **Local Environment Note:** Docker and `psql` are not installed on the local workstation, so `aws amplifygen3 db lint --env preview` was deferred until run in AWS CloudShell or a workstation with `psql 16+`.
+* **Final Live Verification & Public Submission (`2026-12-28`, commits `636faec` / `44a0e48` / `c3b73d6`):**
+  * Swiss Private Bank palette confirmed live (`hasSwissPine=True`, `AI_COLOR_HITS=0`, `AMBER_ORANGE_HITS=0`, `TEXT_EM_DASH_HITS=0`) across all 7 routes (`HTTP 200`).
+  * Legacy redirect verified: `GET /?cc=DE` -> `307 Location: /simulator?cc=DE`.
+  * `/api/global-intel` live probe: `openEr=True` (`18` FX rates), `ecb=True`, `wbCpi=True`, `wbTariff=True`.
+  * `/api/lc/extract` live probe: parsed MT700 fields straight into `BigInt` (`LCBD2027-AUDIT`, `18500000`, `BD`, tol `1000`, `2` clauses).
+  * `/api/ai/brief` (`en`, `bn`, `hi`): all 3 `source=DETERMINISTIC_FALLBACK`, `status=VERIFIED_ZERO_DRIFT` (`14` verified, `0` caught).
+  * Both Deal Rooms (`demo-dhaka-textile-upas`, `demo-mumbai-api-breach`): `mode=LIVE_POSTGRES_RLS`, `allowed=True`, `probe=401/42501`, `verify=True`, `tamper=False`.
+  * Public repository live: [https://github.com/gmrafi/LCRadar](https://github.com/gmrafi/LCRadar) (`PUBLIC`, **MIT License**, `HTTP 200`).
+  * Public YouTube demo video live: [https://youtu.be/MURbwmt2fbw](https://youtu.be/MURbwmt2fbw) (`2:10` Full HD `1080p`, verbal mention in intro, line 1 `#AWSAmplifyCompetition #CommercialPotential #AWSAmplify`).
+  * Public AWS Builder Center article live: [https://builder.aws.com/content/3O6nUAv9LEJq8z0ov4E0YTzUs6f/lcradar-global-trade-finance-and-zero-trust-lc-risk-engine](https://builder.aws.com/content/3O6nUAv9LEJq8z0ov4E0YTzUs6f/lcradar-global-trade-finance-and-zero-trust-lc-risk-engine) (`1,252` body words, `19` clickable links, `#commercial-potential`, `HTTP 200` without login).
+* **Local Environment Note:** Docker and `psql` are not installed on the local workstation, so `aws amplifygen3 db lint --env preview` can be run later from AWS CloudShell or a workstation with `psql 16+`.
 
-## Pending Milestones (To Be Recorded Honestly as Completed)
+## Completed Milestones & Optional Post-Submission Items
 
 * [x] Initialize `amplify.jsonc` and cloud app `lcradar` via `aws amplifygen3 create`.
 * [x] Complete and verify first `preview` deployment URL via `aws amplifygen3 deploy`.
@@ -96,6 +106,9 @@ Reading the installed `aws-amplify` v3 skill directly shaped the following decis
 * [x] Connect GitHub repository (`gmrafi/LCRadar`) for automatic branch deployments on push.
 * [x] Add PostgreSQL 17 migrations with explicit grants, RLS, `private` SECURITY DEFINER RPC, and SHA-256 demo seals (`preview` and `production` live & verified).
 * [x] Attach two least-privilege pinned Amazon Bedrock integrations (`bedrock_text`, `bedrock_vision`) server-side to both `preview` and `production`.
-* [ ] Unlock account-level Bedrock model access (`Error 002`) via AWS Support / Console and verify live `BEDROCK_LIVE` + `BEDROCK_CACHED` calls.
-* [ ] Run `aws amplifygen3 db lint --env preview` (from CloudShell or psql 16+).
-* [ ] Flip `gmrafi/LCRadar` to `PUBLIC` and publish AWS Builder Center article + demo video (upon user confirmation).
+* [x] Flip `gmrafi/LCRadar` to `PUBLIC` (`MIT` license) and publish AWS Builder Center article (`#commercial-potential`) + public YouTube demo video (`#AWSAmplifyCompetition`).
+
+### Optional Follow-Ups (Not Blocking Ship Gate)
+
+* [ ] Unlock account-level Bedrock model access (`Error 002`) via AWS Support ticket (`004792417351`, `us-east-1`) and verify live `BEDROCK_LIVE` + `BEDROCK_CACHED` calls.
+* [ ] Run `aws amplifygen3 db lint --env preview` from AWS CloudShell (or any environment with `psql 16+`).
