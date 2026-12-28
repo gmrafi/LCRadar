@@ -1,13 +1,24 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, Binary, Globe2, Layers } from 'lucide-react';
+import type { CountryCode } from '@/lib/types';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { StoryHeroSection } from './StoryHeroSection';
 import { useLanguage } from './LanguageProvider';
+import {
+  WelcomeOnboardingModal,
+  type CommercialRole,
+} from './WelcomeOnboardingModal';
 
 export function LandingHomeClient() {
+  const router = useRouter();
   const { t } = useLanguage();
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [role, setRole] = useState<CommercialRole>('importer');
+  const [country, setCountry] = useState<CountryCode>('BD');
 
   const modules = [
     {
@@ -30,9 +41,30 @@ export function LandingHomeClient() {
     },
   ];
 
+  function handleStartSample(chosenRole: CommercialRole) {
+    setGuideOpen(false);
+    try {
+      window.localStorage.setItem('lcradar_role', chosenRole);
+      window.localStorage.setItem('lcradar_hub', country);
+      window.localStorage.setItem('lcradar_onboarded', '1');
+    } catch {
+      // Ignore storage access restrictions
+    }
+    if (chosenRole === 'banker') {
+      router.push('/deal-room/demo-dhaka-textile-upas');
+      return;
+    }
+    if (chosenRole === 'advisor') {
+      router.push('/corridors');
+      return;
+    }
+    router.push(`/simulator?cc=${country}`);
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <SiteHeader
+        onOpenGuide={() => setGuideOpen(true)}
         rightSlot={
           <Link
             href="/simulator"
@@ -68,7 +100,7 @@ export function LandingHomeClient() {
                       {m.desc}
                     </p>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#0f766e] group-hover:translate-x-0.5 transition-transform">
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#0f766e] transition-transform group-hover:translate-x-0.5">
                     Explore
                     <ArrowRight className="h-4 w-4" />
                   </span>
@@ -80,6 +112,24 @@ export function LandingHomeClient() {
       </main>
 
       <SiteFooter />
+
+      <WelcomeOnboardingModal
+        open={guideOpen}
+        role={role}
+        onChangeRole={setRole}
+        selectedCountry={country}
+        onSelectCountry={setCountry}
+        onClose={() => setGuideOpen(false)}
+        onStartCustom={() => {
+          setGuideOpen(false);
+          router.push(`/simulator?cc=${country}`);
+        }}
+        onStartScan={() => {
+          setGuideOpen(false);
+          router.push(`/simulator?cc=${country}`);
+        }}
+        onStartSample={handleStartSample}
+      />
     </div>
   );
 }

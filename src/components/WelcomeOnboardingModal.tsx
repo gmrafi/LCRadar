@@ -128,18 +128,16 @@ export function WelcomeOnboardingModal({
       aria-modal="true"
       aria-label={t('welcomeTitle')}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-slate-900 bg-white shadow-2xl">
-        {/* Bold Solid Dark-Navy Header Block (Zero Gradients) */}
-        <div className="flex items-center justify-between gap-3 bg-[#0f172a] px-6 py-4 text-white">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-400 bg-white shadow-2xl">
+        {/* Clean Editorial Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-slate-300 bg-slate-50 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-white p-1.5 shadow-sm">
-              <LCRadarLogo size={32} />
-            </div>
+            <LCRadarLogo size={34} />
             <div>
-              <span className="inline-block rounded-full bg-[#0f766e] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0f766e]">
                 {t('welcomeEyebrow')}
               </span>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-white">
+              <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-slate-900">
                 {t('welcomeTitle')}
               </h2>
             </div>
@@ -147,16 +145,16 @@ export function WelcomeOnboardingModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-slate-700"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 transition-colors hover:border-[#0f766e] hover:text-[#0f766e]"
           >
             {t('welcomeSkip')}
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Punchy Content Body (Zero Clutter, Fits Cleanly Above the Fold) */}
+        {/* Concise Content Body */}
         <div className="space-y-4 p-5 sm:p-6">
-          <p className="text-center text-sm font-bold text-slate-900 sm:text-base">
+          <p className="text-sm font-medium text-slate-700">
             {t('welcomeDesc')}
           </p>
 
