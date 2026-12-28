@@ -118,7 +118,7 @@ export function CustomLcDrawer({
       <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-[#0f766e]" />
+            <SlidersHorizontal className="h-4 w-4 text-[#14532d]" />
             <div>
               <h2 className="text-sm font-bold text-slate-900">{t('customLcTitle')}</h2>
               <p className="text-[11px] text-slate-500">{t('customLcSubtitle')}</p>
@@ -130,7 +130,7 @@ export function CustomLcDrawer({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto p-5">
-          <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2 text-xs text-slate-700">
+          <div className="mb-3 rounded-lg border border-[#b9cbbd] bg-[#f3f7f4] px-3 py-2 text-xs text-slate-700">
             Active Hub: <strong className="text-slate-900">{country.name}</strong> ({country.currencyCode} · {country.currencySymbol})
           </div>
 
@@ -143,7 +143,7 @@ export function CustomLcDrawer({
                 step={500}
                 value={fobUsd}
                 onChange={(e) => setFobUsd(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -154,7 +154,7 @@ export function CustomLcDrawer({
                 step={100}
                 value={freightUsd}
                 onChange={(e) => setFreightUsd(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -164,7 +164,7 @@ export function CustomLcDrawer({
                 min={100}
                 value={revenueLocal}
                 onChange={(e) => setRevenueLocal(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -174,7 +174,7 @@ export function CustomLcDrawer({
                 min={100}
                 value={cashLocal}
                 onChange={(e) => setCashLocal(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -184,7 +184,7 @@ export function CustomLcDrawer({
                 min={100}
                 value={opexLocal}
                 onChange={(e) => setOpexLocal(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -194,7 +194,7 @@ export function CustomLcDrawer({
                 min={100}
                 value={debtLocal}
                 onChange={(e) => setDebtLocal(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -206,7 +206,7 @@ export function CustomLcDrawer({
                 step={0.5}
                 value={dutyPct}
                 onChange={(e) => setDutyPct(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
             <label className="text-xs font-semibold text-slate-700">
@@ -218,7 +218,7 @@ export function CustomLcDrawer({
                 step={0.05}
                 value={targetDscr}
                 onChange={(e) => setTargetDscr(e.target.value)}
-                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-slate-300 px-2.5 font-mono text-xs font-bold text-slate-900 focus:border-[#14532d] focus:outline-none"
               />
             </label>
           </div>
@@ -240,7 +240,7 @@ export function CustomLcDrawer({
             <Button
               type="submit"
               size="sm"
-              className="flex-1 bg-[#0f766e] text-white hover:bg-[#0d625c]"
+              className="flex-1 bg-[#14532d] text-white hover:bg-[#0d3b20]"
             >
               {t('customLcApply')}
             </Button>

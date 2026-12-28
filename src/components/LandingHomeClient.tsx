@@ -23,13 +23,13 @@ export function LandingHomeClient() {
   const modules = [
     {
       href: '/corridors',
-      icon: <Globe2 className="h-5 w-5 text-[#1d4ed8]" />,
+      icon: <Globe2 className="h-5 w-5 text-[#1f2937]" />,
       title: t('navCorridors'),
       desc: '18 global trade hubs ranked by live OpenER FX, ECB 30-day volatility, and World Bank CPI & tariff.',
     },
     {
       href: '/portfolio',
-      icon: <Layers className="h-5 w-5 text-[#0f766e]" />,
+      icon: <Layers className="h-5 w-5 text-[#14532d]" />,
       title: t('navPortfolio'),
       desc: 'Spot overlapping 180-day LC maturities under port delays and export a CSV UPAS rollover plan.',
     },
@@ -68,7 +68,7 @@ export function LandingHomeClient() {
         rightSlot={
           <Link
             href="/simulator"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0f766e] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0d625c]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#14532d] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0d3b20]"
           >
             {t('btnOpenSimulator')}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -87,7 +87,7 @@ export function LandingHomeClient() {
                 <Link
                   key={m.href}
                   href={m.href}
-                  className="group flex flex-col justify-between rounded-xl border border-slate-400 bg-white p-6 shadow-xs transition-all hover:border-[#0f766e] hover:shadow-sm"
+                  className="group flex flex-col justify-between rounded-xl border border-slate-400 bg-white p-6 shadow-xs transition-all hover:border-[#14532d] hover:shadow-sm"
                 >
                   <div>
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100">
@@ -100,7 +100,7 @@ export function LandingHomeClient() {
                       {m.desc}
                     </p>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#0f766e] transition-transform group-hover:translate-x-0.5">
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#14532d] transition-transform group-hover:translate-x-0.5">
                     Explore
                     <ArrowRight className="h-4 w-4" />
                   </span>

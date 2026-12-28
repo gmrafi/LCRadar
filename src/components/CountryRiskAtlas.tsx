@@ -254,9 +254,9 @@ export function CountryRiskAtlas({
       const dutyPct = Number(c.customsDutyBps) / 100;
       const vol = globalIntel?.realizedVol30dPct[code] ?? 6;
       const score = Math.round(ratePct * 2.2 + dutyPct * 1.1 + cpi * 1.8 + vol * 1.2);
-      if (score >= 62) return { tier: 'HIGH', score, fill: '#b91c1c' };
-      if (score >= 38) return { tier: 'MEDIUM', score, fill: '#1d4ed8' };
-      return { tier: 'LOW', score, fill: '#0f766e' };
+      if (score >= 62) return { tier: 'HIGH', score, fill: '#991b1b' };
+      if (score >= 38) return { tier: 'MEDIUM', score, fill: '#1f2937' };
+      return { tier: 'LOW', score, fill: '#14532d' };
     },
     [globalIntel]
   );
@@ -266,7 +266,7 @@ export function CountryRiskAtlas({
   const mapCanvas = (
     <div
       onWheel={handleWheel}
-      className={`relative overflow-hidden bg-[#eef4f8] ${
+      className={`relative overflow-hidden bg-[#f1f3f5] ${
         expanded ? 'flex-1' : 'flex-1 px-2 pt-2'
       }`}
     >
@@ -276,7 +276,7 @@ export function CountryRiskAtlas({
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold shadow-xs ${
             isDisrupted
               ? 'border-red-300 bg-white/95 text-red-700'
-              : 'border-emerald-300 bg-white/95 text-[#0f766e]'
+              : 'border-[#a3baa8] bg-white/95 text-[#14532d]'
           }`}
         >
           <Compass className="h-3 w-3" />
@@ -306,9 +306,9 @@ export function CountryRiskAtlas({
         <div className="pointer-events-none absolute bottom-20 right-4 z-20 hidden w-64 rounded-lg border border-slate-300 bg-white/95 p-3 text-[11px] text-slate-700 shadow-md md:block">
           <p className="font-bold text-slate-900">{t('fullscreenLegendTitle')}</p>
           <div className="mt-1.5 flex items-center gap-3 font-mono text-[10px]">
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />{t('riskLow')}</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]" />{t('riskMed')}</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#b91c1c]" />{t('riskHigh')}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#14532d]" />{t('riskLow')}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1f2937]" />{t('riskMed')}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#991b1b]" />{t('riskHigh')}</span>
           </div>
           <p className="mt-1.5 text-[10px] leading-snug text-slate-500">
             {t('clickChokepointHint')}
@@ -323,7 +323,7 @@ export function CountryRiskAtlas({
           onClick={() => handleZoomBy(0.5)}
           title="Zoom in"
           aria-label="Zoom in map"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#0f766e] hover:text-[#0f766e]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#14532d] hover:text-[#14532d]"
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
@@ -332,7 +332,7 @@ export function CountryRiskAtlas({
           onClick={() => handleZoomBy(-0.5)}
           title="Zoom out"
           aria-label="Zoom out map"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#0f766e] hover:text-[#0f766e]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#14532d] hover:text-[#14532d]"
         >
           <ZoomOut className="h-3.5 w-3.5" />
         </button>
@@ -342,7 +342,7 @@ export function CountryRiskAtlas({
             onClick={handleResetView}
             title="Reset zoom"
             aria-label="Reset map zoom"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#0f766e] hover:text-[#0f766e]"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-xs hover:border-[#14532d] hover:text-[#14532d]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -352,7 +352,7 @@ export function CountryRiskAtlas({
           onClick={() => setExpanded((prev) => !prev)}
           title={expanded ? 'Exit fullscreen (Esc)' : 'Expand world map'}
           aria-label={expanded ? 'Exit fullscreen map' : 'Expand map fullscreen'}
-          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#0f766e] bg-[#0f766e] px-2 text-[10px] font-bold text-white shadow-xs hover:bg-[#0d625c]"
+          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#14532d] bg-[#14532d] px-2 text-[10px] font-bold text-white shadow-xs hover:bg-[#0d3b20]"
         >
           {expanded ? (
             <>
@@ -371,7 +371,7 @@ export function CountryRiskAtlas({
       {/* Floating Hover Hub Telemetry HUD (Light Card) */}
       {hoveredCode && (
         <div className="pointer-events-none absolute bottom-16 left-3 z-20 hidden rounded-lg border border-slate-300 bg-white/95 px-3 py-2 text-[10px] text-slate-700 shadow-md sm:block">
-          <p className="font-mono text-xs font-bold text-[#0f766e]">
+          <p className="font-mono text-xs font-bold text-[#14532d]">
             {inspected.name} ({inspected.code}) · {inspected.primaryCorridor}
           </p>
           <p className="mt-0.5 font-mono tabular-nums text-slate-800">
@@ -411,13 +411,13 @@ export function CountryRiskAtlas({
           <defs>
             <path id="active-shipping-lane" d={routeArcPath} />
           </defs>
-          <rect width="640" height="330" fill="#eef4f8" />
+          <rect width="640" height="330" fill="#f1f3f5" />
 
           <g
             transform={`translate(320 165) scale(${zoom}) translate(${-320 + pan.x} ${-165 + pan.y})`}
           >
             {/* Subtle ocean lat/lon grid */}
-            <g stroke="#d5e2eb" strokeWidth={0.6 / zoom}>
+            <g stroke="#dbe0e5" strokeWidth={0.6 / zoom}>
               {[65, 115, 165, 215, 265].map((y) => (
                 <line key={y} x1="0" x2="640" y1={y} y2={y} />
               ))}
@@ -440,8 +440,8 @@ export function CountryRiskAtlas({
                     mapMode === 'heat'
                       ? riskInfo.fill
                       : isSelected
-                        ? '#0f766e'
-                        : '#b6d5d1';
+                        ? '#14532d'
+                        : '#b4c6b9';
                   return (
                     <path
                       key={id}
@@ -462,7 +462,7 @@ export function CountryRiskAtlas({
                   <path
                     key={`${id}-${idx}`}
                     d={d}
-                    fill="#dce5ec"
+                    fill="#e2e5e9"
                     stroke="#ffffff"
                     strokeWidth={0.45 / zoom}
                   />
@@ -492,21 +492,21 @@ export function CountryRiskAtlas({
                 <path
                   d={routeArcPath}
                   fill="none"
-                  stroke={isDisrupted ? '#fca5a5' : '#5eead4'}
+                  stroke={isDisrupted ? '#fca5a5' : '#86a791'}
                   strokeWidth={(isDisrupted ? 4 : 3.2) / zoom}
                   strokeOpacity={0.65}
                 />
                 <path
                   d={routeArcPath}
                   fill="none"
-                  stroke={isDisrupted ? '#dc2626' : '#0f766e'}
+                  stroke={isDisrupted ? '#dc2626' : '#14532d'}
                   strokeWidth={2 / zoom}
                   className="arc-animated"
                 />
                 {/* Live Gliding Cargo Vessel Beacon */}
                 <circle
                   r={3.8 / zoom}
-                  fill={isDisrupted ? '#dc2626' : '#0f766e'}
+                  fill={isDisrupted ? '#dc2626' : '#14532d'}
                   stroke="#ffffff"
                   strokeWidth={1.1 / zoom}
                 >
@@ -535,7 +535,7 @@ export function CountryRiskAtlas({
                 >
                   <polygon
                     points={`${p[0]},${p[1] - sz} ${p[0] + sz},${p[1]} ${p[0]},${p[1] + sz} ${p[0] - sz},${p[1]}`}
-                    fill={isAct ? '#dc2626' : '#1d4ed8'}
+                    fill={isAct ? '#dc2626' : '#1f2937'}
                     stroke="#ffffff"
                     strokeWidth={0.9 / zoom}
                   >
@@ -546,7 +546,7 @@ export function CountryRiskAtlas({
                     y={p[1] - sz - 2.5 / zoom}
                     textAnchor="middle"
                     className={`font-mono font-bold ${
-                      isAct ? 'fill-red-700' : 'fill-[#1d4ed8]'
+                      isAct ? 'fill-red-700' : 'fill-[#1f2937]'
                     }`}
                     style={{ fontSize: `${6.2 / Math.sqrt(zoom)}px` }}
                   >
@@ -562,13 +562,13 @@ export function CountryRiskAtlas({
               if (!orig) return null;
               return (
                 <g>
-                  <circle cx={orig[0]} cy={orig[1]} r={3.4 / zoom} fill="#1d4ed8" stroke="#ffffff" strokeWidth={0.8 / zoom} />
+                  <circle cx={orig[0]} cy={orig[1]} r={3.4 / zoom} fill="#1f2937" stroke="#ffffff" strokeWidth={0.8 / zoom} />
                   <circle
                     cx={orig[0]}
                     cy={orig[1]}
                     r={6.8 / zoom}
                     fill="none"
-                    stroke="#1d4ed8"
+                    stroke="#1f2937"
                     strokeOpacity={0.5}
                     strokeWidth={1 / zoom}
                   />
@@ -596,7 +596,7 @@ export function CountryRiskAtlas({
                         cx={cx}
                         cy={cy}
                         r={10 / zoom}
-                        fill="#0f766e"
+                        fill="#14532d"
                         fillOpacity={0.22}
                         className="animate-pulse"
                       />
@@ -605,7 +605,7 @@ export function CountryRiskAtlas({
                       cx={cx}
                       cy={cy}
                       r={(isSelected ? 4.8 : 2.9) / zoom}
-                      fill={isSelected ? '#0f766e' : '#334155'}
+                      fill={isSelected ? '#14532d' : '#334155'}
                       stroke="#ffffff"
                       strokeWidth={1 / zoom}
                     />
@@ -632,7 +632,7 @@ export function CountryRiskAtlas({
           </g>
         </svg>
       ) : (
-        <div className="aspect-[640/330] w-full bg-[#eef4f8]" />
+        <div className="aspect-[640/330] w-full bg-[#f1f3f5]" />
       )}
 
       {/* Clean Single-Row Hub Picker */}
@@ -642,7 +642,7 @@ export function CountryRiskAtlas({
             aria-label="Filter hubs by region"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value as RegionId)}
-            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#14532d] focus:outline-none"
           >
             {REGIONS.map((reg) => (
               <option key={reg.id} value={reg.id}>
@@ -654,7 +654,7 @@ export function CountryRiskAtlas({
             aria-label="Select global trade hub"
             value={selectedCountry}
             onChange={(e) => onSelectCountry(e.target.value as CountryCode)}
-            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+            className="h-8 cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#14532d] focus:outline-none"
           >
             {visibleCorridors.map((c) => (
               <option key={c.code} value={c.code}>
@@ -671,13 +671,13 @@ export function CountryRiskAtlas({
   );
 
   const headerBar = (
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f172a] px-4 py-3 text-white">
+    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#111827] px-4 py-3 text-white">
       <div className="flex items-center gap-2">
-        <Globe2 className="h-4 w-4 text-emerald-400" />
+        <Globe2 className="h-4 w-4 text-[#a3c1ac]" />
         <h2 className="text-sm font-extrabold tracking-tight text-white">
           {t('atlasTitle')}
         </h2>
-        <span className="rounded bg-[#0f766e] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+        <span className="rounded bg-[#14532d] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
           {t('atlasSubtitle')}
         </span>
       </div>
@@ -689,7 +689,7 @@ export function CountryRiskAtlas({
             onClick={() => setMapMode('route')}
             className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               mapMode === 'route'
-                ? 'bg-[#1d4ed8] text-white'
+                ? 'bg-[#1f2937] text-white'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -700,7 +700,7 @@ export function CountryRiskAtlas({
             onClick={() => setMapMode('heat')}
             className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               mapMode === 'heat'
-                ? 'bg-[#1d4ed8] text-white'
+                ? 'bg-[#1f2937] text-white'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -718,9 +718,9 @@ export function CountryRiskAtlas({
               className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-bold transition-colors ${
                 isSelected
                   ? cp.id === 'normal'
-                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                    : 'border-red-500 bg-red-600 text-white'
-                  : 'border-slate-600 bg-slate-800 text-slate-200 hover:border-emerald-400 hover:text-white'
+                    ? 'border-[#14532d] bg-[#14532d] text-white'
+                    : 'border-red-500 bg-[#991b1b] text-white'
+                  : 'border-slate-600 bg-slate-800 text-slate-200 hover:border-[#86a791] hover:text-white'
               }`}
             >
               {t(CHOKEPOINT_LABEL_KEY[cp.id])}
@@ -778,10 +778,10 @@ export function CountryRiskAtlas({
         </div>
         <div>
           <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-500">
-            <TrendingUp className="h-3.5 w-3.5 text-[#0f766e]" />
+            <TrendingUp className="h-3.5 w-3.5 text-[#14532d]" />
             {vol30d !== undefined ? t('ecbVolLabel') : t('volBandLabel')}
           </p>
-          <p className="mt-0.5 font-mono text-sm font-extrabold text-[#0f766e] tabular-nums">
+          <p className="mt-0.5 font-mono text-sm font-extrabold text-[#14532d] tabular-nums">
             {vol30d !== undefined
               ? `${vol30d}% ann.`
               : active.fxVolatilityBand.split(' ')[0]}
@@ -791,7 +791,7 @@ export function CountryRiskAtlas({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 bg-slate-100 px-4 py-2.5 text-xs text-slate-800">
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <Anchor className="h-3.5 w-3.5 text-[#0f766e]" />
+          <Anchor className="h-3.5 w-3.5 text-[#14532d]" />
           <strong className="font-extrabold text-slate-900">{active.primaryCorridor}:</strong>{' '}
           {active.macroNote}
           <span
@@ -799,8 +799,8 @@ export function CountryRiskAtlas({
               activeRisk.tier === 'HIGH'
                 ? 'bg-red-100 text-red-800'
                 : activeRisk.tier === 'MEDIUM'
-                  ? 'bg-blue-100 text-[#1d4ed8]'
-                  : 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-slate-200 text-[#1f2937]'
+                  : 'bg-[#e4ece6] text-[#14532d]'
             }`}
           >
             {activeRisk.tier} RISK ({activeRisk.score}/100)
@@ -809,9 +809,9 @@ export function CountryRiskAtlas({
         <div className="flex flex-wrap items-center gap-1.5">
           {mapMode === 'heat' && (
             <span className="mr-1 inline-flex items-center gap-2 font-mono text-xs font-bold text-slate-700">
-              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#0f766e]" />{t('riskLow')}</span>
-              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]" />{t('riskMed')}</span>
-              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#b91c1c]" />{t('riskHigh')}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#14532d]" />{t('riskLow')}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#1f2937]" />{t('riskMed')}</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#991b1b]" />{t('riskHigh')}</span>
             </span>
           )}
           <Badge
@@ -840,7 +840,7 @@ export function CountryRiskAtlas({
   if (expanded) {
     return (
       <div
-        className="fixed inset-0 z-50 flex flex-col bg-[#eef4f8]"
+        className="fixed inset-0 z-50 flex flex-col bg-[#f1f3f5]"
         role="dialog"
         aria-modal="true"
         aria-label="Expanded Global Maritime Risk Atlas"

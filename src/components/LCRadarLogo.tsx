@@ -8,7 +8,7 @@ export function LCRadarLogo({ size = 36 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="10" fill="#0f766e" />
+      <rect width="40" height="40" rx="10" fill="#14532d" />
       <circle cx="20" cy="20" r="12.5" stroke="#ffffff" strokeOpacity="0.32" strokeWidth="1.6" />
       <circle cx="20" cy="20" r="7.5" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="1.8" />
       <path
@@ -19,12 +19,12 @@ export function LCRadarLogo({ size = 36 }: { size?: number }) {
       />
       <path
         d="M11.5 24.5C14.2 21.8 16.8 20.5 20 20"
-        stroke="#99f6e4"
+        stroke="#d8e6dc"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <circle cx="20" cy="20" r="2.7" fill="#ffffff" />
-      <circle cx="29.4" cy="11.6" r="2.6" fill="#0f172a" stroke="#ffffff" strokeWidth="1.3" />
+      <circle cx="29.4" cy="11.6" r="2.6" fill="#111827" stroke="#ffffff" strokeWidth="1.3" />
     </svg>
   );
 }

@@ -95,7 +95,7 @@ export function BankerMemoModal({
             <Button variant="secondary" size="sm" onClick={handleCopy}>
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#0f766e]" />
+                  <Check className="h-3.5 w-3.5 text-[#14532d]" />
                   {t('btnCopied')}
                 </>
               ) : (
@@ -123,7 +123,7 @@ export function BankerMemoModal({
         {/* Formatted Institutional Report Body */}
         <div className="flex-1 space-y-6 overflow-y-auto bg-white p-6 sm:p-8 print:overflow-visible">
           {/* Report Masthead */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#0f766e] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#14532d] pb-5">
             <div className="flex items-center gap-3">
               <LCRadarLogo size={42} />
               <div>
@@ -142,7 +142,7 @@ export function BankerMemoModal({
               <p className="mt-0.5">
                 {country.name} ({country.currencyCode})
               </p>
-              <p className="mt-0.5 font-medium text-[#0f766e]">
+              <p className="mt-0.5 font-medium text-[#14532d]">
                 {preset.sector}
               </p>
             </div>
@@ -175,7 +175,7 @@ export function BankerMemoModal({
               <p className="text-[11px] font-semibold uppercase text-[#5c6773]">
                 Breakeven FX
               </p>
-              <p className="mt-1 font-mono text-xs font-bold text-[#0f766e]">
+              <p className="mt-1 font-mono text-xs font-bold text-[#14532d]">
                 {formatFxRate(result.shocked.breakevenFxScaled, 2)}{' '}
                 {country.currencyCode}
               </p>
@@ -192,7 +192,7 @@ export function BankerMemoModal({
 
           {/* 3-Column Comparison Table */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wide text-[#0f766e]">
+            <h3 className="text-sm font-bold uppercase tracking-wide text-[#14532d]">
               1. Covenant Stress Comparison
             </h3>
             <div className="mt-2 overflow-hidden rounded-lg border border-[#d3d9de]">
@@ -224,7 +224,7 @@ export function BankerMemoModal({
                         false
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-[#0f766e] tabular-nums">
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-[#14532d] tabular-nums">
                       {formatMoneyMinor(
                         result.mitigated.totalLandedCostLocalMinor,
                         country.currencySymbol,
@@ -239,7 +239,7 @@ export function BankerMemoModal({
                     <td className="px-4 py-2.5 text-right font-mono tabular-nums">
                       {formatScaled(result.baseline.dscrX100, 2)}x
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#b91c1c] tabular-nums">
+                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#991b1b] tabular-nums">
                       {formatScaled(result.shocked.dscrX100, 2)}x
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono font-bold text-[#151f28] tabular-nums">
@@ -299,8 +299,8 @@ export function BankerMemoModal({
 
           {/* Active Mitigation Levers + Playbook */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#0f766e]">
+            <div className="rounded-xl border border-[#b9cbbd] bg-[#f3f7f4] p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#14532d]">
                 2. Proposed Borrower Actions
               </h3>
               <ul className="mt-2.5 space-y-1.5 text-xs text-[#151f28]">
@@ -344,7 +344,7 @@ export function BankerMemoModal({
               <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700">
                 4. Draft SWIFT MT707 Amendment Request
               </h3>
-              <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[10px] leading-relaxed text-emerald-200">
+              <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-[10px] leading-relaxed text-[#d8e6dc]">
                 {mt707Draft}
               </pre>
             </div>
@@ -378,7 +378,7 @@ export function BankerMemoModal({
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase text-slate-500">FX Model Bench</p>
-              <p className="mt-0.5 font-mono font-bold text-[#0f766e]">
+              <p className="mt-0.5 font-mono font-bold text-[#14532d]">
                 {formatFxRate(country.baseFxScaled, 2)} {country.currencyCode}
               </p>
             </div>

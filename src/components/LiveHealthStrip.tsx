@@ -85,7 +85,7 @@ export function LiveHealthStrip() {
     <Card className="border-slate-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-[#0f766e]" />
+          <Activity className="h-4 w-4 text-[#14532d]" />
           <h2 className="text-sm font-bold text-slate-900">
             {t('methHealthTitle')}
           </h2>
@@ -98,7 +98,7 @@ export function LiveHealthStrip() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <Globe2 className="h-3.5 w-3.5 text-[#0f766e]" />
+            <Globe2 className="h-3.5 w-3.5 text-[#14532d]" />
             {t('methHealthIntel')}
           </p>
           <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
@@ -115,7 +115,7 @@ export function LiveHealthStrip() {
 
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <Database className="h-3.5 w-3.5 text-[#0f766e]" />
+            <Database className="h-3.5 w-3.5 text-[#14532d]" />
             {t('methHealthRls')}
           </p>
           <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
@@ -134,10 +134,10 @@ export function LiveHealthStrip() {
 
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <Lock className="h-3.5 w-3.5 text-[#0f766e]" />
+            <Lock className="h-3.5 w-3.5 text-[#14532d]" />
             {t('methHealthSeal')}
           </p>
-          <p className="mt-1 font-mono text-sm font-extrabold text-[#0f766e] tabular-nums">
+          <p className="mt-1 font-mono text-sm font-extrabold text-[#14532d] tabular-nums">
             {state.loading
               ? '...'
               : state.sealVerified
@@ -151,7 +151,7 @@ export function LiveHealthStrip() {
 
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-[#0f766e]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#14532d]" />
             {t('methHealthBedrock')}
           </p>
           <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">

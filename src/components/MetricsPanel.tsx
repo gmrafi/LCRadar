@@ -32,7 +32,7 @@ export function StatusBadge({
 }) {
   if (status === 'SAFE' && liquidityGapDay !== null && liquidityGapDay !== undefined) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-full border border-slate-400 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#1f2937] whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
         SAFE DSCR · DAY-{liquidityGapDay} GAP
       </span>
@@ -40,7 +40,7 @@ export function StatusBadge({
   }
   if (status === 'SAFE') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#b9cbbd] bg-[#f3f7f4] px-2 py-0.5 text-[10px] font-bold text-[#14532d] whitespace-nowrap">
         <CheckCircle2 className="h-3 w-3" />
         SAFE
       </span>
@@ -48,7 +48,7 @@ export function StatusBadge({
   }
   if (status === 'WATCHLIST') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 rounded-full border border-slate-400 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#1f2937] whitespace-nowrap">
         <AlertTriangle className="h-3 w-3" />
         WATCH
       </span>
@@ -134,7 +134,7 @@ export function MetricsPanel({
                 {t('kpiBreakevenFx')}
               </p>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-lg font-extrabold text-[#0f766e] tabular-nums sm:text-xl">
+                <span className="font-mono text-lg font-extrabold text-[#14532d] tabular-nums sm:text-xl">
                   {formatFxRate(activeMetrics.breakevenFxScaled, 2)}
                 </span>
                 <span className="hidden font-mono text-xs font-semibold text-slate-500 tabular-nums xl:inline">
@@ -175,7 +175,7 @@ export function MetricsPanel({
                 </span>
                 <span
                   className={`font-mono text-xs font-bold tabular-nums ${
-                    hasLiquidityGap ? 'text-[#1d4ed8]' : 'text-[#0f766e]'
+                    hasLiquidityGap ? 'text-[#1f2937]' : 'text-[#14532d]'
                   }`}
                 >
                   {activeMetrics.financingDays}d LC{' '}
@@ -189,7 +189,7 @@ export function MetricsPanel({
             {cpMeta && (
               <span
                 title={cpMeta.summary}
-                className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 font-mono text-xs font-bold text-white whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-full bg-[#991b1b] px-3 py-1 font-mono text-xs font-bold text-white whitespace-nowrap"
               >
                 <Anchor className="h-3.5 w-3.5" />
                 {cpMeta.label.replace(' Reroute', '').replace(' Drought', '')} +{cpMeta.delayDays}d
@@ -198,7 +198,7 @@ export function MetricsPanel({
             <button
               type="button"
               onClick={() => setShowSecondary((prev) => !prev)}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-slate-50 px-3 text-xs font-semibold text-slate-900 hover:border-[#0f766e] hover:text-[#0f766e]"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-slate-50 px-3 text-xs font-semibold text-slate-900 hover:border-[#14532d] hover:text-[#14532d]"
             >
               {t('kpiDetailsBtn')}
               {showSecondary ? (
@@ -242,7 +242,7 @@ export function MetricsPanel({
             </div>
             <div>
               <span className="font-bold text-slate-500">{t('kpiActiveFxLabel')}: </span>
-              <span className="font-mono font-extrabold text-[#0f766e] tabular-nums">
+              <span className="font-mono font-extrabold text-[#14532d] tabular-nums">
                 {formatFxRate(activeMetrics.effectiveFxScaled, 2)} {country.currencyCode}/USD
               </span>
             </div>

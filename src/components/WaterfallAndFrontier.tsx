@@ -26,10 +26,10 @@ function formatShortLocal(minorUnits: bigint, symbol: string): string {
 
 function cellColors(status: CovenantStatus): string {
   if (status === 'SAFE') {
-    return 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:border-[#0f766e]';
+    return 'bg-[#f3f7f4] text-[#0d3b20] border-[#b9cbbd] hover:border-[#14532d]';
   }
   if (status === 'WATCHLIST') {
-    return 'bg-blue-50 text-[#1e3a8a] border-blue-300 hover:border-[#1d4ed8]';
+    return 'bg-slate-100 text-[#111827] border-slate-400 hover:border-[#1f2937]';
   }
   return 'bg-red-50 text-red-900 border-red-200 hover:border-red-600';
 }
@@ -69,7 +69,7 @@ export function WaterfallAndFrontier({
       <Card className="border-slate-200 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-[#0f766e]" />
+            <BarChart3 className="h-4 w-4 text-[#14532d]" />
             <h3 className="text-base font-bold text-slate-900">
               {t('waterfallTitle')}
             </h3>
@@ -97,7 +97,7 @@ export function WaterfallAndFrontier({
               <div key={`${pt.day}-${pt.label}`}>
                 <div className="flex items-baseline justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <span className="font-mono font-bold text-[#0f766e]">
+                    <span className="font-mono font-bold text-[#14532d]">
                       Day {pt.day}
                     </span>{' '}
                     <span className="font-semibold text-slate-900">
@@ -129,7 +129,7 @@ export function WaterfallAndFrontier({
                   />
                   {isNeg ? (
                     <div
-                      className="absolute inset-y-0.5 rounded-l bg-red-600 transition-all duration-200"
+                      className="absolute inset-y-0.5 rounded-l bg-[#991b1b] transition-all duration-200"
                       style={{
                         right: '50%',
                         width: `${halfWidthPct}%`,
@@ -137,7 +137,7 @@ export function WaterfallAndFrontier({
                     />
                   ) : (
                     <div
-                      className="absolute inset-y-0.5 rounded-r bg-[#0f766e] transition-all duration-200"
+                      className="absolute inset-y-0.5 rounded-r bg-[#14532d] transition-all duration-200"
                       style={{
                         left: '50%',
                         width: `${halfWidthPct}%`,
@@ -161,7 +161,7 @@ export function WaterfallAndFrontier({
       <Card className="border-slate-200 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Grid3x3 className="h-4 w-4 text-[#0f766e]" />
+            <Grid3x3 className="h-4 w-4 text-[#14532d]" />
             <h3 className="text-base font-bold text-slate-900">
               {t('frontierTitle')}
             </h3>
@@ -223,7 +223,7 @@ export function WaterfallAndFrontier({
                               cell.covenantStatus
                             )} ${
                               isNearest
-                                ? 'ring-2 ring-[#0f766e] ring-offset-1'
+                                ? 'ring-2 ring-[#14532d] ring-offset-1'
                                 : ''
                             }`}
                           >
@@ -240,11 +240,11 @@ export function WaterfallAndFrontier({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-4 pb-1 text-[11px] font-medium text-slate-700">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs border border-emerald-300 bg-emerald-100" />
+            <span className="h-3 w-3 rounded-xs border border-[#a3baa8] bg-[#e4ece6]" />
             SAFE (&gt;= 1.25x)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs border border-blue-300 bg-blue-100" />
+            <span className="h-3 w-3 rounded-xs border border-slate-400 bg-slate-200" />
             WATCHLIST (1.00 to 1.24x)
           </span>
           <span className="inline-flex items-center gap-1.5">

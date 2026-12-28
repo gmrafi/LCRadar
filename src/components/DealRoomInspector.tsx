@@ -219,7 +219,7 @@ export function DealRoomInspector({ token }: { token: string }) {
           <div>
             <Link
               href="/simulator"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f766e] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532d] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {lang === 'bn' ? 'সিমুলেটরে ফিরে যান' : 'Back to Simulator'}
@@ -238,7 +238,7 @@ export function DealRoomInspector({ token }: { token: string }) {
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handleCopyDealLink}>
-              {copiedLink ? <Check className="h-3.5 w-3.5 text-[#0f766e]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedLink ? <Check className="h-3.5 w-3.5 text-[#14532d]" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedLink ? 'Link Copied' : 'Copy Link'}
             </Button>
             {p && (
@@ -247,7 +247,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                 size="sm"
                 onClick={() => setShowEmailDraft((prev) => !prev)}
               >
-                <Mail className="h-3.5 w-3.5 text-[#0f766e]" />
+                <Mail className="h-3.5 w-3.5 text-[#14532d]" />
                 Banker Email
               </Button>
             )}
@@ -255,8 +255,8 @@ export function DealRoomInspector({ token }: { token: string }) {
               href="/deal-room/demo-dhaka-textile-upas"
               className={`rounded-md border px-3 py-1.5 text-xs font-bold ${
                 token === 'demo-dhaka-textile-upas'
-                  ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#0f766e]'
+                  ? 'border-[#14532d] bg-[#14532d] text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#14532d]'
               }`}
             >
               Dhaka Yarn UPAS
@@ -265,8 +265,8 @@ export function DealRoomInspector({ token }: { token: string }) {
               href="/deal-room/demo-mumbai-api-breach"
               className={`rounded-md border px-3 py-1.5 text-xs font-bold ${
                 token === 'demo-mumbai-api-breach'
-                  ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#0f766e]'
+                  ? 'border-[#14532d] bg-[#14532d] text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#14532d]'
               }`}
             >
               Mumbai Breach Escalation
@@ -275,20 +275,20 @@ export function DealRoomInspector({ token }: { token: string }) {
         </div>
 
         {showEmailDraft && p && (
-          <Card className="border-emerald-200 bg-emerald-50/40 p-4">
+          <Card className="border-[#b9cbbd] bg-[#f3f7f4] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                <Mail className="h-4 w-4 text-[#0f766e]" />
+                <Mail className="h-4 w-4 text-[#14532d]" />
                 Ready-to-Send Banker Request Email
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="secondary" size="sm" onClick={handleCopyEmail}>
-                  {copiedEmail ? <Check className="h-3.5 w-3.5 text-[#0f766e]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedEmail ? <Check className="h-3.5 w-3.5 text-[#14532d]" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedEmail ? 'Copied Email' : 'Copy Email'}
                 </Button>
                 <a
                   href={`mailto:?subject=${encodeURIComponent(bankerEmailSubject)}&body=${encodeURIComponent(bankerEmailBody)}`}
-                  className="inline-flex h-8 items-center rounded-md bg-[#0f766e] px-3 text-xs font-semibold text-white hover:bg-[#0d625c]"
+                  className="inline-flex h-8 items-center rounded-md bg-[#14532d] px-3 text-xs font-semibold text-white hover:bg-[#0d3b20]"
                 >
                   Open Mail App
                 </a>
@@ -302,7 +302,7 @@ export function DealRoomInspector({ token }: { token: string }) {
 
         {loading && (
           <Card className="flex items-center justify-center gap-2 border-slate-200 p-10 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0f766e]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#14532d]" />
             Querying PostgreSQL 17 RLS boundary...
           </Card>
         )}
@@ -345,7 +345,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                     onClick={() => setRoleView('banker')}
                     className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-bold ${
                       roleView === 'banker'
-                        ? 'bg-[#0f766e] text-white'
+                        ? 'bg-[#14532d] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -376,7 +376,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                   {verifying ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#0f766e]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#14532d]" />
                   )}
                   Verify SHA-256
                 </Button>
@@ -386,7 +386,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                   size="sm"
                   disabled={verifying || !p}
                   onClick={() => handleVerifySeal(true)}
-                  className="min-h-[38px] border-blue-200 text-[#1d4ed8] hover:border-[#1d4ed8]"
+                  className="min-h-[38px] border-slate-300 text-[#1f2937] hover:border-[#1f2937]"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Test 1¢ Tamper
@@ -397,7 +397,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                     size="sm"
                     disabled={togglingRevoke}
                     onClick={() => handleToggleRevoke('restore')}
-                    className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                    className="min-h-[38px] bg-[#14532d] text-white hover:bg-[#0d3b20]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Restore Access
@@ -422,13 +422,13 @@ export function DealRoomInspector({ token }: { token: string }) {
               <div
                 className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs ${
                   verifyRes.verified
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    ? 'border-[#a3baa8] bg-[#f3f7f4] text-[#0d3b20]'
                     : 'border-red-300 bg-red-50 text-red-900'
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold">
                   {verifyRes.verified ? (
-                    <CheckCircle2 className="h-4 w-4 text-[#0f766e]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#14532d]" />
                   ) : (
                     <ShieldAlert className="h-4 w-4 text-red-600" />
                   )}
@@ -447,9 +447,9 @@ export function DealRoomInspector({ token }: { token: string }) {
             {/* Direct Table Probe Proof */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 font-mono text-xs text-slate-100">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#a3c1ac]" />
                 <span>
-                  Direct <code className="text-emerald-300">anon</code> probe: <strong>GET /rest/lc_simulations?select=private_gross_margin_bps</strong>
+                  Direct <code className="text-[#d8e6dc]">anon</code> probe: <strong>GET /rest/lc_simulations?select=private_gross_margin_bps</strong>
                 </span>
               </div>
               <span className="rounded bg-red-900/60 px-2 py-0.5 text-[11px] font-bold text-red-200">
@@ -512,7 +512,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                     </div>
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <p className="text-[10px] font-bold uppercase text-slate-500">Breakeven FX</p>
-                      <p className="mt-1 font-mono text-sm font-extrabold text-[#0f766e] tabular-nums">
+                      <p className="mt-1 font-mono text-sm font-extrabold text-[#14532d] tabular-nums">
                         {formatFxRate(BigInt(p.breakeven_fx_scaled), 2)}
                       </p>
                     </div>
@@ -528,14 +528,14 @@ export function DealRoomInspector({ token }: { token: string }) {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Canonical SHA-256 Proof Seal
                     </p>
-                    <p className="mt-1 break-all font-mono text-xs font-bold text-[#0f766e]">
+                    <p className="mt-1 break-all font-mono text-xs font-bold text-[#14532d]">
                       {p.ledger_sha256_hash}
                     </p>
                   </div>
 
                   {p.auto_escalate_on_breach && p.covenant_status === 'BREACH' && (
-                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-blue-300 bg-blue-50 p-3 text-xs text-slate-900">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#1d4ed8]" />
+                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-slate-400 bg-slate-100 p-3 text-xs text-slate-900">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#1f2937]" />
                       <span>
                         <strong>RLS Auto-Escalation Active:</strong> Policy automatically keeps this redacted covenant record reachable for the linked credit desk while status remains <code>BREACH</code>.
                       </span>
@@ -549,7 +549,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                 className={`p-5 lg:col-span-5 ${
                   roleView === 'banker'
                     ? 'border-slate-200 bg-slate-50'
-                    : 'border-[#0f766e]/40 bg-emerald-50/30'
+                    : 'border-[#14532d]/40 bg-[#f3f7f4]/30'
                 }`}
               >
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -557,7 +557,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                     {roleView === 'banker' ? (
                       <Lock className="h-4 w-4 text-slate-600" />
                     ) : (
-                      <Eye className="h-4 w-4 text-[#0f766e]" />
+                      <Eye className="h-4 w-4 text-[#14532d]" />
                     )}
                     <h2 className="text-sm font-bold text-slate-900 sm:text-base">
                       {roleView === 'banker'
@@ -578,7 +578,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                         className="flex items-center justify-between rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2.5 text-xs"
                       >
                         <code className="font-mono text-slate-700">{field}</code>
-                        <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                        <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-bold text-[#d8e6dc]">
                           OMITTED BY POSTGRES
                         </span>
                       </div>
@@ -655,7 +655,7 @@ export function DealRoomInspector({ token }: { token: string }) {
                 )}
               </button>
               {showPayload && (
-                <pre className="max-h-80 overflow-auto border-t border-slate-200 bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-emerald-200">
+                <pre className="max-h-80 overflow-auto border-t border-slate-200 bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-[#d8e6dc]">
                   {JSON.stringify(
                     {
                       policyEvaluated: data.bankerView.policyEvaluated,

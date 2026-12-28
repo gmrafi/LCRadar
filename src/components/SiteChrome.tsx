@@ -68,7 +68,7 @@ export function SiteHeader({
               <LCRadarLogo size={32} />
               <div className="leading-none">
                 <span className="block text-base font-extrabold tracking-tight text-slate-900">
-                  LC<span className="text-[#0f766e]">Radar</span>
+                  LC<span className="text-[#14532d]">Radar</span>
                 </span>
                 <span className="mt-0.5 hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:block">
                   {ctx.t('brandTagline')}
@@ -92,13 +92,13 @@ export function SiteHeader({
                     className={cn(
                       'relative flex h-full items-center whitespace-nowrap text-sm font-bold transition-colors',
                       active
-                        ? 'text-[#0f766e]'
+                        ? 'text-[#14532d]'
                         : 'text-slate-700 hover:text-slate-900'
                     )}
                   >
                     {ctx.t(item.key)}
                     {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#0f766e]" />
+                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#14532d]" />
                     )}
                   </Link>
                 );
@@ -112,7 +112,7 @@ export function SiteHeader({
                 aria-label="Select corridor and currency"
                 value={selectedCountry}
                 onChange={(e) => onSelectCountry(e.target.value as CountryCode)}
-                className="h-9 cursor-pointer rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                className="h-9 cursor-pointer rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#14532d] focus:outline-none"
               >
                 {COUNTRY_LIST.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -126,19 +126,19 @@ export function SiteHeader({
               <button
                 type="button"
                 onClick={onOpenGuide}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 text-xs font-semibold text-slate-800 hover:border-[#0f766e] hover:text-[#0f766e]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 text-xs font-semibold text-slate-800 hover:border-[#14532d] hover:text-[#14532d]"
                 title={ctx.t('welcomeTitle')}
               >
-                <Compass className="h-4 w-4 text-[#0f766e]" />
+                <Compass className="h-4 w-4 text-[#14532d]" />
                 <span className="hidden lg:inline">{ctx.t('btnGuide')}</span>
               </button>
             )}
 
             <div
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus-within:border-[#0f766e]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus-within:border-[#14532d]"
               title={ctx.t('langMenuTitle')}
             >
-              <Globe className="h-4 w-4 shrink-0 text-[#1d4ed8]" />
+              <Globe className="h-4 w-4 shrink-0 text-[#1f2937]" />
               <select
                 aria-label="Select language"
                 value={activeLang}
@@ -162,8 +162,8 @@ export function SiteHeader({
       {tickerItems && tickerItems.length > 0 && (
         <div className="no-print ticker-wrapper h-8 border-b border-slate-300 bg-slate-900 text-white">
           <div className="mx-auto flex h-full max-w-7xl items-center gap-3 overflow-hidden px-4 text-xs sm:px-6 lg:px-8">
-            <div className="flex shrink-0 items-center gap-1.5 border-r border-slate-700 pr-3 font-bold uppercase tracking-wider text-emerald-300">
-              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <div className="flex shrink-0 items-center gap-1.5 border-r border-slate-700 pr-3 font-bold uppercase tracking-wider text-[#d8e6dc]">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#4d7c5b]" />
               {tickerAsOf ? `LIVE · ${tickerAsOf}` : 'USD FX'}
             </div>
             <div className="relative flex-1 overflow-hidden">
@@ -178,7 +178,7 @@ export function SiteHeader({
                     <span
                       className={cn(
                         'h-2 w-2 rounded-full',
-                        item.isLive ? 'bg-emerald-400' : 'bg-slate-500'
+                        item.isLive ? 'bg-[#4d7c5b]' : 'bg-slate-500'
                       )}
                     />
                   </span>
@@ -206,7 +206,7 @@ export function SiteHeader({
               className={cn(
                 'shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors',
                 active
-                  ? 'bg-[#0f766e] text-white'
+                  ? 'bg-[#14532d] text-white'
                   : 'text-slate-700 hover:bg-slate-100'
               )}
             >
@@ -229,7 +229,7 @@ export function SiteFooter() {
             <Link href="/" className="inline-flex items-center gap-2.5">
               <LCRadarLogo size={32} />
               <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                LC<span className="text-[#0f766e]">Radar</span>
+                LC<span className="text-[#14532d]">Radar</span>
               </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600">
@@ -244,7 +244,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm text-slate-700">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="font-semibold hover:text-[#0f766e]">
+                  <Link href={item.href} className="font-semibold hover:text-[#14532d]">
                     {t(item.key)}
                   </Link>
                 </li>
@@ -252,7 +252,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/deal-room/demo-dhaka-textile-upas"
-                  className="font-semibold hover:text-[#0f766e]"
+                  className="font-semibold hover:text-[#14532d]"
                 >
                   {t('footerRlsLink')}
                 </Link>
@@ -274,7 +274,7 @@ export function SiteFooter() {
                   href="https://www.frankfurter.app/"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#1d4ed8] hover:underline"
+                  className="font-semibold text-[#1f2937] hover:underline"
                 >
                   OpenER, ECB &amp; World Bank
                 </a>
@@ -288,7 +288,7 @@ export function SiteFooter() {
                   href="https://github.com/gmrafi/LCRadar"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#0f766e] hover:underline"
+                  className="font-semibold text-[#14532d] hover:underline"
                 >
                   github.com/gmrafi/LCRadar
                 </a>{' '}
@@ -302,7 +302,7 @@ export function SiteFooter() {
           <span>© 2026 LCRadar. Built for AWS Amplify your Ideas Competition.</span>
           <span>
             Design &amp; Developed by{' '}
-            <strong className="font-extrabold text-[#0f766e]">
+            <strong className="font-extrabold text-[#14532d]">
               Md Golam Mubasshir Rafi
             </strong>
           </span>

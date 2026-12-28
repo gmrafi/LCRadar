@@ -92,9 +92,9 @@ export function ScenarioCompareModal({
 
   const badgeClass = (status: string) =>
     status === 'SAFE'
-      ? 'bg-emerald-100 text-emerald-800'
+      ? 'bg-[#e4ece6] text-[#14532d]'
       : status === 'WATCHLIST'
-        ? 'bg-blue-100 text-[#1d4ed8]'
+        ? 'bg-slate-200 text-[#1f2937]'
         : 'bg-red-100 text-red-800';
 
   return (
@@ -107,7 +107,7 @@ export function ScenarioCompareModal({
       <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <ArrowLeftRight className="h-4 w-4 text-[#0f766e]" />
+            <ArrowLeftRight className="h-4 w-4 text-[#14532d]" />
             <div>
               <h2 className="text-sm font-bold text-slate-900">{t('compareTitle')}</h2>
               <p className="text-[11px] text-slate-500">{t('compareSubtitle')}</p>
@@ -129,7 +129,7 @@ export function ScenarioCompareModal({
                 setCpB('red-sea');
                 setUseAutoFixB(false);
               }}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#0f766e]"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#14532d]"
             >
               Red Sea Detour
             </button>
@@ -140,7 +140,7 @@ export function ScenarioCompareModal({
                 setCpB('panama');
                 setUseAutoFixB(false);
               }}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#0f766e]"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#14532d]"
             >
               Panama Drought
             </button>
@@ -151,7 +151,7 @@ export function ScenarioCompareModal({
                 setCpB(chokepointA);
                 setUseAutoFixB(true);
               }}
-              className="cursor-pointer rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-[#0f766e] hover:bg-emerald-100"
+              className="cursor-pointer rounded-md border border-[#a3baa8] bg-[#f3f7f4] px-2.5 py-1 font-semibold text-[#14532d] hover:bg-[#e4ece6]"
             >
               Same Hub + Auto-Fix
             </button>
@@ -162,7 +162,7 @@ export function ScenarioCompareModal({
                 setCpB(chokepointA);
                 setUseAutoFixB(false);
               }}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#0f766e]"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#14532d]"
             >
               vs {countryA.code === 'IN' ? 'BD' : 'IN'}
             </button>
@@ -173,7 +173,7 @@ export function ScenarioCompareModal({
                 setCpB(chokepointA);
                 setUseAutoFixB(false);
               }}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#0f766e]"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#14532d]"
             >
               vs DE (EUR)
             </button>
@@ -184,7 +184,7 @@ export function ScenarioCompareModal({
                 setCpB(chokepointA);
                 setUseAutoFixB(false);
               }}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#0f766e]"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-[#14532d]"
             >
               vs SG (SGD)
             </button>
@@ -221,7 +221,7 @@ export function ScenarioCompareModal({
                 type="checkbox"
                 checked={useAutoFixB}
                 onChange={(e) => setUseAutoFixB(e.target.checked)}
-                className="accent-[#0f766e]"
+                className="accent-[#14532d]"
               />
               Apply Auto-Fix
             </label>
@@ -271,10 +271,10 @@ export function ScenarioCompareModal({
                   <td className="px-4 py-2.5 font-bold text-slate-900">
                     {formatScaled(comp.metricsA.dscrX100, 2)}x
                   </td>
-                  <td className="px-4 py-2.5 font-bold text-[#0f766e]">
+                  <td className="px-4 py-2.5 font-bold text-[#14532d]">
                     {formatScaled(comp.metricsB.dscrX100, 2)}x
                   </td>
-                  <td className={`px-4 py-2.5 text-right font-bold ${dscrDiff >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                  <td className={`px-4 py-2.5 text-right font-bold ${dscrDiff >= 0 ? 'text-[#14532d]' : 'text-red-700'}`}>
                     {dscrDiff >= 0 ? '+' : ''}
                     {dscrDiff.toFixed(2)}x
                   </td>
@@ -323,7 +323,7 @@ export function ScenarioCompareModal({
                   <td className="px-4 py-2.5 text-slate-900">
                     {comp.metricsB.cashRunwayDays}d
                   </td>
-                  <td className={`px-4 py-2.5 text-right font-bold ${runwayDiff >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                  <td className={`px-4 py-2.5 text-right font-bold ${runwayDiff >= 0 ? 'text-[#14532d]' : 'text-red-700'}`}>
                     {runwayDiff >= 0 ? '+' : ''}
                     {runwayDiff}d
                   </td>

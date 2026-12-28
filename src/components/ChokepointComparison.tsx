@@ -66,7 +66,7 @@ export function ChokepointComparison({
     <Card className="border-slate-200 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 text-[#0f766e]" />
+          <Compass className="h-4 w-4 text-[#14532d]" />
           <h3 className="text-sm font-bold text-slate-900 sm:text-base">
             {t('chokepointCardTitle')} ({country.primaryCorridor})
           </h3>
@@ -86,8 +86,8 @@ export function ChokepointComparison({
               onClick={() => onSelectChokepoint(cp.id)}
               className={`cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
                 isActive
-                  ? 'border-[#0f766e] bg-emerald-50/50 ring-1 ring-[#0f766e]/30'
-                  : 'border-slate-200 bg-slate-50 hover:border-[#0f766e]'
+                  ? 'border-[#14532d] bg-[#f3f7f4] ring-1 ring-[#14532d]/30'
+                  : 'border-slate-200 bg-slate-50 hover:border-[#14532d]'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -97,9 +97,9 @@ export function ChokepointComparison({
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${
                     status === 'SAFE'
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-[#e4ece6] text-[#14532d]'
                       : status === 'WATCHLIST'
-                        ? 'bg-blue-100 text-[#1d4ed8]'
+                        ? 'bg-slate-200 text-[#1f2937]'
                         : 'bg-red-100 text-red-800'
                   }`}
                 >

@@ -69,7 +69,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
       <SiteHeader
         rightSlot={
           <Link href="/simulator">
-            <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
+            <Button size="sm" className="bg-[#14532d] text-white hover:bg-[#0d3b20]">
               {t('btnOpenSimulator')}
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
@@ -85,9 +85,9 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
           </Badge>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
             {t('methHeadlinePre')}{' '}
-            <span className="text-[#0f766e]">{t('methHeadlineAccent')}</span>
+            <span className="text-[#14532d]">{t('methHeadlineAccent')}</span>
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#0f766e]" />
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#14532d]" />
           <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
             {t('methDesc')}
           </p>
@@ -104,7 +104,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {PIPELINE_STEPS.map((item) => (
               <Card key={item.step} className="border-slate-200 bg-white p-5">
-                <span className="font-mono text-xs font-bold text-[#0f766e]">
+                <span className="font-mono text-xs font-bold text-[#14532d]">
                   STAGE {item.step}
                 </span>
                 <h3 className="mt-1.5 text-base font-bold text-slate-900">
@@ -121,12 +121,12 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
         {/* ASCII System Architecture */}
         <Card className="border-slate-200 p-6">
           <div className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-[#0f766e]" />
+            <Layers className="h-5 w-5 text-[#14532d]" />
             <h2 className="text-lg font-bold text-slate-900">
               {t('methArchTitle')}
             </h2>
           </div>
-          <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-emerald-200">
+          <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-[#d8e6dc]">
 {`[User / Judge - Zero Login Wall - Extensible EN / BN / HI i18n]
         |
         v
@@ -145,7 +145,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
         {/* Core Formulas */}
         <Card className="border-slate-200 p-6">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#0f766e]" />
+            <ShieldCheck className="h-5 w-5 text-[#14532d]" />
             <h2 className="text-lg font-bold text-slate-900">
               {t('methFormulasTitle')}
             </h2>
@@ -157,7 +157,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
                 className="rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
                 <p className="text-sm font-bold text-slate-900">{f.name}</p>
-                <p className="mt-2 font-mono text-xs leading-relaxed text-[#0f766e]">
+                <p className="mt-2 font-mono text-xs leading-relaxed text-[#14532d]">
                   {f.expr}
                 </p>
               </div>
@@ -169,7 +169,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
         <Card className="overflow-hidden border-slate-200">
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
             <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-[#0f766e]" />
+              <DollarSign className="h-5 w-5 text-[#14532d]" />
               <h2 className="text-lg font-bold text-slate-900">
                 {t('methCostTitle')}
               </h2>
@@ -192,7 +192,7 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
                   <tr key={row.service}>
                     <td className="px-6 py-3 font-semibold text-slate-900">{row.service}</td>
                     <td className="px-6 py-3 text-slate-600">{row.tier}</td>
-                    <td className="px-6 py-3 text-right font-mono font-bold text-[#0f766e] tabular-nums">
+                    <td className="px-6 py-3 text-right font-mono font-bold text-[#14532d] tabular-nums">
                       {row.monthly}
                     </td>
                   </tr>
@@ -204,11 +204,11 @@ export function MethodologyClient({ testCount }: { testCount: number }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm">
           <span className="inline-flex items-center gap-2 font-medium text-slate-800">
-            <Cpu className="h-4 w-4 text-[#0f766e]" />
+            <Cpu className="h-4 w-4 text-[#14532d]" />
             Verified across {testCount} automated Vitest invariants (BigInt, 18-Hub Presets, MT700, Collision, Auto-Solver, SHA-256, Numeric Guardrail, i18n, and RLS).
           </span>
           <Link href="/deal-room/demo-dhaka-textile-upas">
-            <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
+            <Button size="sm" className="bg-[#14532d] text-white hover:bg-[#0d3b20]">
               {t('btnInspectDealRoom')}
             </Button>
           </Link>

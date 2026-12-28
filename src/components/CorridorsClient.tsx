@@ -69,7 +69,7 @@ export function CorridorsClient() {
       <SiteHeader
         rightSlot={
           <Link href="/simulator">
-            <Button size="sm" className="bg-[#0f766e] text-white hover:bg-[#0d625c]">
+            <Button size="sm" className="bg-[#14532d] text-white hover:bg-[#0d3b20]">
               {t('btnOpenSimulator')}
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
@@ -86,7 +86,7 @@ export function CorridorsClient() {
             </Badge>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {t('corridorsHeadlinePre')}{' '}
-              <span className="text-[#0f766e]">{t('corridorsHeadlineAccent')}</span>{' '}
+              <span className="text-[#14532d]">{t('corridorsHeadlineAccent')}</span>{' '}
               {t('corridorsHeadlinePost')}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -110,7 +110,7 @@ export function CorridorsClient() {
                 onClick={() => setRegion(r.id)}
                 className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
                   region === r.id
-                    ? 'bg-[#0f766e] text-white'
+                    ? 'bg-[#14532d] text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -123,7 +123,7 @@ export function CorridorsClient() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-bold text-slate-800 focus:border-[#0f766e] focus:outline-none"
+              className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-bold text-slate-800 focus:border-[#14532d] focus:outline-none"
             >
               <option value="risk">{t('sortRisk')}</option>
               <option value="rate">{t('sortRate')}</option>
@@ -160,7 +160,7 @@ export function CorridorsClient() {
                         </span>
                       </p>
                       <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                        <Anchor className="h-3 w-3 text-[#0f766e]" />
+                        <Anchor className="h-3 w-3 text-[#14532d]" />
                         {c.originPortName} → {c.primaryCorridor}
                       </p>
                     </td>
@@ -170,8 +170,8 @@ export function CorridorsClient() {
                           tier === 'HIGH'
                             ? 'bg-red-100 text-red-800'
                             : tier === 'MEDIUM'
-                              ? 'bg-blue-100 text-[#1d4ed8]'
-                              : 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-slate-200 text-[#1f2937]'
+                              : 'bg-[#e4ece6] text-[#14532d]'
                         }`}
                       >
                         <TrendingUp className="h-3 w-3" />

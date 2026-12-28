@@ -25,7 +25,7 @@ export function InfoTooltip({ text, label = 'More info' }: InfoTooltipProps) {
           setOpen((prev) => !prev);
         }}
         onBlur={() => setOpen(false)}
-        className="inline-flex cursor-pointer items-center text-slate-400 hover:text-[#0f766e] focus:text-[#0f766e] focus:outline-none"
+        className="inline-flex cursor-pointer items-center text-slate-400 hover:text-[#14532d] focus:text-[#14532d] focus:outline-none"
       >
         <HelpCircle className="h-3 w-3" />
       </button>

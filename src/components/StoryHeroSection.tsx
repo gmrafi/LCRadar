@@ -57,16 +57,16 @@ export function StoryHeroSection() {
 
   const statusStyles =
     demo.active.covenantStatus === 'SAFE'
-      ? 'bg-emerald-50 text-[#0f766e] border border-emerald-200'
+      ? 'bg-[#f3f7f4] text-[#14532d] border border-[#b9cbbd]'
       : demo.active.covenantStatus === 'WATCHLIST'
-        ? 'bg-blue-50 text-[#1d4ed8] border border-blue-200'
+        ? 'bg-slate-100 text-[#1f2937] border border-slate-300'
         : 'bg-red-50 text-red-700 border border-red-200';
 
   const dscrTextColor =
     demo.active.covenantStatus === 'SAFE'
-      ? 'text-[#0f766e]'
+      ? 'text-[#14532d]'
       : demo.active.covenantStatus === 'WATCHLIST'
-        ? 'text-[#1d4ed8]'
+        ? 'text-[#1f2937]'
         : 'text-red-600';
 
   const steps = [
@@ -74,13 +74,13 @@ export function StoryHeroSection() {
       num: '01',
       title: t('heroStep1Title'),
       body: t('heroStep1Body'),
-      icon: <Upload className="h-4 w-4 text-[#0f766e]" />,
+      icon: <Upload className="h-4 w-4 text-[#14532d]" />,
     },
     {
       num: '02',
       title: t('heroStep2Title'),
       body: t('heroStep2Body'),
-      icon: <TrendingUp className="h-4 w-4 text-[#1d4ed8]" />,
+      icon: <TrendingUp className="h-4 w-4 text-[#1f2937]" />,
     },
     {
       num: '03',
@@ -96,13 +96,13 @@ export function StoryHeroSection() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left: Calm, Uncluttered Value Proposition (1 Primary + 1 Secondary CTA) */}
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#0f766e]">
+            <span className="inline-flex items-center rounded-full border border-[#b9cbbd] bg-[#f3f7f4] px-3 py-1 text-xs font-semibold text-[#14532d]">
               {t('heroLivePill')}
             </span>
 
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl">
               {t('heroTitleStart')}{' '}
-              <span className="text-[#0f766e]">{t('heroTitleAccent')}</span>
+              <span className="text-[#14532d]">{t('heroTitleAccent')}</span>
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -112,14 +112,14 @@ export function StoryHeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/simulator"
-                className="inline-flex h-12 items-center gap-2 rounded-lg bg-[#0f766e] px-6 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0d625c]"
+                className="inline-flex h-12 items-center gap-2 rounded-lg bg-[#14532d] px-6 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0d3b20]"
               >
                 {t('heroCtaSim')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/deal-room/demo-dhaka-textile-upas"
-                className="inline-flex h-12 items-center gap-1.5 px-2 text-sm font-bold text-slate-700 transition-colors hover:text-[#1d4ed8]"
+                className="inline-flex h-12 items-center gap-1.5 px-2 text-sm font-bold text-slate-700 transition-colors hover:text-[#1f2937]"
               >
                 {t('heroCtaVault')}
                 <ArrowRight className="h-4 w-4" />
@@ -163,10 +163,10 @@ export function StoryHeroSection() {
                           'cursor-pointer rounded-md px-2 py-2 text-xs font-bold transition-all',
                           active
                             ? item.id === 'red-sea'
-                              ? 'bg-red-600 text-white shadow-xs'
+                              ? 'bg-[#991b1b] text-white shadow-xs'
                               : item.id === 'fixed'
-                                ? 'bg-[#0f766e] text-white shadow-xs'
-                                : 'bg-[#1d4ed8] text-white shadow-xs'
+                                ? 'bg-[#14532d] text-white shadow-xs'
+                                : 'bg-[#1f2937] text-white shadow-xs'
                             : 'text-slate-600 hover:text-slate-900'
                         )}
                       >
@@ -213,7 +213,7 @@ export function StoryHeroSection() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-500">Breakeven FX</p>
-                    <p className="mt-1 font-mono text-base font-bold text-[#0f766e] tabular-nums">
+                    <p className="mt-1 font-mono text-base font-bold text-[#14532d] tabular-nums">
                       {formatFxRate(demo.active.breakevenFxScaled, 2)}
                     </p>
                   </div>

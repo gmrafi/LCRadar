@@ -134,7 +134,7 @@ export function Mt700ScannerDrawer({
       <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-[#0f766e]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f3f7f4] text-[#14532d]">
               <FileScan className="h-4 w-4" />
             </div>
             <div>
@@ -174,12 +174,12 @@ export function Mt700ScannerDrawer({
                     setRawText(fx.rawText);
                     handleScan(fx.rawText);
                   }}
-                  className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left transition-colors hover:border-[#0f766e] hover:bg-emerald-50/40"
+                  className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left transition-colors hover:border-[#14532d] hover:bg-[#f3f7f4]"
                 >
                   <span className="block text-xs font-bold text-slate-900">
                     {lang === 'bn' ? fx.bnLabel : fx.label}
                   </span>
-                  <span className="mt-1 inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1d4ed8]">
+                  <span className="mt-1 inline-block rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1f2937]">
                     {fx.tag}
                   </span>
                 </button>
@@ -196,7 +196,7 @@ export function Mt700ScannerDrawer({
               >
                 {lang === 'bn' ? 'MT700 টেক্সট পেস্ট করুন' : 'Paste raw SWIFT MT700 or Proforma text'}
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#0f766e] hover:text-[#0f766e]">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#14532d] hover:text-[#14532d]">
                 <Upload className="h-3 w-3" />
                 {file ? file.name.slice(0, 20) : 'Upload PDF / Image'}
                 <input
@@ -215,7 +215,7 @@ export function Mt700ScannerDrawer({
               rows={7}
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed text-slate-800 focus:border-[#0f766e] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed text-slate-800 focus:border-[#14532d] focus:bg-white focus:outline-none"
               placeholder=":20:LCBD2027-..."
             />
             <div className="flex items-center justify-between gap-2">
@@ -226,7 +226,7 @@ export function Mt700ScannerDrawer({
                 size="sm"
                 onClick={() => handleScan()}
                 disabled={loading}
-                className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                className="min-h-[38px] bg-[#14532d] text-white hover:bg-[#0d3b20]"
               >
                 {loading ? (
                   <>
@@ -251,10 +251,10 @@ export function Mt700ScannerDrawer({
 
           {/* Extracted Results + Verbatim Clause Citations */}
           {response && (
-            <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <div className="space-y-3 rounded-xl border border-[#b9cbbd] bg-[#f3f7f4] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#0f766e]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#14532d]" />
                   <span className="text-xs font-bold text-slate-900">
                     {response.extracted.lcReference} ({response.extracted.corridorCode})
                   </span>
@@ -284,7 +284,7 @@ export function Mt700ScannerDrawer({
                 </div>
                 <div className="rounded-md border border-slate-200 bg-white p-2">
                   <p className="text-[10px] font-bold uppercase text-slate-500">39A Tolerance</p>
-                  <p className="font-mono font-bold text-[#1d4ed8] tabular-nums">
+                  <p className="font-mono font-bold text-[#1f2937] tabular-nums">
                     +{(response.extracted.toleranceBps / 100).toFixed(0)}%
                   </p>
                 </div>
@@ -317,7 +317,7 @@ export function Mt700ScannerDrawer({
                           {c.severity === 'HIGH' ? (
                             <ShieldAlert className="h-3.5 w-3.5 text-red-600" />
                           ) : (
-                            <AlertTriangle className="h-3.5 w-3.5 text-[#1d4ed8]" />
+                            <AlertTriangle className="h-3.5 w-3.5 text-[#1f2937]" />
                           )}
                           {c.label}
                         </span>
@@ -341,7 +341,7 @@ export function Mt700ScannerDrawer({
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
-                  className="min-h-[42px] flex-1 bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                  className="min-h-[42px] flex-1 bg-[#14532d] text-white hover:bg-[#0d3b20]"
                   onClick={() => {
                     onApplyExtracted(response.extracted, response.cacheHit);
                     onClose();
@@ -358,7 +358,7 @@ export function Mt700ScannerDrawer({
                   {sendingPortfolio ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Layers className="h-3.5 w-3.5 text-[#0f766e]" />
+                    <Layers className="h-3.5 w-3.5 text-[#14532d]" />
                   )}
                   Send to Portfolio Radar
                 </Button>

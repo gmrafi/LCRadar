@@ -255,7 +255,7 @@ export function PortfolioCollisionWorkbench() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Layers className="h-5 w-5 text-[#0f766e]" />
+              <Layers className="h-5 w-5 text-[#14532d]" />
               <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                 {lang === 'bn'
                   ? 'মাল্টি-LC ম্যাচুরিটি কলিশন রাডার'
@@ -290,7 +290,7 @@ export function PortfolioCollisionWorkbench() {
               onClick={handleExportCsv}
               className="min-h-[38px]"
             >
-              <Download className="h-3.5 w-3.5 text-[#0f766e]" />
+              <Download className="h-3.5 w-3.5 text-[#14532d]" />
               CSV
             </Button>
             <Button
@@ -299,13 +299,13 @@ export function PortfolioCollisionWorkbench() {
               onClick={() => window.print()}
               className="min-h-[38px]"
             >
-              <Printer className="h-3.5 w-3.5 text-[#0f766e]" />
+              <Printer className="h-3.5 w-3.5 text-[#14532d]" />
               Print
             </Button>
             <Button
               size="sm"
               onClick={() => setShowAdd((prev) => !prev)}
-              className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+              className="min-h-[38px] bg-[#14532d] text-white hover:bg-[#0d3b20]"
             >
               <Plus className="h-3.5 w-3.5" />
               {lang === 'bn' ? 'নতুন LC যোগ করুন' : 'Add LC to Portfolio'}
@@ -338,7 +338,7 @@ export function PortfolioCollisionWorkbench() {
             </p>
             <p
               className={`mt-1 font-mono text-xl font-extrabold tabular-nums ${
-                analysis.minCashUsdCents < 0n ? 'text-red-700' : 'text-[#0f766e]'
+                analysis.minCashUsdCents < 0n ? 'text-red-700' : 'text-[#14532d]'
               }`}
             >
               {formatMoneyMinor(analysis.minCashUsdCents, '$', false)}
@@ -369,7 +369,7 @@ export function PortfolioCollisionWorkbench() {
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               {lang === 'bn' ? 'রোলওভার খরচ ও সাশ্রয়' : 'Rollover Cost vs. Penalty'}
             </p>
-            <p className="mt-1 font-mono text-xl font-extrabold text-[#0f766e] tabular-nums">
+            <p className="mt-1 font-mono text-xl font-extrabold text-[#14532d] tabular-nums">
               {formatMoneyMinor(analysis.totalExtraRolloverCostUsdCents, '$', false)}
             </p>
             <p className="text-[11px] text-slate-500 tabular-nums">
@@ -385,7 +385,7 @@ export function PortfolioCollisionWorkbench() {
 
         {/* Add LC Form */}
         {showAdd && (
-          <Card className="border-[#0f766e]/40 bg-emerald-50/30 p-4">
+          <Card className="border-[#14532d]/40 bg-[#f3f7f4]/30 p-4">
             <form
               onSubmit={handleAddLc}
               className="grid grid-cols-1 gap-3 sm:grid-cols-6"
@@ -431,7 +431,7 @@ export function PortfolioCollisionWorkbench() {
                 <Button
                   type="submit"
                   size="sm"
-                  className="h-9 flex-1 bg-[#0f766e] text-white"
+                  className="h-9 flex-1 bg-[#14532d] text-white"
                 >
                   Save
                 </Button>
@@ -482,7 +482,7 @@ export function PortfolioCollisionWorkbench() {
             <div className="border-t border-slate-100 pt-3">
               <div className="mb-1 flex justify-between text-xs">
                 <span className="font-semibold text-slate-800">FX Depreciation</span>
-                <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                <span className="font-mono font-bold text-[#14532d] tabular-nums">
                   +{(fxBps / 100).toFixed(0)}%
                 </span>
               </div>
@@ -498,7 +498,7 @@ export function PortfolioCollisionWorkbench() {
             <div>
               <div className="mb-1 flex justify-between text-xs">
                 <span className="font-semibold text-slate-800">Ocean Freight Surge</span>
-                <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                <span className="font-mono font-bold text-[#14532d] tabular-nums">
                   +{(freightBps / 100).toFixed(0)}%
                 </span>
               </div>
@@ -516,7 +516,7 @@ export function PortfolioCollisionWorkbench() {
                 <span className="font-semibold text-slate-800">
                   Port / Maritime Delay
                 </span>
-                <span className="font-mono font-bold text-[#1d4ed8] tabular-nums">
+                <span className="font-mono font-bold text-[#1f2937] tabular-nums">
                   +{delayDays} days
                 </span>
               </div>
@@ -553,9 +553,9 @@ export function PortfolioCollisionWorkbench() {
                 </p>
               </div>
             ) : (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+              <div className="rounded-lg border border-[#b9cbbd] bg-[#f3f7f4] p-3 text-xs text-[#0d3b20]">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <CheckCircle2 className="h-4 w-4 text-[#0f766e]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#14532d]" />
                   No Maturity Collision
                 </div>
                 <p className="mt-1">
@@ -572,11 +572,11 @@ export function PortfolioCollisionWorkbench() {
               </h2>
               <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
                 <span className="inline-flex items-center gap-1.5 text-red-700">
-                  <span className="h-0.5 w-4 bg-red-600" />
+                  <span className="h-0.5 w-4 bg-[#991b1b]" />
                   Before Triage
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#0f766e]">
-                  <span className="h-0.5 w-4 bg-[#0f766e]" />
+                <span className="inline-flex items-center gap-1.5 text-[#14532d]">
+                  <span className="h-0.5 w-4 bg-[#14532d]" />
                   Optimized UPAS Plan
                 </span>
               </div>
@@ -675,7 +675,7 @@ export function PortfolioCollisionWorkbench() {
                 <path
                   d={afterPath}
                   fill="none"
-                  stroke="#0f766e"
+                  stroke="#14532d"
                   strokeWidth={2.4}
                   strokeLinejoin="round"
                 />
@@ -691,7 +691,7 @@ export function PortfolioCollisionWorkbench() {
                         cy={cy}
                         r={4}
                         fill="#ffffff"
-                        stroke={pt.cashUsdCents < 0n ? '#dc2626' : '#0f172a'}
+                        stroke={pt.cashUsdCents < 0n ? '#dc2626' : '#111827'}
                         strokeWidth={1.8}
                       >
                         <title>
@@ -758,7 +758,7 @@ export function PortfolioCollisionWorkbench() {
                       <td className="px-4 py-3 text-right font-mono tabular-nums">
                         {formatMoneyMinor(item.lcAmountUsdCents, '$', false)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-[#1d4ed8] tabular-nums">
+                      <td className="px-4 py-3 text-right font-mono text-[#1f2937] tabular-nums">
                         +{(item.toleranceBps / 100).toFixed(0)}%
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums">

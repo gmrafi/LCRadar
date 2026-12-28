@@ -590,14 +590,14 @@ export function CorridorCashWorkbench() {
               onClick={() => setMemoOpen(true)}
               className="h-9 px-2.5"
             >
-              <FileText className="h-3.5 w-3.5 text-[#0f766e]" />
+              <FileText className="h-3.5 w-3.5 text-[#14532d]" />
               <span className="hidden sm:inline">{t('btnReport')}</span>
             </Button>
             <div className="relative">
               <Button
                 size="sm"
                 onClick={() => setShareMenuOpen((prev) => !prev)}
-                className="h-9 bg-[#0f766e] px-2.5 text-white hover:bg-[#0d625c]"
+                className="h-9 bg-[#14532d] px-2.5 text-white hover:bg-[#0d3b20]"
               >
                 {copiedUrl ? (
                   <>
@@ -621,7 +621,7 @@ export function CorridorCashWorkbench() {
                     }}
                     className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
                   >
-                    <Copy className="h-3.5 w-3.5 text-[#0f766e]" />
+                    <Copy className="h-3.5 w-3.5 text-[#14532d]" />
                     Copy Scenario Link
                   </button>
                   <Link
@@ -629,7 +629,7 @@ export function CorridorCashWorkbench() {
                     onClick={() => setShareMenuOpen(false)}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-50"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#0f766e]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#14532d]" />
                     Open Live RLS Deal Room Demo
                   </Link>
                   <button
@@ -638,9 +638,9 @@ export function CorridorCashWorkbench() {
                       setShareMenuOpen(false);
                       handleMintDealRoom();
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-emerald-50"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-[#f3f7f4]"
                   >
-                    <Lock className="h-3.5 w-3.5 text-[#0f766e]" />
+                    <Lock className="h-3.5 w-3.5 text-[#14532d]" />
                     Mint 24h Banker Deal Room
                   </button>
                 </div>
@@ -673,7 +673,7 @@ export function CorridorCashWorkbench() {
               {t('workspaceSectionSub')}
             </p>
           </div>
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-[#0f766e]">
+          <span className="rounded-full border border-[#b9cbbd] bg-[#f3f7f4] px-3 py-1 font-mono text-xs font-semibold text-[#14532d]">
             18 Hubs · BigInt Exact
           </span>
         </div>
@@ -692,7 +692,7 @@ export function CorridorCashWorkbench() {
             className={cn(
               'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'simulate'
-                ? 'bg-[#0f766e] text-white'
+                ? 'bg-[#14532d] text-white'
                 : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
@@ -700,7 +700,7 @@ export function CorridorCashWorkbench() {
               className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'simulate'
-                  ? 'bg-white text-[#0f766e]'
+                  ? 'bg-white text-[#14532d]'
                   : 'bg-slate-900 text-white'
               )}
             >
@@ -720,7 +720,7 @@ export function CorridorCashWorkbench() {
             className={cn(
               'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'cash'
-                ? 'bg-[#0f766e] text-white'
+                ? 'bg-[#14532d] text-white'
                 : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
@@ -728,7 +728,7 @@ export function CorridorCashWorkbench() {
               className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'cash'
-                  ? 'bg-white text-[#0f766e]'
+                  ? 'bg-white text-[#14532d]'
                   : 'bg-slate-900 text-white'
               )}
             >
@@ -748,7 +748,7 @@ export function CorridorCashWorkbench() {
             className={cn(
               'flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold transition-colors',
               activeTab === 'recovery'
-                ? 'bg-[#0f766e] text-white'
+                ? 'bg-[#14532d] text-white'
                 : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
             )}
           >
@@ -756,7 +756,7 @@ export function CorridorCashWorkbench() {
               className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold',
                 activeTab === 'recovery'
-                  ? 'bg-white text-[#0f766e]'
+                  ? 'bg-white text-[#14532d]'
                   : 'bg-slate-900 text-white'
               )}
             >
@@ -784,7 +784,7 @@ export function CorridorCashWorkbench() {
             <Card className="order-1 flex flex-col justify-between overflow-hidden border border-slate-400 p-0 shadow-sm lg:order-2 lg:col-span-5">
               <div className="flex items-center justify-between gap-2 border-b border-slate-300 bg-slate-100 px-5 py-3.5">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[#0f766e]" />
+                  <SlidersHorizontal className="h-4 w-4 text-[#14532d]" />
                   <h2 className="text-sm font-bold text-slate-900">
                     {t('simulatorHeading')}
                   </h2>
@@ -800,7 +800,7 @@ export function CorridorCashWorkbench() {
                       lcTenorDays: preset.defaultTenorDays,
                     });
                   }}
-                  className="cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-[#0f766e] hover:text-[#0f766e]"
+                  className="cursor-pointer rounded-md border border-slate-400 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-[#14532d] hover:text-[#14532d]"
                 >
                   Reset
                 </button>
@@ -814,12 +814,12 @@ export function CorridorCashWorkbench() {
                       Shipment / Hub
                     </span>
                     {customOverrides && (
-                      <span className="rounded bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded bg-[#1f2937] px-2 py-0.5 text-[10px] font-bold text-white">
                         {t('customLcBadge')}
                       </span>
                     )}
                     {scannedBadge && !customOverrides && (
-                      <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8]">
+                      <span className="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-[#1f2937]">
                         MT700 Loaded
                       </span>
                     )}
@@ -828,7 +828,7 @@ export function CorridorCashWorkbench() {
                     aria-label="Choose LC shipment hub"
                     value={preset.countryCode}
                     onChange={(e) => handleSelectCountry(e.target.value as CountryCode)}
-                    className="h-9 w-full cursor-pointer rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                    className="h-9 w-full cursor-pointer rounded-lg border border-slate-400 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-[#14532d] focus:outline-none"
                   >
                     {ALL_HUB_PRESETS.map((p) => (
                       <option key={p.id} value={p.countryCode}>
@@ -840,7 +840,7 @@ export function CorridorCashWorkbench() {
                     <button
                       type="button"
                       onClick={() => setCustomDrawerOpen(true)}
-                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1d4ed8] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#1e40af]"
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1f2937] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#111827]"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                       {t('btnEditMyLc')}
@@ -848,7 +848,7 @@ export function CorridorCashWorkbench() {
                     <button
                       type="button"
                       onClick={() => setScannerOpen(true)}
-                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0f766e] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#0d625c]"
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#14532d] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#0d3b20]"
                     >
                       <FileScan className="h-3.5 w-3.5" />
                       {t('scanMt700')}
@@ -881,8 +881,8 @@ export function CorridorCashWorkbench() {
                           className={cn(
                             'min-h-[44px] cursor-pointer rounded-md border px-2.5 py-1.5 text-left transition-colors',
                             active
-                              ? 'border-[#0f766e] bg-emerald-50 text-[#0f766e] ring-1 ring-[#0f766e]/35'
-                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#0f766e]'
+                              ? 'border-[#14532d] bg-[#f3f7f4] text-[#14532d] ring-1 ring-[#14532d]/35'
+                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#14532d]'
                           )}
                         >
                           <span className="block text-[11px] font-bold">
@@ -905,7 +905,7 @@ export function CorridorCashWorkbench() {
                       <span className="font-semibold text-slate-900">
                         USD Exchange Rate Jump
                       </span>
-                      <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                      <span className="font-mono font-bold text-[#14532d] tabular-nums">
                         +{(shock.fxDepreciationBps / 100).toFixed(1)}%
                       </span>
                     </div>
@@ -930,7 +930,7 @@ export function CorridorCashWorkbench() {
                       <span className="font-semibold text-slate-900">
                         Ocean Freight Surge
                       </span>
-                      <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                      <span className="font-mono font-bold text-[#14532d] tabular-nums">
                         +{(shock.freightSurgeBps / 100).toFixed(0)}%
                       </span>
                     </div>
@@ -955,7 +955,7 @@ export function CorridorCashWorkbench() {
                       <span className="font-semibold text-slate-900">
                         Local Borrowing Rate Shift
                       </span>
-                      <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                      <span className="font-mono font-bold text-[#14532d] tabular-nums">
                         +{shock.localRateShiftBps} bps
                       </span>
                     </div>
@@ -991,8 +991,8 @@ export function CorridorCashWorkbench() {
                           className={cn(
                             'min-h-[44px] cursor-pointer rounded-lg border font-mono text-xs font-bold transition-colors',
                             shock.lcTenorDays === t
-                              ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#0f766e] hover:text-[#0f766e]'
+                              ? 'border-[#14532d] bg-[#14532d] text-white'
+                              : 'border-slate-300 bg-white text-slate-900 hover:border-[#14532d] hover:text-[#14532d]'
                           )}
                         >
                           {t}d
@@ -1018,8 +1018,8 @@ export function CorridorCashWorkbench() {
                       onClick={handleAutoSolve}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition-colors ${
                         activeMetrics.covenantStatus !== 'SAFE'
-                          ? 'bg-[#0f766e] text-white hover:bg-[#0d625c]'
-                          : 'border border-slate-200 bg-white text-[#0f766e] hover:border-[#0f766e]'
+                          ? 'bg-[#14532d] text-white hover:bg-[#0d3b20]'
+                          : 'border border-slate-200 bg-white text-[#14532d] hover:border-[#14532d]'
                       }`}
                     >
                       <Wand2 className="h-3 w-3" />
@@ -1028,9 +1028,9 @@ export function CorridorCashWorkbench() {
                   </div>
                 </div>
                 <div className="relative mt-2 flex h-2.5 w-full overflow-hidden rounded-full">
-                  <div className="w-[45%] bg-red-600/80" />
-                  <div className="w-[12%] bg-[#1d4ed8]" />
-                  <div className="flex-1 bg-[#0f766e]" />
+                  <div className="w-[45%] bg-[#991b1b]/80" />
+                  <div className="w-[12%] bg-[#1f2937]" />
+                  <div className="flex-1 bg-[#14532d]" />
                   <div
                     className="absolute top-[-3px] h-[16px] w-1.5 -translate-x-1/2 rounded-full border border-white bg-slate-900 transition-all duration-200"
                     style={{ left: `${dscrMeterPct}%` }}
@@ -1042,7 +1042,7 @@ export function CorridorCashWorkbench() {
                   <span>2.2x+ SAFE</span>
                 </div>
                 {autoSolveNote && (
-                  <p className="mt-2 rounded bg-emerald-50 px-2 py-1 font-mono text-[10px] font-bold text-[#0f766e]">
+                  <p className="mt-2 rounded bg-[#f3f7f4] px-2 py-1 font-mono text-[10px] font-bold text-[#14532d]">
                     {autoSolveNote}
                   </p>
                 )}
@@ -1059,7 +1059,7 @@ export function CorridorCashWorkbench() {
                 </button>
                 <Button
                   size="sm"
-                  className="h-10 bg-[#0f766e] px-4 text-xs font-extrabold text-white hover:bg-[#0d625c]"
+                  className="h-10 bg-[#14532d] px-4 text-xs font-extrabold text-white hover:bg-[#0d3b20]"
                   onClick={() => setActiveTab('cash')}
                 >
                   Next: {t('step2Title')}
@@ -1120,13 +1120,13 @@ export function CorridorCashWorkbench() {
               </Button>
               <Link
                 href="/portfolio"
-                className="text-xs font-semibold text-[#0f766e] hover:underline"
+                className="text-xs font-semibold text-[#14532d] hover:underline"
               >
                 Stress-test 4 overlapping LCs in Portfolio Radar →
               </Link>
               <Button
                 size="sm"
-                className="min-h-[40px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                className="min-h-[40px] bg-[#14532d] text-white hover:bg-[#0d3b20]"
                 onClick={() => setActiveTab('recovery')}
               >
                 Next: Recovery &amp; Brief
@@ -1142,7 +1142,7 @@ export function CorridorCashWorkbench() {
             <Card className="border-slate-200 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
                 <div className="flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-[#0f766e]" />
+                  <Wrench className="h-4 w-4 text-[#14532d]" />
                   <div>
                     <h3 className="text-base font-bold text-slate-900">
                       Recovery Solver
@@ -1181,7 +1181,7 @@ export function CorridorCashWorkbench() {
                     <span className="font-bold text-slate-900">
                       Price Pass-Through
                     </span>
-                    <span className="font-mono font-bold text-[#0f766e] tabular-nums">
+                    <span className="font-mono font-bold text-[#14532d] tabular-nums">
                       +{(levers.pricePassThroughBps / 100).toFixed(0)}%
                     </span>
                   </div>
@@ -1226,8 +1226,8 @@ export function CorridorCashWorkbench() {
                           className={cn(
                             'min-h-[38px] cursor-pointer rounded-md border px-2 font-mono text-[11px] font-bold tabular-nums transition-colors',
                             active
-                              ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                              : 'border-slate-200 bg-white text-slate-800 hover:border-[#0f766e]'
+                              ? 'border-[#14532d] bg-[#14532d] text-white'
+                              : 'border-slate-200 bg-white text-slate-800 hover:border-[#14532d]'
                           )}
                         >
                           {amt === 0n
@@ -1245,7 +1245,7 @@ export function CorridorCashWorkbench() {
                       value={customBufferInput}
                       onChange={(e) => setCustomBufferInput(e.target.value)}
                       placeholder={`Custom (${country.currencyCode})`}
-                      className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2 font-mono text-[11px] text-slate-900 focus:border-[#0f766e] focus:outline-none"
+                      className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2 font-mono text-[11px] text-slate-900 focus:border-[#14532d] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -1257,7 +1257,7 @@ export function CorridorCashWorkbench() {
                           cashBufferInjectionLocalMinor: BigInt(val) * 100n,
                         }));
                       }}
-                      className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#0f766e] hover:border-[#0f766e]"
+                      className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#14532d] hover:border-[#14532d]"
                     >
                       Set
                     </button>
@@ -1287,8 +1287,8 @@ export function CorridorCashWorkbench() {
                         className={cn(
                           'min-h-[44px] cursor-pointer rounded-lg border font-mono text-xs font-bold transition-colors',
                           levers.tenorExtensionDays === ext
-                            ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                            : 'border-slate-200 bg-white text-slate-900 hover:border-[#0f766e]'
+                            ? 'border-[#14532d] bg-[#14532d] text-white'
+                            : 'border-slate-200 bg-white text-slate-900 hover:border-[#14532d]'
                         )}
                       >
                         {ext === 0 ? 'None' : `+${ext}d`}
@@ -1306,7 +1306,7 @@ export function CorridorCashWorkbench() {
             <Card className="border-slate-200 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#0f766e]" />
+                  <Sparkles className="h-4 w-4 text-[#14532d]" />
                   <h3 className="text-base font-bold text-slate-900">
                     Action Desk &amp; Proof
                   </h3>
@@ -1341,13 +1341,13 @@ export function CorridorCashWorkbench() {
                     {aiLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Sparkles className="h-3.5 w-3.5 text-[#0f766e]" />
+                      <Sparkles className="h-3.5 w-3.5 text-[#14532d]" />
                     )}
                     Generate with Bedrock Nova
                   </Button>
                   <Button
                     size="sm"
-                    className="min-h-[38px] bg-[#0f766e] text-white hover:bg-[#0d625c]"
+                    className="min-h-[38px] bg-[#14532d] text-white hover:bg-[#0d3b20]"
                     onClick={() => setMemoOpen(true)}
                   >
                     <FileText className="h-3.5 w-3.5" />
@@ -1372,7 +1372,7 @@ export function CorridorCashWorkbench() {
                     className={cn(
                       'min-h-[36px] cursor-pointer rounded-md px-3 text-xs font-bold transition-colors',
                       briefTab === t.id
-                        ? 'bg-[#0f766e] text-white'
+                        ? 'bg-[#14532d] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     )}
                   >
@@ -1406,7 +1406,7 @@ export function CorridorCashWorkbench() {
                         <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                           {b.action}
                         </p>
-                        <span className="mt-3 inline-block rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0f766e] tabular-nums">
+                        <span className="mt-3 inline-block rounded border border-[#b9cbbd] bg-[#f3f7f4] px-2 py-0.5 font-mono text-[11px] font-bold text-[#14532d] tabular-nums">
                           {b.metricImpact}
                         </span>
                       </div>
@@ -1436,7 +1436,7 @@ export function CorridorCashWorkbench() {
                     >
                       {copiedMt707 ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#0f766e]" />
+                          <Check className="h-3.5 w-3.5 text-[#14532d]" />
                           Copied MT707
                         </>
                       ) : (
@@ -1447,7 +1447,7 @@ export function CorridorCashWorkbench() {
                       )}
                     </Button>
                   </div>
-                  <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-emerald-200">
+                  <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-[#d8e6dc]">
                     {activeBundle.mt707Draft}
                   </pre>
                 </div>
@@ -1464,7 +1464,7 @@ export function CorridorCashWorkbench() {
                       size="sm"
                       onClick={() => setLedgerOpen(true)}
                     >
-                      <Binary className="h-3.5 w-3.5 text-[#0f766e]" />
+                      <Binary className="h-3.5 w-3.5 text-[#14532d]" />
                       Expand Full Drawer
                     </Button>
                   </div>
@@ -1485,7 +1485,7 @@ export function CorridorCashWorkbench() {
                         <p className="mt-1 font-mono text-[10px] text-slate-500">
                           {entry.formula}
                         </p>
-                        <p className="mt-1 font-mono text-xs font-bold text-[#0f766e] tabular-nums">
+                        <p className="mt-1 font-mono text-xs font-bold text-[#14532d] tabular-nums">
                           = {entry.rawValue}
                         </p>
                       </div>
